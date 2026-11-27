@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Ma bibliothèque - CultureBénin')
+@section('title', 'Ma bibliothèque - Danxomè')
 
 @section('styles')
 <style>

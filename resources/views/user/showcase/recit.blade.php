@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $recit->titre . ' — CultureBénin')
+@section('title', $recit->titre . ' — Danxomè')
 
 @section('content')
 <article class="py-10 sm:py-14">

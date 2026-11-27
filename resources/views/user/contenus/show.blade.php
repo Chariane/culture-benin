@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $contenu->titre . ' - CultureBénin')
+@section('title', $contenu->titre . ' - Danxomè')
 
 @section('styles')
 <style>
@@ -858,7 +858,7 @@ fetch('/api/likes/check/{{ $contenu->id_contenu }}', {
         if (navigator.share) {
             navigator.share({
                 title: '{{ $contenu->titre }}',
-                text: 'Découvrez ce contenu culturel sur CultureBénin',
+                text: 'Découvrez ce contenu culturel sur Danxomè',
                 url: window.location.href
             })
             .then(() => showNotification('Contenu partagé !', 'success'))

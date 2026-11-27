@@ -42,7 +42,7 @@
                 Créer un compte
             </h2>
             <p class="text-center text-gray-600 dark:text-gray-300 mb-8">
-                Rejoignez CultureBénin en quelques étapes
+                Rejoignez Danxomè en quelques étapes
             </p>
 
             <form method="POST" action="{{ route('register') }}" class="space-y-6">
@@ -278,7 +278,7 @@
                                                hover:underline font-medium">
                                 politique de confidentialité
                             </a> 
-                            de CultureBénin
+                            de Danxomè
                         </label>
                     </div>
                     @error('conditions')

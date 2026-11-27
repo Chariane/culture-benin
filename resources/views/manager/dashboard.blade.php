@@ -1,6 +1,6 @@
 @extends('manager.layout')
 
-@section('title', 'Pilotage éditorial — Culture Bénin')
+@section('title', 'Pilotage éditorial — Danxomè')
 
 @section('content')
 @php($coverage = $totalRegions > 0 ? min(100, (int) round($regionsCouvertes / $totalRegions * 100)) : 0)

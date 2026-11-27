@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $region->nom_region . ' — CultureBénin')
+@section('title', $region->nom_region . ' — Danxomè')
 
 @section('content')
 {{-- Hero Région --}}
@@ -8,12 +8,12 @@
     <img src="{{ asset('images/culture/ganvie.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
     <div class="cb-page-hero__scrim" aria-hidden="true"></div>
     <div class="cb-container">
-        <nav class="flex items-center gap-2 text-xs font-medium text-white/70 mb-6" aria-label="Fil d’Ariane">
-            <a href="{{ route('home') }}" class="hover:text-[#D4A338] transition">Accueil</a>
+        <nav class="flex items-center gap-2 text-xs font-medium text-white/75 mb-6" aria-label="Fil d’Ariane">
+            <a href="{{ route('home') }}" class="hover:text-[#E5BA4E] transition">Accueil</a>
             <span aria-hidden="true">/</span>
-            <a href="{{ route('regions.index') }}" class="hover:text-[#D4A338] transition">Territoires</a>
+            <a href="{{ route('regions.index') }}" class="hover:text-[#E5BA4E] transition">Territoires</a>
             <span aria-hidden="true">/</span>
-            <span class="text-white">{{ $region->nom_region }}</span>
+            <span class="text-white font-semibold">{{ $region->nom_region }}</span>
         </nav>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
@@ -26,21 +26,21 @@
             </div>
 
             <div class="lg:col-span-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3">
-                <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 text-center">
-                    <div class="cb-serif text-3xl font-semibold text-[#D4A338]">{{ $stats['total_contents'] }}</div>
-                    <div class="text-[11px] uppercase tracking-wider text-white/75 mt-1">Contenus</div>
+                <div class="cb-page-hero__stat">
+                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ $stats['total_contents'] }}</div>
+                    <div class="text-[11px] uppercase tracking-wider text-white/80 mt-1">Contenus</div>
                 </div>
-                <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 text-center">
-                    <div class="cb-serif text-3xl font-semibold text-[#D4A338]">{{ $stats['languages'] }}</div>
-                    <div class="text-[11px] uppercase tracking-wider text-white/75 mt-1">Langues</div>
+                <div class="cb-page-hero__stat">
+                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ $stats['languages'] }}</div>
+                    <div class="text-[11px] uppercase tracking-wider text-white/80 mt-1">Langues</div>
                 </div>
-                <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 text-center">
-                    <div class="cb-serif text-3xl font-semibold text-[#D4A338]">{{ $stats['authors'] }}</div>
-                    <div class="text-[11px] uppercase tracking-wider text-white/75 mt-1">Auteurs</div>
+                <div class="cb-page-hero__stat">
+                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ $stats['authors'] }}</div>
+                    <div class="text-[11px] uppercase tracking-wider text-white/80 mt-1">Auteurs</div>
                 </div>
-                <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 text-center">
-                    <div class="cb-serif text-3xl font-semibold text-[#D4A338]">{{ $stats['premium_contents'] }}</div>
-                    <div class="text-[11px] uppercase tracking-wider text-white/75 mt-1">Premium</div>
+                <div class="cb-page-hero__stat">
+                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ $stats['premium_contents'] }}</div>
+                    <div class="text-[11px] uppercase tracking-wider text-white/80 mt-1">Premium</div>
                 </div>
             </div>
         </div>

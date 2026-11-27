@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Mon espace — Culture Bénin')
+@section('title', 'Mon espace — Danxomè')
 
 @section('styles')
 <link rel="stylesheet" href="{{ asset('css/reader-dashboard.css') }}">

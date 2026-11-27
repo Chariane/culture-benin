@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#174c36">
     <script src="{{ asset('js/culture-theme.js') }}"></script>
-    <title>{{ $title ?? 'Administration · Culture Bénin' }}</title>
+    <title>{{ $title ?? 'Administration · Danxomè' }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
@@ -99,7 +99,7 @@
                 <button type="button" class="admin-menu-toggle" data-admin-menu-toggle aria-label="Ouvrir le menu" aria-controls="admin-sidebar" aria-expanded="false">
                     <i class="bi bi-list"></i>
                 </button>
-                <div class="admin-breadcrumb"><span>Culture Bénin</span><i class="bi bi-chevron-right"></i><strong>Administration</strong></div>
+                <div class="admin-breadcrumb"><span>Danxomè</span><i class="bi bi-chevron-right"></i><strong>Administration</strong></div>
             </div>
             <div class="admin-topbar__right">
                 <span class="admin-topbar__status"><i></i> Espace sécurisé</span>

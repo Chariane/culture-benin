@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', $territoire->nom . ' — CultureBénin')
+@section('title', $territoire->nom . ' — Danxomè')
 
 @section('content')
 <section class="cb-page-hero">
     <img src="{{ asset($territoire->image) }}" alt="{{ $territoire->nom }}" class="cb-page-hero__bg">
     <div class="cb-page-hero__scrim" aria-hidden="true"></div>
     <div class="cb-container">
-        <nav class="flex items-center gap-2 text-xs font-medium text-white/70 mb-6" aria-label="Fil d’Ariane">
+        <nav class="flex items-center gap-2 text-xs font-medium text-white/75 mb-6" aria-label="Fil d’Ariane">
             <a href="{{ route('home') }}" class="hover:text-[#E5BA4E] transition">Accueil</a>
             <span aria-hidden="true">/</span>
             <a href="{{ route('regions.index') }}" class="hover:text-[#E5BA4E] transition">Territoires</a>
             <span aria-hidden="true">/</span>
-            <span class="text-white">{{ $territoire->nom }}</span>
+            <span class="text-white font-semibold">{{ $territoire->nom }}</span>
         </nav>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
@@ -22,17 +22,17 @@
                 <p class="cb-page-hero__desc">{{ $territoire->description }}</p>
             </div>
             <div class="lg:col-span-5 grid grid-cols-3 gap-3">
-                <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 text-center">
-                    <div class="cb-serif text-3xl text-[#E5BA4E]">{{ $territoire->contenus_count }}</div>
-                    <div class="text-[11px] uppercase tracking-wider text-white/75 mt-1">Récits</div>
+                <div class="cb-page-hero__stat">
+                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ $territoire->contenus_count }}</div>
+                    <div class="text-[11px] uppercase tracking-wider text-white/80 mt-1">Récits</div>
                 </div>
-                <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 text-center">
-                    <div class="cb-serif text-3xl text-[#E5BA4E]">{{ count($territoire->langues) }}</div>
-                    <div class="text-[11px] uppercase tracking-wider text-white/75 mt-1">Langues</div>
+                <div class="cb-page-hero__stat">
+                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ count($territoire->langues) }}</div>
+                    <div class="text-[11px] uppercase tracking-wider text-white/80 mt-1">Langues</div>
                 </div>
-                <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 text-center">
-                    <div class="cb-serif text-3xl text-[#E5BA4E]">{{ count($territoire->atouts) }}</div>
-                    <div class="text-[11px] uppercase tracking-wider text-white/75 mt-1">Repères</div>
+                <div class="cb-page-hero__stat">
+                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ count($territoire->atouts) }}</div>
+                    <div class="text-[11px] uppercase tracking-wider text-white/80 mt-1">Repères</div>
                 </div>
             </div>
         </div>

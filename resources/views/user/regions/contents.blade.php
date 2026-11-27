@@ -1,20 +1,20 @@
 @extends('layouts.app')
 
-@section('title', 'Récits de ' . $region->nom_region . ' — CultureBénin')
+@section('title', 'Récits de ' . $region->nom_region . ' — Danxomè')
 
 @section('content')
 <section class="cb-page-hero">
     <img src="{{ asset('images/culture/abomey.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
     <div class="cb-page-hero__scrim" aria-hidden="true"></div>
     <div class="cb-container">
-        <nav class="flex items-center gap-2 text-xs font-medium text-white/70 mb-6" aria-label="Fil d’Ariane">
-            <a href="{{ route('home') }}" class="hover:text-[#D4A338] transition">Accueil</a>
+        <nav class="flex items-center gap-2 text-xs font-medium text-white/75 mb-6" aria-label="Fil d’Ariane">
+            <a href="{{ route('home') }}" class="hover:text-[#E5BA4E] transition">Accueil</a>
             <span aria-hidden="true">/</span>
-            <a href="{{ route('regions.index') }}" class="hover:text-[#D4A338] transition">Territoires</a>
+            <a href="{{ route('regions.index') }}" class="hover:text-[#E5BA4E] transition">Territoires</a>
             <span aria-hidden="true">/</span>
-            <a href="{{ route('regions.show', $region) }}" class="hover:text-[#D4A338] transition">{{ $region->nom_region }}</a>
+            <a href="{{ route('regions.show', $region) }}" class="hover:text-[#E5BA4E] transition">{{ $region->nom_region }}</a>
             <span aria-hidden="true">/</span>
-            <span class="text-white">Publications</span>
+            <span class="text-white font-semibold">Publications</span>
         </nav>
 
         <p class="cb-eyebrow cb-eyebrow--light">Archives régionales</p>

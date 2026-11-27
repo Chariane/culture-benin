@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="{{ asset('js/culture-theme.js') }}"></script>
-    <title>@yield('title', $title ?? 'Espace de modération — Culture Bénin')</title>
+    <title>@yield('title', $title ?? 'Espace de modération — Danxomè')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@
     <aside class="role-sidebar" id="moderatorSidebar" aria-label="Navigation modérateur">
         <a class="role-brand" href="{{ route('moderateur.dashboard') }}">
             <span class="role-brand__mark"><i class="bi bi-shield-check"></i></span>
-            <span><strong>Culture Bénin</strong><small>ESPACE MODÉRATION</small></span>
+            <span><strong>Danxomè</strong><small>ESPACE MODÉRATION</small></span>
         </a>
         <div class="role-profile">
             <img src="{{ $moderatorPhoto }}" alt="Portrait de {{ $moderatorName }}" onerror="this.src='{{ asset('images/default-avatar.png') }}'">
@@ -56,7 +56,7 @@
         <header class="role-topbar">
             <div class="d-flex align-items-center gap-3">
                 <button class="role-icon-button role-menu-toggle" data-sidebar-toggle aria-label="Ouvrir le menu" aria-controls="moderatorSidebar" aria-expanded="false"><i class="bi bi-list"></i></button>
-                <div class="role-breadcrumb"><span>Culture Bénin</span><i class="bi bi-chevron-right"></i><strong>{{ $moderatorPage }}</strong></div>
+                <div class="role-breadcrumb"><span>Danxomè</span><i class="bi bi-chevron-right"></i><strong>{{ $moderatorPage }}</strong></div>
             </div>
             <div class="d-flex align-items-center gap-2">
                 <span class="moderator-live"><i></i> Espace actif</span>
@@ -70,7 +70,7 @@
             @if(session('error')) <div class="alert alert-danger alert-dismissible fade show role-alert" role="alert"><i class="bi bi-exclamation-circle-fill me-2"></i>{{ session('error') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div> @endif
             @yield('content')
         </main>
-        <footer class="role-footer"><span>© {{ now()->year }} Culture Bénin</span><span>Modérer avec rigueur, préserver avec respect.</span></footer>
+        <footer class="role-footer"><span>© {{ now()->year }} Danxomè</span><span>Modérer avec rigueur, préserver avec respect.</span></footer>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

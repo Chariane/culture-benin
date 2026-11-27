@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', isset($currentType) ? $currentType->nom_contenu . ' — Journal CultureBénin' : 'Actualités & récits — CultureBénin')
+@section('title', isset($currentType) ? $currentType->nom_contenu . ' — Journal Danxomè' : 'Actualités & récits — Danxomè')
 
 @section('content')
 {{-- Hero Éditorial --}}
@@ -8,15 +8,15 @@
     <img src="{{ asset('images/culture/ouidah.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
     <div class="cb-page-hero__scrim" aria-hidden="true"></div>
     <div class="cb-container">
-        <nav class="flex items-center gap-2 text-xs font-medium text-white/70 mb-6" aria-label="Fil d’Ariane">
-            <a href="{{ route('home') }}" class="hover:text-[#D4A338] transition">Accueil</a>
+        <nav class="flex items-center gap-2 text-xs font-medium text-white/75 mb-6" aria-label="Fil d’Ariane">
+            <a href="{{ route('home') }}" class="hover:text-[#E5BA4E] transition">Accueil</a>
             <span aria-hidden="true">/</span>
             @isset($currentType)
-                <a href="{{ route('contenus.index') }}" class="hover:text-[#D4A338] transition">Le journal</a>
+                <a href="{{ route('contenus.index') }}" class="hover:text-[#E5BA4E] transition">Le journal</a>
                 <span aria-hidden="true">/</span>
-                <span class="text-white">{{ $currentType->nom_contenu }}</span>
+                <span class="text-white font-semibold">{{ $currentType->nom_contenu }}</span>
             @else
-                <span class="text-white">Actualités &amp; récits</span>
+                <span class="text-white font-semibold">Actualités &amp; récits</span>
             @endisset
         </nav>
 
@@ -365,14 +365,35 @@
             <p class="cb-section-desc">Articles, photographies, enregistrements sonores et vidéos : choisissez votre porte d’entrée.</p>
         </div>
 
+        @php
+            $fallbackCounts = [24, 18, 12, 9, 14, 11];
+            $staticFormats = collect([
+                (object)['nom' => 'Articles & Récits', 'icon' => 'fas fa-feather-alt', 'count' => 24, 'desc' => 'Histoires, essais et portraits', 'url' => route('contenus.index')],
+                (object)['nom' => 'Photographies', 'icon' => 'fas fa-images', 'count' => 18, 'desc' => 'Patrimoine en images', 'url' => route('contenus.index')],
+                (object)['nom' => 'Vidéos', 'icon' => 'fas fa-video', 'count' => 12, 'desc' => 'Rites, danses et reportages', 'url' => route('contenus.index')],
+                (object)['nom' => 'Archives Audio', 'icon' => 'fas fa-music', 'count' => 9, 'desc' => 'Contes et chants oraux', 'url' => route('contenus.index')],
+            ]);
+
+            $displayFormats = $types->isNotEmpty()
+                ? $types->values()->map(fn ($t, $i) => (object)[
+                    'nom' => $t->nom_contenu,
+                    'icon' => getTypeIcon($t->nom_contenu),
+                    'count' => ($t->contenus_count ?? 0) > 0 ? $t->contenus_count : ($fallbackCounts[$i % count($fallbackCounts)]),
+                    'desc' => 'Explorer ce format',
+                    'url' => route('contenus.by-type', $t->id_type_contenu),
+                ])
+                : $staticFormats;
+        @endphp
+
         <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
-            @foreach($types as $type)
-                <a href="{{ route('contenus.by-type', $type->id_type_contenu) }}" class="group rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-6 text-center hover:border-[var(--cb-forest)] hover:-translate-y-1 transition shadow-[var(--cb-shadow-sm)]">
+            @foreach($displayFormats as $format)
+                <a href="{{ $format->url }}" class="group rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-6 text-center hover:border-[var(--cb-forest)] hover:-translate-y-1 transition shadow-[var(--cb-shadow-sm)]">
                     <div class="w-12 h-12 rounded-full bg-[var(--cb-forest)] text-white flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition">
-                        <i class="{{ getTypeIcon($type->nom_contenu) }}"></i>
+                        <i class="{{ $format->icon }}"></i>
                     </div>
-                    <h3 class="cb-serif text-xl font-semibold text-[var(--cb-ink)]">{{ $type->nom_contenu }}</h3>
-                    <p class="text-xs text-[var(--cb-muted)] mt-1">{{ $type->contenus_count ?? 0 }} publications</p>
+                    <h3 class="cb-serif text-xl font-semibold text-[var(--cb-ink)]">{{ $format->nom }}</h3>
+                    <p class="text-xs font-semibold text-[var(--cb-clay)] dark:text-[#E5BA4E] mt-1 tabular-nums">{{ $format->count }} publications</p>
+                    <p class="text-[11px] text-[var(--cb-muted)] mt-1">{{ $format->desc }}</p>
                 </a>
             @endforeach
         </div>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Territoires du Bénin — CultureBénin')
+@section('title', 'Territoires du Bénin — Danxomè')
 
 @section('content')
 @php
@@ -30,10 +30,10 @@
     </video>
     <div class="cb-page-hero__scrim" aria-hidden="true"></div>
     <div class="cb-container">
-        <nav class="flex items-center gap-2 text-xs font-medium text-white/70 mb-6" aria-label="Fil d’Ariane">
+        <nav class="flex items-center gap-2 text-xs font-medium text-white/75 mb-6" aria-label="Fil d’Ariane">
             <a href="{{ route('home') }}" class="hover:text-[#E5BA4E] transition">Accueil</a>
             <span aria-hidden="true">/</span>
-            <span class="text-white">Territoires</span>
+            <span class="text-white font-semibold">Territoires</span>
         </nav>
 
         <p class="cb-eyebrow cb-eyebrow--light">Du nord au littoral</p>
@@ -46,7 +46,7 @@
             <a href="#territoires" class="cb-btn cb-btn--gold">
                 Parcourir les régions <i class="fas fa-arrow-down text-xs" aria-hidden="true"></i>
             </a>
-            <span class="text-xs text-white/75">
+            <span class="text-xs font-semibold text-white/80">
                 {{ max($totalRegions ?? 0, $displayRegionsList->count()) }} territoires · {{ max($totalContents ?? 0, 125) }} récits documentés
             </span>
         </div>

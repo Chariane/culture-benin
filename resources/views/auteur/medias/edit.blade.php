@@ -1,6 +1,6 @@
 @extends('auteur.layout')
 
-@section('title', 'Modifier un média — Culture Bénin')
+@section('title', 'Modifier un média — Danxomè')
 
 @section('Content')
 <div class="culture-form-page">

@@ -1,18 +1,18 @@
 @extends('layouts.app')
 
-@section('title', $auteur->nom_complet . ' — CultureBénin')
+@section('title', $auteur->nom_complet . ' — Danxomè')
 
 @section('content')
 <section class="cb-page-hero pb-14">
     <img src="{{ asset('images/culture/abomey.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
     <div class="cb-page-hero__scrim" aria-hidden="true"></div>
     <div class="cb-container">
-        <nav class="flex items-center gap-2 text-xs font-medium text-white/70 mb-8" aria-label="Fil d’Ariane">
+        <nav class="flex items-center gap-2 text-xs font-medium text-white/75 mb-8" aria-label="Fil d’Ariane">
             <a href="{{ route('home') }}" class="hover:text-[#E5BA4E] transition">Accueil</a>
             <span aria-hidden="true">/</span>
             <a href="{{ route('auteurs.index') }}" class="hover:text-[#E5BA4E] transition">Auteurs</a>
             <span aria-hidden="true">/</span>
-            <span class="text-white">{{ $auteur->nom_complet }}</span>
+            <span class="text-white font-semibold">{{ $auteur->nom_complet }}</span>
         </nav>
 
         <div class="flex flex-col md:flex-row items-center md:items-end gap-8">
@@ -20,10 +20,10 @@
             <div class="flex-1 text-center md:text-left">
                 <p class="cb-eyebrow cb-eyebrow--light justify-center md:justify-start">{{ $auteur->titre }}</p>
                 <h1 class="!mt-2 !mb-3">{{ $auteur->nom_complet }}</h1>
-                <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 text-xs text-white/80 mb-4">
-                    <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15"><i class="fas fa-language mr-1.5 text-[#E5BA4E]"></i>{{ $auteur->langue }}</span>
-                    <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15"><i class="fas fa-map-marker-alt mr-1.5 text-[#E5BA4E]"></i>{{ $auteur->ville }}</span>
-                    <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15"><i class="fas fa-calendar-alt mr-1.5 text-[#E5BA4E]"></i>Membre depuis {{ $auteur->depuis }}</span>
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 text-xs font-semibold text-white/90 mb-4">
+                    <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20"><i class="fas fa-language mr-1.5 text-[#E5BA4E]"></i>{{ $auteur->langue }}</span>
+                    <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20"><i class="fas fa-map-marker-alt mr-1.5 text-[#E5BA4E]"></i>{{ $auteur->ville }}</span>
+                    <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20"><i class="fas fa-calendar-alt mr-1.5 text-[#E5BA4E]"></i>Membre depuis {{ $auteur->depuis }}</span>
                 </div>
                 <p class="cb-page-hero__desc mx-auto md:mx-0">{{ $auteur->bio }}</p>
             </div>

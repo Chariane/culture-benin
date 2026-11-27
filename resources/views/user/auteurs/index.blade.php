@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Nos Auteurs — CultureBénin')
+@section('title', 'Nos Auteurs — Danxomè')
 
 @section('content')
 @php
@@ -41,10 +41,10 @@
     <img src="{{ asset('images/culture/pendjari.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
     <div class="cb-page-hero__scrim" aria-hidden="true"></div>
     <div class="cb-container">
-        <nav class="flex items-center gap-2 text-xs font-medium text-white/70 mb-6" aria-label="Fil d’Ariane">
+        <nav class="flex items-center gap-2 text-xs font-medium text-white/75 mb-6" aria-label="Fil d’Ariane">
             <a href="{{ route('home') }}" class="hover:text-[#E5BA4E] transition">Accueil</a>
             <span aria-hidden="true">/</span>
-            <span class="text-white">Auteurs</span>
+            <span class="text-white font-semibold">Auteurs</span>
         </nav>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
@@ -56,17 +56,17 @@
                 </p>
             </div>
             <div class="lg:col-span-5 grid grid-cols-3 gap-3">
-                <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 text-center">
-                    <div class="cb-serif text-3xl text-[#E5BA4E]">{{ max($stats['total_auteurs'] ?? 0, 18) }}</div>
-                    <div class="text-[11px] uppercase tracking-wider text-white/75 mt-1">Inscrits</div>
+                <div class="cb-page-hero__stat">
+                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ max($stats['total_auteurs'] ?? 0, 18) }}</div>
+                    <div class="text-[11px] uppercase tracking-wider text-white/80 mt-1">Inscrits</div>
                 </div>
-                <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 text-center">
-                    <div class="cb-serif text-3xl text-[#E5BA4E]">{{ max($stats['total_contenus'] ?? 0, 48) }}</div>
-                    <div class="text-[11px] uppercase tracking-wider text-white/75 mt-1">Récits</div>
+                <div class="cb-page-hero__stat">
+                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ max($stats['total_contenus'] ?? 0, 48) }}</div>
+                    <div class="text-[11px] uppercase tracking-wider text-white/80 mt-1">Récits</div>
                 </div>
-                <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 text-center">
-                    <div class="cb-serif text-3xl text-[#E5BA4E]">{{ max($stats['auteurs_actifs'] ?? 0, 12) }}</div>
-                    <div class="text-[11px] uppercase tracking-wider text-white/75 mt-1">Actifs</div>
+                <div class="cb-page-hero__stat">
+                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ max($stats['auteurs_actifs'] ?? 0, 12) }}</div>
+                    <div class="text-[11px] uppercase tracking-wider text-white/80 mt-1">Actifs</div>
                 </div>
             </div>
         </div>

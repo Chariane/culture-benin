@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'CultureBénin — Patrimoine vivant, récits et cultures du Bénin')
+@section('title', 'Danxomè — Patrimoine vivant, récits et cultures du Bénin')
 
 @section('content')
 <div class="culture-home">
@@ -68,7 +68,7 @@
                 'region_nom' => $item->region->nom_region ?? 'Bénin',
                 'date_str' => $item->date_creation ? $item->date_creation->format('d M Y') : '',
                 'vues' => $item->nombre_vues ?? 0,
-                'auteur_nom' => trim(($item->auteur->prenom ?? '') . ' ' . ($item->auteur->nom ?? '')) ?: 'CultureBénin',
+                'auteur_nom' => trim(($item->auteur->prenom ?? '') . ' ' . ($item->auteur->nom ?? '')) ?: 'Danxomè',
                 'image' => $img ? Storage::url($img->chemin) : asset('images/culture/abomey.jpg'),
                 'excerpt' => Str::limit(strip_tags($item->texte), 175),
                 'url' => route('contenus.show', $item),
@@ -118,7 +118,7 @@
                 'titre' => $item->titre,
                 'type_nom' => $item->type->nom_contenu ?? 'Récit',
                 'vues' => $item->views_count ?? $item->nombre_vues ?? 0,
-                'auteur_nom' => trim(($item->auteur->prenom ?? '') . ' ' . ($item->auteur->nom ?? '')) ?: 'CultureBénin',
+                'auteur_nom' => trim(($item->auteur->prenom ?? '') . ' ' . ($item->auteur->nom ?? '')) ?: 'Danxomè',
                 'image' => $img ? Storage::url($img->chemin) : asset('images/culture-beninoise.jpg'),
                 'excerpt' => Str::limit(strip_tags($item->texte), 100),
                 'url' => route('contenus.show', $item),
@@ -156,55 +156,91 @@
         <div class="cb-cover__scrim" aria-hidden="true"></div>
 
         <div class="cb-container">
-            <div class="max-w-4xl">
-                <p class="cb-eyebrow cb-eyebrow--light">Maison éditoriale · République du Bénin</p>
-                <h1 class="cb-cover__title">
-                    Le Bénin,<br>
-                    <em>au fil des voix.</em>
-                </h1>
-                <p class="text-base sm:text-lg leading-relaxed text-[#F2EDE2]/85 max-w-2xl">
-                    Récits, arts, langues, mémoires et réalités contemporaines : une revue numérique dédiée à celles et ceux qui vivent et transmettent la culture béninoise.
-                </p>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                {{-- Colonne Gauche : Voix & Chiffres clés --}}
+                <div class="lg:col-span-7">
+                    <p class="cb-eyebrow cb-eyebrow--light">Maison éditoriale · République du Bénin</p>
+                    <h1 class="cb-cover__title">
+                        Le Bénin,<br>
+                        <em>au fil des voix.</em>
+                    </h1>
+                    <p class="text-base sm:text-lg leading-relaxed text-[#F2EDE2]/85 max-w-xl">
+                        Récits, arts, langues, mémoires et réalités contemporaines : une revue numérique dédiée à celles et ceux qui vivent et transmettent la culture béninoise.
+                    </p>
 
-                <div class="flex flex-wrap items-center gap-4 mt-8">
-                    <a href="{{ route('contenus.index') }}" class="cb-btn cb-btn--lg cb-btn--gold">
-                        Lire le journal <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
-                    </a>
-                    <a href="{{ route('regions.index') }}" class="cb-btn cb-btn--lg cb-btn--outline-light">
-                        Explorer les territoires
-                    </a>
+                    <div class="flex flex-wrap items-center gap-4 mt-8">
+                        <a href="{{ route('contenus.index') }}" class="cb-btn cb-btn--lg cb-btn--gold">
+                            Lire le journal <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
+                        </a>
+                        <a href="{{ route('regions.index') }}" class="cb-btn cb-btn--lg cb-btn--outline-light">
+                            Explorer les territoires
+                        </a>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-7 sm:gap-10 mt-10 pt-7 border-t border-white/15">
+                        <div>
+                            <div class="cb-serif text-3xl sm:text-4xl text-[#E5BA4E] leading-none tabular-nums">{{ $statContenus }}</div>
+                            <div class="text-[11px] uppercase tracking-[0.14em] text-white/70 mt-1.5">Récits publiés</div>
+                        </div>
+                        <span class="h-8 w-px bg-white/15 hidden sm:block" aria-hidden="true"></span>
+                        <div>
+                            <div class="cb-serif text-3xl sm:text-4xl text-[#E5BA4E] leading-none tabular-nums">{{ $statRegions }}</div>
+                            <div class="text-[11px] uppercase tracking-[0.14em] text-white/70 mt-1.5">Départements</div>
+                        </div>
+                        <span class="h-8 w-px bg-white/15 hidden sm:block" aria-hidden="true"></span>
+                        <div>
+                            <div class="cb-serif text-3xl sm:text-4xl text-[#E5BA4E] leading-none tabular-nums">{{ $statAuteurs }}</div>
+                            <div class="text-[11px] uppercase tracking-[0.14em] text-white/70 mt-1.5">Passeurs de mémoire</div>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            {{-- Barre de dépêche & chiffres clés --}}
-            <div class="cb-cover__dispatch">
-                <div class="flex flex-wrap items-center gap-8 sm:gap-12">
-                    <div>
-                        <div class="cb-serif text-3xl sm:text-4xl text-[#E5BA4E] leading-none">{{ $statContenus }}</div>
-                        <div class="text-[11px] uppercase tracking-[0.14em] text-white/70 mt-1">Récits publiés</div>
-                    </div>
-                    <div>
-                        <div class="cb-serif text-3xl sm:text-4xl text-[#E5BA4E] leading-none">{{ $statRegions }}</div>
-                        <div class="text-[11px] uppercase tracking-[0.14em] text-white/70 mt-1">Départements</div>
-                    </div>
-                    <div>
-                        <div class="cb-serif text-3xl sm:text-4xl text-[#E5BA4E] leading-none">{{ $statAuteurs }}</div>
-                        <div class="text-[11px] uppercase tracking-[0.14em] text-white/70 mt-1">Passeurs de mémoire</div>
-                    </div>
-                </div>
-
+                {{-- Colonne Droite : Dossier À la une en verre dépoli --}}
                 @if($lead)
-                <a href="{{ $lead->url }}" class="group inline-flex items-center gap-4 p-2.5 pr-5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md transition max-w-md">
-                    <div class="w-16 h-14 rounded-xl overflow-hidden shrink-0 bg-[#0D2E22]">
-                        <img src="{{ $lead->image }}" alt="{{ $lead->titre }}" class="w-full h-full object-cover">
+                <div class="lg:col-span-5">
+                    <article class="rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 p-4 sm:p-5 shadow-2xl">
+                        <a href="{{ $lead->url }}" class="block relative aspect-[16/10] rounded-2xl overflow-hidden bg-[#141715] group">
+                            <img src="{{ $lead->image }}" alt="{{ $lead->titre }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-[#E5BA4E] text-[#131B16] text-[10px] font-extrabold uppercase tracking-wider">
+                                À la une
+                            </span>
+                            <span class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-black/55 backdrop-blur-md text-white text-[11px] font-semibold">
+                                {{ $lead->region_nom }}
+                            </span>
+                        </a>
+
+                        <div class="pt-4 px-1 space-y-2.5">
+                            <div class="flex items-center justify-between text-[11px] font-semibold text-white/70">
+                                <span>{{ $lead->type_nom }} · {{ $lead->date_str }}</span>
+                                <span><i class="far fa-eye mr-1" aria-hidden="true"></i>{{ number_format($lead->vues, 0, ',', ' ') }}</span>
+                            </div>
+                            <h2 class="cb-serif text-2xl sm:text-[1.7rem] leading-snug text-white">
+                                <a href="{{ $lead->url }}" class="hover:text-[#F4E7C3] transition">{{ $lead->titre }}</a>
+                            </h2>
+                            <p class="text-xs sm:text-sm text-white/75 line-clamp-2 leading-relaxed">
+                                {{ $lead->excerpt }}
+                            </p>
+                            <div class="pt-2 flex items-center justify-between border-t border-white/15">
+                                <span class="text-xs text-white/70">Par {{ $lead->auteur_nom }}</span>
+                                <a href="{{ $lead->url }}" class="inline-flex items-center gap-2 text-xs font-bold text-[#E5BA4E] hover:text-white transition">
+                                    Lire le dossier <i class="fas fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+
+                    {{-- Accès rapides repères --}}
+                    <div class="grid grid-cols-2 gap-3 mt-3">
+                        <a href="{{ route('showcase.territoire', 'zou-abomey') }}" class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md text-xs font-semibold text-white transition">
+                            <span>Abomey · UNESCO</span>
+                            <i class="fas fa-arrow-right text-[10px] text-[#E5BA4E]" aria-hidden="true"></i>
+                        </a>
+                        <a href="{{ route('showcase.recit', 'ouidah-cite-spirituelle') }}" class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md text-xs font-semibold text-white transition">
+                            <span>Ouidah · Mémoire</span>
+                            <i class="fas fa-arrow-right text-[10px] text-[#E5BA4E]" aria-hidden="true"></i>
+                        </a>
                     </div>
-                    <div class="min-w-0">
-                        <span class="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#E5BA4E]">À la une</span>
-                        <strong class="block text-sm font-semibold text-white truncate group-hover:text-[#F4E7C3] transition">{{ $lead->titre }}</strong>
-                        <span class="block text-[11px] text-white/65 truncate">{{ $lead->region_nom }} · {{ $lead->date_str }}</span>
-                    </div>
-                    <i class="fas fa-arrow-right text-xs text-[#E5BA4E] group-hover:translate-x-1 transition-transform shrink-0" aria-hidden="true"></i>
-                </a>
+                </div>
                 @endif
             </div>
         </div>

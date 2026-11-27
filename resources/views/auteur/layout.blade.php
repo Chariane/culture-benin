@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="{{ asset('js/culture-theme.js') }}"></script>
-    <title>@yield('title', $title ?? 'Espace Auteur — Culture Bénin')</title>
+    <title>@yield('title', $title ?? 'Espace Auteur — Danxomè')</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -41,7 +41,7 @@
     <aside class="role-sidebar" id="authorSidebar" aria-label="Navigation auteur">
         <a class="role-brand" href="{{ route('auteur.dashboard') }}">
             <span class="role-brand__mark"><i class="bi bi-flower1"></i></span>
-            <span><strong>Culture Bénin</strong><small>ATELIER D’AUTEUR</small></span>
+            <span><strong>Danxomè</strong><small>ATELIER D’AUTEUR</small></span>
         </a>
 
         <div class="role-profile">
@@ -75,7 +75,7 @@
         <header class="role-topbar">
             <div class="d-flex align-items-center gap-3">
                 <button class="role-icon-button role-menu-toggle" data-sidebar-toggle aria-label="Ouvrir le menu" aria-controls="authorSidebar" aria-expanded="false"><i class="bi bi-list"></i></button>
-                <div class="role-breadcrumb"><span>Culture Bénin</span><i class="bi bi-chevron-right"></i><strong>{{ $authorPage }}</strong></div>
+                <div class="role-breadcrumb"><span>Danxomè</span><i class="bi bi-chevron-right"></i><strong>{{ $authorPage }}</strong></div>
             </div>
             <div class="d-flex align-items-center gap-2">
                 <span class="role-topbar__date d-none d-md-inline">{{ now()->locale('fr')->translatedFormat('l j F Y') }}</span>
@@ -90,7 +90,7 @@
             @if($errors->any()) <div class="alert alert-danger role-alert" role="alert"><i class="bi bi-exclamation-circle-fill me-2"></i>Certains champs sont à corriger. Vérifiez les indications affichées dans le formulaire.</div> @endif
             @yield('Content')
         </main>
-        <footer class="role-footer"><span>© {{ now()->year }} Culture Bénin</span><span>Préserver les voix, transmettre les savoirs.</span></footer>
+        <footer class="role-footer"><span>© {{ now()->year }} Danxomè</span><span>Préserver les voix, transmettre les savoirs.</span></footer>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

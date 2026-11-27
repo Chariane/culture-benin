@@ -1,6 +1,6 @@
 @extends('auteur.layout')
 
-@section('title', 'Écrire un récit — Culture Bénin')
+@section('title', 'Écrire un récit — Danxomè')
 
 @section('Content')
 <div class="culture-form-page">

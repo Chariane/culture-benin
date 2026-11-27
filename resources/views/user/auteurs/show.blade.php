@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $auteur->prenom . ' ' . $auteur->nom . ' — CultureBénin')
+@section('title', $auteur->prenom . ' ' . $auteur->nom . ' — Danxomè')
 
 @section('content')
 @php

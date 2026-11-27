@@ -11,23 +11,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="{{ asset('js/culture-theme.js') }}"></script>
-    <meta name="description" content="CultureBénin — découvrez les patrimoines, les récits et les voix qui font vivre les cultures du Bénin.">
+    <meta name="description" content="Danxomè — découvrez les patrimoines, les récits et les voix qui font vivre les cultures du Bénin.">
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="@yield('title', 'CultureBénin — Patrimoine vivant')">
+    <meta property="og:title" content="@yield('title', 'Danxomè — Patrimoine vivant')">
     <meta property="og:description" content="Découvrez et célébrez les patrimoines vivants du Bénin, à travers des récits authentiques et des regards pluriels.">
     <meta property="og:image" content="{{ asset('images/culture-beninoise.jpg') }}">
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="{{ url()->current() }}">
-    <meta property="twitter:title" content="@yield('title', 'CultureBénin — Patrimoine vivant')">
+    <meta property="twitter:title" content="@yield('title', 'Danxomè — Patrimoine vivant')">
     <meta property="twitter:description" content="Découvrez et célébrez la culture béninoise sous toutes ses formes.">
     <meta property="twitter:image" content="{{ asset('images/culture-beninoise.jpg') }}">
     
-    <title>@yield('title', 'CultureBénin — Patrimoine vivant')</title>
+    <title>@yield('title', 'Danxomè — Patrimoine vivant')</title>
     
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/culture-benin-favicon.svg') }}">
@@ -98,7 +98,7 @@
     <link rel="stylesheet" href="{{ asset('css/culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
     @else
-    <link rel="stylesheet" href="{{ asset('css/public-experience.css') }}?v=20261127">
+    <link rel="stylesheet" href="{{ asset('css/public-experience.css') }}?v=20261127e">
     @endif
 
     <!-- Alpine.js -->
@@ -118,9 +118,9 @@
             <div class="site-nav__inner">
                 <!-- Zone Gauche : Marque -->
                 <div class="flex items-center justify-start">
-                    <a href="{{ route('home') }}" class="site-brand" aria-label="Culture Bénin, accueil">
+                    <a href="{{ route('home') }}" class="site-brand" aria-label="Danxomè, accueil">
                         <img src="{{ asset('images/culture-benin-mark.svg') }}" alt="" width="40" height="40">
-                        <span><strong>Culture<span>Bénin</span></strong><small>Patrimoine &amp; Récits</small></span>
+                        <span><strong>Dan<span>xomè</span></strong><small>Patrimoine &amp; Récits</small></span>
                     </a>
                 </div>
 
@@ -272,40 +272,43 @@
     </nav>
 
     <!-- Menu Mobile -->
-    <div id="mobile-menu" class="site-nav__mobile lg:hidden bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700" inert>
-        <div class="px-4 py-3 space-y-1">
-            <button type="button" data-theme-toggle class="theme-toggle w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-gray-600 dark:text-gray-300">
-                <i data-theme-icon class="fas fa-moon"></i><span>Changer le thème</span>
-            </button>
-            <a href="{{ route('contenus.index') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
-                <i class="fas fa-book-open mr-3"></i>Actualités & récits
+    <div id="mobile-menu" class="site-nav__mobile lg:hidden" inert>
+        <div class="cb-container py-4 space-y-1.5">
+            <a href="{{ route('home') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('home') ? 'bg-[var(--cb-surface-alt)] text-[var(--cb-forest)] dark:text-[#E5BA4E]' : 'text-[var(--cb-ink-soft)] hover:bg-[var(--cb-surface-alt)]' }}">
+                <i class="fas fa-home w-4 text-center opacity-75"></i>Accueil
             </a>
-            
-            <a href="{{ route('regions.index') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
-                <i class="fas fa-map-marked-alt mr-3"></i>Territoires
+            <a href="{{ route('contenus.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('contenus.*') && request('premium') !== '1' ? 'bg-[var(--cb-surface-alt)] text-[var(--cb-forest)] dark:text-[#E5BA4E]' : 'text-[var(--cb-ink-soft)] hover:bg-[var(--cb-surface-alt)]' }}">
+                <i class="fas fa-book-open w-4 text-center opacity-75"></i>Actualités &amp; récits
             </a>
-            
-            <a href="{{ route('auteurs.index') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
-                <i class="fas fa-users mr-3"></i>Auteurs
+            <a href="{{ route('regions.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('regions.*') ? 'bg-[var(--cb-surface-alt)] text-[var(--cb-forest)] dark:text-[#E5BA4E]' : 'text-[var(--cb-ink-soft)] hover:bg-[var(--cb-surface-alt)]' }}">
+                <i class="fas fa-map-marked-alt w-4 text-center opacity-75"></i>Territoires
             </a>
-            
+            <a href="{{ route('auteurs.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('auteurs.*') ? 'bg-[var(--cb-surface-alt)] text-[var(--cb-forest)] dark:text-[#E5BA4E]' : 'text-[var(--cb-ink-soft)] hover:bg-[var(--cb-surface-alt)]' }}">
+                <i class="fas fa-feather-alt w-4 text-center opacity-75"></i>Auteurs
+            </a>
+            <a href="{{ route('contenus.index', ['premium' => 1]) }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-[#9A6E14] dark:text-[#E5BA4E] hover:bg-[var(--cb-surface-alt)]">
+                <i class="fas fa-crown w-4 text-center"></i>Édition Premium
+            </a>
+
             <!-- Types de contenu mobile -->
             @if(isset($typesContenus) && count($typesContenus) > 0)
-            <div class="site-nav__categories-mobile border-t border-gray-200 dark:border-gray-700 pt-2 mt-2">
-                <h3 class="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
-                    Types de contenus
+            <div class="border-t border-[var(--cb-line)] pt-3 mt-3">
+                <h3 class="px-3.5 pb-2 text-[11px] font-bold text-[var(--cb-muted)] uppercase tracking-wider">
+                    Formats
                 </h3>
-                @foreach($typesContenus as $type)
-                <a href="{{ route('contenus.by-type', $type->id_type_contenu) }}" 
-                   class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
-                    {{ $type->nom_contenu }}s
-                </a>
-                @endforeach
+                <div class="flex flex-wrap gap-2 px-3">
+                    @foreach($typesContenus as $type)
+                    <a href="{{ route('contenus.by-type', $type->id_type_contenu) }}"
+                       class="cb-pill text-xs">
+                        {{ $type->nom_contenu }}
+                    </a>
+                    @endforeach
+                </div>
             </div>
             @endif
-            
+
             <!-- Authentification mobile -->
-            <div class="border-t border-gray-200 dark:border-gray-700 pt-2 mt-2">
+            <div class="border-t border-[var(--cb-line)] pt-3 mt-3">
                 @auth
                 @php
                     $user = auth()->user();
@@ -453,7 +456,7 @@
                             <div class="md:col-span-4 space-y-4">
                                 <div class="site-brand site-brand--footer">
                                     <img src="{{ asset('images/culture-benin-mark.svg') }}" alt="" width="44" height="44">
-                                    <span><strong style="color:#fff">Culture<span>Bénin</span></strong><small style="color:rgba(242,239,231,0.68)">Patrimoine vivant</small></span>
+                                    <span><strong style="color:#fff">Dan<span>xomè</span></strong><small style="color:rgba(242,239,231,0.68)">Patrimoine vivant</small></span>
                                 </div>
                                 <p class="text-sm leading-relaxed" style="color:rgba(242,239,231,0.75); max-width: 300px;">
                                     Une maison numérique dédiée à la découverte, la documentation et la transmission des cultures, langues et mémoires du Bénin.
@@ -498,7 +501,7 @@
                         </div>
 
                         <div class="border-t border-white/10 mt-12 pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style="color:rgba(242,239,231,0.58)">
-                            <p>© {{ date('Y') }} CultureBénin · Découvrir, comprendre, transmettre.</p>
+                            <p>© {{ date('Y') }} Danxomè · Découvrir, comprendre, transmettre.</p>
                             <a href="{{ asset('images/culture/credits.md') }}" class="underline underline-offset-4">Crédits iconographiques</a>
                         </div>
                     </div>
@@ -509,7 +512,7 @@
                 @yield('scripts')
                 @stack('scripts')
                 @unless($authMinimalLayout)
-                <script src="{{ asset('js/public-experience.js') }}?v=20261120" defer></script>
+                <script src="{{ asset('js/public-experience.js') }}?v=20261127e" defer></script>
                 @endunless
             </body>
             </html>
