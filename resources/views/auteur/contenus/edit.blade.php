@@ -1,123 +1,50 @@
 @extends('auteur.layout')
 
-@section('Content')
-<div class="container">
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <h2 class="fw-bold mb-3">Modifier le Contenu</h2>
+@section('title', 'Modifier un récit — Culture Bénin')
 
-            <form action="{{ route('auteur.contenus.update', $contenu->id_contenu) }}" method="POST">
+@section('Content')
+<div class="culture-form-page">
+    <header class="culture-form-heading">
+        <div class="culture-form-heading__copy"><span class="culture-form-heading__eyebrow"><i class="bi bi-pencil-square" aria-hidden="true"></i> ATELIER D’AUTEUR · MODIFICATION</span><h1>Faire évoluer votre récit</h1><p>Vos changements seront relus par l’équipe éditoriale avant la prochaine publication.</p></div>
+        <a href="{{ route('auteur.contenus.index') }}" class="culture-form-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Mes récits</a>
+    </header>
+    <section class="culture-form-card">
+        <div class="culture-form-card__intro"><span class="culture-form-card__icon"><i class="bi bi-journal-richtext" aria-hidden="true"></i></span><div><strong>{{ $contenu->titre }}</strong><span>Les champs marqués d’un astérisque sont nécessaires. Les modifications renverront le récit en relecture.</span></div></div>
+        <div class="culture-form-card__body">
+            <form action="{{ route('auteur.contenus.update', $contenu->id_contenu) }}" method="POST" data-submit-feedback>
                 @csrf
                 @method('PUT')
-
-                <div class="mb-3">
-                    <label class="form-label">Titre</label>
-                    <input type="text" name="titre" class="form-control" value="{{ old('titre', $contenu->titre) }}" required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Texte</label>
-                    <textarea name="texte" class="form-control" rows="6" required>{{ old('texte', $contenu->texte) }}</textarea>
-                </div>
-
-                <div class="row g-3 mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Région</label>
-                        <select name="id_region" class="form-select">
-                            <option value="">— Aucune —</option>
-                            @foreach($regions as $region)
-                                <option value="{{ $region->id_region }}" {{ old('id_region', $contenu->id_region) == $region->id_region ? 'selected' : '' }}>
-                                    {{ $region->nom_region }}
-                                </option>
-                            @endforeach
-                        </select>
+                <section class="culture-form-section" aria-labelledby="story-section-title"><h2 class="culture-form-section__title" id="story-section-title"><span>01</span> Le cœur du récit</h2>
+                    <div class="mb-3"><label for="titre" class="form-label">Titre du récit <span class="text-danger">*</span></label><input id="titre" type="text" name="titre" maxlength="255" class="form-control @error('titre') is-invalid @enderror" value="{{ old('titre', $contenu->titre) }}" required aria-describedby="titre-help"> <div class="form-text" id="titre-help">Un titre clair permet aux lecteurs de trouver votre récit.</div>@error('titre')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                    <div><label for="texte" class="form-label">Votre récit <span class="text-danger">*</span></label><textarea id="texte" name="texte" class="form-control @error('texte') is-invalid @enderror" rows="9" required aria-describedby="texte-count">{{ old('texte', $contenu->texte) }}</textarea><div class="culture-character-count" id="texte-count" data-character-count="texte"><span>Une précision, un contexte ou une source peut enrichir la transmission.</span><span><b data-character-value>0</b> caractères</span></div>@error('texte')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+                </section>
+                <section class="culture-form-section" aria-labelledby="context-section-title"><h2 class="culture-form-section__title" id="context-section-title"><span>02</span> Contexte et transmission</h2>
+                    <div class="row g-3">
+                        <div class="col-md-6"><label for="id_type_contenu" class="form-label">Genre du récit <span class="text-muted fw-normal">(facultatif)</span></label><select id="id_type_contenu" name="id_type_contenu" class="form-select @error('id_type_contenu') is-invalid @enderror"><option value="">Choisir un genre</option>@foreach($types as $type)<option value="{{ $type->id_type_contenu }}" @selected(old('id_type_contenu', $contenu->id_type_contenu) == $type->id_type_contenu)>{{ $type->nom_contenu }}</option>@endforeach</select>@error('id_type_contenu')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                        <div class="col-md-6"><label for="id_region" class="form-label">Région concernée <span class="text-muted fw-normal">(facultatif)</span></label><select id="id_region" name="id_region" class="form-select @error('id_region') is-invalid @enderror"><option value="">Non précisée</option>@foreach($regions as $region)<option value="{{ $region->id_region }}" @selected(old('id_region', $contenu->id_region) == $region->id_region)>{{ $region->nom_region }}</option>@endforeach</select>@error('id_region')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                        <div class="col-md-6"><label for="id_langue" class="form-label">Langue du récit <span class="text-muted fw-normal">(facultatif)</span></label><select id="id_langue" name="id_langue" class="form-select @error('id_langue') is-invalid @enderror"><option value="">Non précisée</option>@foreach($langues as $langue)<option value="{{ $langue->id_langue }}" @selected(old('id_langue', $contenu->id_langue) == $langue->id_langue)>{{ $langue->nom_langue }}</option>@endforeach</select>@error('id_langue')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                        <div class="col-md-6"><label for="parent_id" class="form-label">Récit d’origine <span class="text-muted fw-normal">(facultatif)</span></label><select id="parent_id" name="parent_id" class="form-select @error('parent_id') is-invalid @enderror"><option value="">Aucun lien</option>@foreach($contenusOrigine as $c)<option value="{{ $c->id_contenu }}" @selected(old('parent_id', $contenu->parent_id) == $c->id_contenu)>{{ $c->titre }}</option>@endforeach</select>@error('parent_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
                     </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Langue</label>
-                        <select name="id_langue" class="form-select">
-                            <option value="">— Aucune —</option>
-                            @foreach($langues as $langue)
-                                <option value="{{ $langue->id_langue }}" {{ old('id_langue', $contenu->id_langue) == $langue->id_langue ? 'selected' : '' }}>
-                                    {{ $langue->nom_langue }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-
-                <div class="row g-3 mb-3">
-                    <div class="col-md-6">
-                        <label class="form-label">Type de contenu</label>
-                        <select name="id_type_contenu" class="form-select">
-                            <option value="">— Choisir —</option>
-                            @foreach($types as $type)
-                                <option value="{{ $type->id_type_contenu }}" {{ old('id_type_contenu', $contenu->id_type_contenu) == $type->id_type_contenu ? 'selected' : '' }}>
-                                    {{ $type->nom_contenu }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label class="form-label">Contenu d'origine (optionnel)</label>
-                        <select name="parent_id" class="form-select">
-                            <option value="">— Aucun —</option>
-                            @foreach($contenusOrigine as $c)
-                                <option value="{{ $c->id_contenu }}" {{ old('parent_id', $contenu->parent_id) == $c->id_contenu ? 'selected' : '' }}>
-                                    {{ $c->titre }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-
-                <!-- ------------------------ -->
-                <!-- 🔥 PREMIUM + PRIX -------- -->
-                <!-- ------------------------ -->
-
-                <div class="row g-3 mb-3">
-
-                    <div class="col-md-6">
-                        <label class="form-label">Contenu Premium ?</label>
-                        <select name="premium" id="premiumSelect" class="form-select">
-                            <option value="0" {{ old('premium', $contenu->premium) == 0 ? 'selected' : '' }}>Non (gratuit)</option>
-                            <option value="1" {{ old('premium', $contenu->premium) == 1 ? 'selected' : '' }}>Oui (payant)</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-6" id="prixGroup" style="display:none;">
-                        <label class="form-label">Prix (en FCFA)</label>
-                        <input type="number" min="0" name="prix" class="form-control"
-                               value="{{ old('prix', $contenu->prix) }}">
-                    </div>
-
-                </div>
-
-                <script>
-                    document.addEventListener("DOMContentLoaded", function () {
-                        const premium = document.getElementById('premiumSelect');
-                        const prixGroup = document.getElementById('prixGroup');
-
-                        function togglePrix() {
-                            prixGroup.style.display = premium.value == "1" ? "block" : "none";
-                        }
-
-                        premium.addEventListener('change', togglePrix);
-                        togglePrix();
-                    });
-                </script>
-
-                <div class="alert alert-warning">
-                    ⚠️ En modifiant ce contenu, son statut repassera automatiquement à <strong>Médiocre</strong>.
-                </div>
-
-                <div class="d-flex gap-2">
-                    <button class="btn btn-primary">Mettre à jour</button>
-                    <a href="{{ route('auteur.contenus.index') }}" class="btn btn-secondary">Annuler</a>
-                </div>
+                </section>
+                <section class="culture-form-section" aria-labelledby="access-section-title"><h2 class="culture-form-section__title" id="access-section-title"><span>03</span> Accès au contenu</h2>
+                    <div class="row g-3 align-items-start"><div class="col-md-6"><label for="premiumSelect" class="form-label">Mode d’accès</label><select name="premium" id="premiumSelect" class="form-select @error('premium') is-invalid @enderror"><option value="0" @selected(old('premium', $contenu->premium ? '1' : '0') == '0')>Libre — gratuit pour tous</option><option value="1" @selected(old('premium', $contenu->premium ? '1' : '0') == '1')>Premium — accès payant</option></select>@error('premium')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                        <div class="col-md-6" id="prixGroup" @if(old('premium', $contenu->premium ? '1' : '0') != '1') hidden @endif><label for="prixInput" class="form-label">Prix indicatif (FCFA) <span class="text-danger">*</span></label><div class="input-group"><input type="number" min="0" max="100" step="1" name="prix" id="prixInput" class="form-control @error('prix') is-invalid @enderror" value="{{ old('prix', $contenu->prix) }}"><span class="input-group-text">FCFA</span></div>@error('prix')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div></div>
+                </section>
+                @if($contenu->statut === 'Bon')<div class="alert alert-warning d-flex gap-2 align-items-start" role="note"><i class="bi bi-info-circle mt-1" aria-hidden="true"></i><span>Après modification, le récit repassera en relecture avant sa prochaine publication.</span></div>@endif
+                <div class="culture-form-actions"><a href="{{ route('auteur.contenus.index') }}" class="btn btn-outline-secondary"><i class="bi bi-x-lg" aria-hidden="true"></i> Annuler</a><button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> Enregistrer les changements</button></div>
             </form>
         </div>
-    </div>
+    </section>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const select = document.getElementById('premiumSelect'); const group = document.getElementById('prixGroup'); const input = document.getElementById('prixInput');
+    if (!select || !group || !input) return;
+    const sync = () => { const premium = select.value === '1'; group.hidden = !premium; input.required = premium; if (!premium) input.value = ''; };
+    select.addEventListener('change', sync); sync();
+});
+</script>
+@endpush

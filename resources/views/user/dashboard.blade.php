@@ -1,85 +1,71 @@
 @extends('layouts.app')
 
-@section('title', 'Tableau de bord - CultureBénin')
+@section('title', 'Mon espace — Culture Bénin')
+
+@section('styles')
+<link rel="stylesheet" href="{{ asset('css/reader-dashboard.css') }}">
+<link rel="stylesheet" href="{{ asset('css/form-design-culture.css') }}">
+@endsection
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <h1 class="text-3xl font-cinzel font-bold text-gray-900 dark:text-white mb-8">
-        Tableau de bord
-    </h1>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <!-- Statistiques -->
-        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-gray-700">
-            <div class="flex items-center">
-                <div class="w-12 h-12 rounded-xl bg-benin-100 dark:bg-benin-900/30 flex items-center justify-center mr-4">
-                    <i class="fas fa-heart text-benin-600 dark:text-benin-400 text-xl"></i>
-                </div>
-                <div>
-                    <div class="text-2xl font-bold text-gray-900 dark:text-white">
-                        {{ auth()->user()->favoris()->count() ?? 0 }}
-                    </div>
-                    <div class="text-gray-600 dark:text-gray-400">Favoris</div>
-                </div>
+@php
+    $latestReading = collect($recentActivity)->firstWhere('type', 'lecture');
+@endphp
+<div class="reader-dashboard">
+    <div class="reader-container">
+        <section class="reader-welcome">
+            <div class="reader-welcome__copy">
+                <span class="reader-eyebrow"><i class="fas fa-sun"></i> VOTRE CARNET CULTUREL</span>
+                <h1>Bonjour {{ $user->prenom }}<span>.</span></h1>
+                <p>Reprenez le fil de vos découvertes et explorez les histoires qui font la richesse du Bénin.</p>
+                <a href="{{ $latestReading ? route('contenus.show', $latestReading['id_contenu']) : route('contenus.index') }}" class="reader-primary-link">
+                    <i class="fas {{ $latestReading ? 'fa-book-open' : 'fa-compass' }}"></i>
+                    {{ $latestReading ? 'Continuer ma découverte' : 'Explorer les récits' }}
+                    <i class="fas fa-arrow-right"></i>
+                </a>
             </div>
-        </div>
+            <div class="reader-welcome__caption"><i class="fas fa-map-marker-alt"></i> Des histoires ancrées dans les territoires</div>
+        </section>
+        @include('components.cultural-carousel', ['variant' => 'reader', 'start' => 0])
 
-        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-gray-700">
-            <div class="flex items-center">
-                <div class="w-12 h-12 rounded-xl bg-beninYellow-100 dark:bg-beninYellow-900/30 flex items-center justify-center mr-4">
-                    <i class="fas fa-eye text-beninYellow-600 dark:text-beninYellow-400 text-xl"></i>
-                </div>
-                <div>
-                    <div class="text-2xl font-bold text-gray-900 dark:text-white">
-                        {{ auth()->user()->views()->count() ?? 0 }}
-                    </div>
-                    <div class="text-gray-600 dark:text-gray-400">Vues</div>
-                </div>
-            </div>
-        </div>
+        <section class="reader-stats" aria-label="Mon activité">
+            <a href="{{ route('favoris.index') }}" class="reader-stat reader-stat--green"><span><i class="fas fa-heart"></i></span><div><strong>{{ $stats['favoris'] }}</strong><small>Récits sauvegardés</small></div><i class="fas fa-external-link-alt reader-stat__arrow"></i></a>
+            <a href="{{ route('historique.index') }}" class="reader-stat reader-stat--gold"><span><i class="fas fa-book-open"></i></span><div><strong>{{ $stats['lectures'] }}</strong><small>Récits consultés</small></div><i class="fas fa-external-link-alt reader-stat__arrow"></i></a>
+            <a href="{{ route('profil.show') }}" class="reader-stat reader-stat--clay"><span><i class="fas fa-comments"></i></span><div><strong>{{ $stats['commentaires'] }}</strong><small>Échanges partagés</small></div><i class="fas fa-external-link-alt reader-stat__arrow"></i></a>
+        </section>
 
-        <div class="bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-lg border border-gray-200 dark:border-gray-700">
-            <div class="flex items-center">
-                <div class="w-12 h-12 rounded-xl bg-beninRed-100 dark:bg-beninRed-900/30 flex items-center justify-center mr-4">
-                    <i class="fas fa-comment text-beninRed-600 dark:text-beninRed-400 text-xl"></i>
-                </div>
-                <div>
-                    <div class="text-2xl font-bold text-gray-900 dark:text-white">
-                        {{ auth()->user()->commentaires()->count() ?? 0 }}
-                    </div>
-                    <div class="text-gray-600 dark:text-gray-400">Commentaires</div>
-                </div>
-            </div>
-        </div>
-    </div>
+        <div class="reader-section-heading"><div><span class="reader-eyebrow">VOTRE PARCOURS</span><h2>Les dernières traces</h2></div><a href="{{ route('historique.index') }}">Tout mon historique <i class="fas fa-arrow-right"></i></a></div>
 
-    <!-- Activités récentes -->
-    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 p-6">
-        <h2 class="text-xl font-cinzel font-bold text-gray-900 dark:text-white mb-4">
-            Activités récentes
-        </h2>
-        <div class="space-y-4">
-            <!-- Exemple d'activité -->
-            <div class="flex items-center justify-between border-b border-gray-100 dark:border-gray-700 pb-4">
-                <div class="flex items-center">
-                    <div class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center mr-3">
-                        <i class="fas fa-heart text-red-500"></i>
-                    </div>
-                    <div>
-                        <p class="font-medium text-gray-900 dark:text-white">Vous avez ajouté un favori</p>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Il y a 2 jours</p>
-                    </div>
+        <section class="reader-activity-panel">
+            @if(count($recentActivity))
+                <div class="reader-activity-list">
+                    @foreach($recentActivity as $activity)
+                        @php
+                            $activityIcon = match($activity['type']) { 'lecture' => 'fa-book-open', 'commentaire' => 'fa-comment-dots', default => 'fa-heart' };
+                            $activityLabel = match($activity['type']) { 'lecture' => 'Vous avez découvert', 'commentaire' => 'Vous avez commenté', default => 'Vous avez apprécié' };
+                        @endphp
+                        <article class="reader-activity-item">
+                            <span class="reader-activity-icon reader-activity-icon--{{ $activity['type'] }}"><i class="fas {{ $activityIcon }}"></i></span>
+                            <div class="reader-activity-copy"><span>{{ $activityLabel }}</span><strong>{{ $activity['titre'] }}</strong></div>
+                            <time datetime="{{ optional($activity['date'])->toIso8601String() }}">{{ optional($activity['date'])->diffForHumans() ?? 'Récemment' }}</time>
+                            <a href="{{ route('contenus.show', $activity['id_contenu']) }}" aria-label="Voir {{ $activity['titre'] }}"><i class="fas fa-external-link-alt"></i></a>
+                        </article>
+                    @endforeach
                 </div>
-                <a href="#" class="text-benin-500 hover:text-benin-600 dark:text-benin-400">Voir →</a>
-            </div>
-            <!-- Fin exemple -->
-        </div>
+            @else
+                <div class="reader-empty-state"><span><i class="fas fa-book-open"></i></span><div><strong>Votre carnet est encore vierge</strong><p>Explorez une première histoire : vos lectures et échanges s’afficheront ici.</p></div><a href="{{ route('contenus.index') }}" class="reader-secondary-link">Parcourir les récits <i class="fas fa-arrow-right"></i></a></div>
+            @endif
+        </section>
 
-        <div class="mt-6 text-center">
-            <a href="{{ route('historique.index') }}" class="inline-flex items-center px-4 py-2 bg-benin-500 text-white rounded-xl hover:bg-benin-600 transition font-medium">
-                Voir tout l'historique
-            </a>
-        </div>
+        <section class="reader-shortcuts">
+            <a href="{{ route('favoris.index') }}"><span><i class="fas fa-bookmark"></i></span><div><strong>Ma bibliothèque</strong><small>Retrouver les récits sauvegardés</small></div><i class="fas fa-arrow-right"></i></a>
+            <a href="{{ route('profil.show') }}"><span><i class="fas fa-user-edit"></i></span><div><strong>Mon profil</strong><small>Gérer mes informations personnelles</small></div><i class="fas fa-arrow-right"></i></a>
+            <a href="{{ route('recherche.index') }}"><span><i class="fas fa-search"></i></span><div><strong>Une nouvelle découverte</strong><small>Chercher par récit, auteur ou région</small></div><i class="fas fa-arrow-right"></i></a>
+        </section>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script src="{{ asset('js/culture-experience.js') }}?v=20261120-2" defer></script>
+@endpush

@@ -4,16 +4,17 @@
         @csrf
         <div class="modal-header">
             <h5 class="modal-title">Créer un type de media</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
         </div>
 
         <div class="modal-body">
-            <label>Nom du type</label>
-            <input type="text" name="nom_media" class="form-control" required>
+            <label for="nom-media" class="form-label">Nom du type</label>
+            <input id="nom-media" type="text" name="nom_media" class="form-control" maxlength="255" required>
         </div>
 
         <div class="modal-footer">
-            <button class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
-            <button class="btn btn-success">Enregistrer</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-success">Enregistrer</button>
         </div>
     </form>
   </div>

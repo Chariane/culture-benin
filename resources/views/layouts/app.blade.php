@@ -1,35 +1,41 @@
+@php
+    $authMinimalLayout = request()->routeIs(
+        'login', 'register', 'password.request', 'password.reset',
+        'password.confirm', 'verification.notice', '2fa.verify.form'
+    );
+@endphp
 <!DOCTYPE html>
 <html lang="fr" class="h-full scroll-smooth">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="CultureHub - La plateforme de référence pour la culture béninoise. Découvrez le riche patrimoine culturel du Bénin à travers des contenus authentiques.">
+    <script src="{{ asset('js/culture-theme.js') }}"></script>
+    <meta name="description" content="CultureBénin — découvrez les patrimoines, les récits et les voix qui font vivre les cultures du Bénin.">
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="@yield('title', 'CultureHub - Plateforme Culturelle Béninoise')">
-    <meta property="og:description" content="Découvrez et célébrez la culture béninoise sous toutes ses formes. Notre mission : préserver et promouvoir le patrimoine culturel du Bénin.">
-    <meta property="og:image" content="{{ asset('images/og-beni n.jpg') }}">
+    <meta property="og:title" content="@yield('title', 'CultureBénin — Patrimoine vivant')">
+    <meta property="og:description" content="Découvrez et célébrez les patrimoines vivants du Bénin, à travers des récits authentiques et des regards pluriels.">
+    <meta property="og:image" content="{{ asset('images/culture-beninoise.jpg') }}">
     
     <!-- Twitter -->
     <meta property="twitter:card" content="summary_large_image">
     <meta property="twitter:url" content="{{ url()->current() }}">
-    <meta property="twitter:title" content="@yield('title', 'CultureHub - Plateforme Culturelle Béninoise')">
+    <meta property="twitter:title" content="@yield('title', 'CultureBénin — Patrimoine vivant')">
     <meta property="twitter:description" content="Découvrez et célébrez la culture béninoise sous toutes ses formes.">
-    <meta property="twitter:image" content="{{ asset('images/twitter-benin.jpg') }}">
+    <meta property="twitter:image" content="{{ asset('images/culture-beninoise.jpg') }}">
     
-    <title>@yield('title', 'CultureHub - La Culture Béninoise à Portée de Clic')</title>
+    <title>@yield('title', 'CultureBénin — Patrimoine vivant')</title>
     
     <!-- Favicon -->
-    <link rel="icon" type="image/x-icon" href="{{ asset('favicon-benin.ico') }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon-benin.png') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/culture-benin-favicon.svg') }}">
     
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Cinzel:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -80,81 +86,98 @@
                         }
                     },
                     fontFamily: {
-                        'display': ['Cinzel', 'Playfair Display', 'serif'],
-                        'body': ['Inter', 'system-ui', 'sans-serif'],
-                        'cinzel': ['Cinzel', 'serif'],
+                        'display': ['Fraunces', 'Georgia', 'serif'],
+                        'body': ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                        'cinzel': ['Fraunces', 'Georgia', 'serif'],
                     }
                 }
             }
         }
     </script>
-    
+    @if($authMinimalLayout)
+    <link rel="stylesheet" href="{{ asset('css/culture.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
+    @else
+    <link rel="stylesheet" href="{{ asset('css/public-experience.css') }}?v=20261127">
+    @endif
+
     <!-- Alpine.js -->
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    
+
     @yield('styles')
+    <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261120">
     @stack('head-scripts')
 </head>
-<body class="font-body bg-white text-gray-900 min-h-screen flex flex-col transition-colors duration-200 dark:bg-gray-900 dark:text-gray-100">
+<body class="font-body bg-white text-gray-900 min-h-screen flex flex-col transition-colors duration-200 dark:bg-gray-900 dark:text-gray-100 {{ $authMinimalLayout ? 'auth-page' : '' }}">
+    @if(!$authMinimalLayout)
     <!-- Navigation -->
-    <nav class="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm dark:bg-gray-800 dark:border-gray-700">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16">
-                
-                <!-- Logo à l'extrême gauche -->
-                <div class="flex items-center">
-                    <a href="{{ route('home') }}" class="flex items-center space-x-3 mr-8">
-                        <div class="w-10 h-10 rounded-full gradient-benin-vertical flex items-center justify-center">
-                            <i class="fas fa-landmark text-white text-sm"></i>
-                        </div>
-                        <div>
-                            <h1 class="text-xl font-cinzel font-bold text-gray-900 dark:text-white">CultureBénin</h1>
-                        </div>
+    <div class="cb-tricolor-bar" aria-hidden="true"></div>
+    <div id="cb-scroll-progress" class="cb-scroll-progress" aria-hidden="true"></div>
+    <nav class="site-nav sticky top-0 z-50">
+        <div class="cb-container">
+            <div class="site-nav__inner">
+                <!-- Zone Gauche : Marque -->
+                <div class="flex items-center justify-start">
+                    <a href="{{ route('home') }}" class="site-brand" aria-label="Culture Bénin, accueil">
+                        <img src="{{ asset('images/culture-benin-mark.svg') }}" alt="" width="40" height="40">
+                        <span><strong>Culture<span>Bénin</span></strong><small>Patrimoine &amp; Récits</small></span>
                     </a>
-                    
-                    <!-- Types de contenu dans la navbar principale -->
-                    @if(isset($typesContenus) && count($typesContenus) > 0)
-                    <div class="hidden lg:flex items-center space-x-1">
-                        @foreach($typesContenus as $type)
-                        <a href="{{ route('contenus.by-type', $type->id_type_contenu) }}" 
-                           class="px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('contenus.by-type', $type->id_type_contenu) ? 'bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-white' : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700' }}">
-                            {{ $type->nom_contenu }}
-                        </a>
-                        @endforeach
-                    </div>
-                    @endif
                 </div>
 
-                <!-- Navigation Desktop -->
-                <div class="hidden lg:flex items-center space-x-4">
-                    <a href="{{ route('contenus.index') }}" 
-                       class="px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('contenus.index') ? 'bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-white' : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700' }}">
-                        <i class="fas fa-compass mr-2"></i>Explorer
+                <!-- Zone Centre : Navigation principale centrée -->
+                <div class="hidden lg:flex items-center justify-center">
+                    <div class="site-nav__pill-group" role="navigation" aria-label="Navigation principale">
+                        <a href="{{ route('home') }}"
+                           @if(request()->routeIs('home')) aria-current="page" @endif
+                           class="site-nav__link">
+                            Accueil
+                        </a>
+
+                        <a href="{{ route('contenus.index') }}"
+                           @if(request()->routeIs('contenus.*') && request('premium') !== '1') aria-current="page" @endif
+                           class="site-nav__link">
+                            Actualités &amp; récits
+                        </a>
+
+                        <a href="{{ route('regions.index') }}"
+                           @if(request()->routeIs('regions.*')) aria-current="page" @endif
+                           class="site-nav__link">
+                            Territoires
+                        </a>
+
+                        <a href="{{ route('auteurs.index') }}"
+                           @if(request()->routeIs('auteurs.*')) aria-current="page" @endif
+                           class="site-nav__link">
+                            Auteurs
+                        </a>
+
+                        <a href="{{ route('contenus.index', ['premium' => 1]) }}"
+                           @if(request()->routeIs('contenus.index') && request('premium') === '1') aria-current="page" @endif
+                           class="site-nav__link site-nav__link--premium">
+                            <i class="fas fa-crown text-[10px]" aria-hidden="true"></i>Premium
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Zone Droite : Outils & Compte -->
+                <div class="hidden lg:flex items-center justify-end gap-2.5">
+                    <a href="{{ route('contenus.index') }}#search" class="cb-icon-btn" aria-label="Rechercher un récit" title="Rechercher">
+                        <i class="fas fa-search text-xs" aria-hidden="true"></i>
                     </a>
-                    
-                    <a href="{{ route('regions.index') }}" 
-                       class="px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('regions.index') ? 'bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-white' : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700' }}">
-                        <i class="fas fa-map-marked-alt mr-2"></i>Régions
-                    </a>
-                    
-                    <a href="{{ route('auteurs.index') }}" 
-                       class="px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('auteurs.index') ? 'bg-gray-100 text-gray-900 dark:bg-gray-700 dark:text-white' : 'text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700' }}">
-                        <i class="fas fa-users mr-2"></i>Auteurs
-                    </a>
-                    
-                    <!-- Bouton mode clair/sombre -->
-                    <button onclick="toggleDarkMode()" class="ml-4 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
-                        <i id="dark-mode-icon" class="fas fa-moon text-gray-600 dark:text-gray-300"></i>
+
+                    <button type="button" data-theme-toggle class="cb-icon-btn theme-toggle" aria-label="Activer le mode sombre" title="Changer de thème">
+                        <i data-theme-icon class="fas fa-moon text-xs"></i>
                     </button>
-                    
+
+                    <span class="h-5 w-px bg-[var(--cb-line-strong)] mx-1" aria-hidden="true"></span>
+
                     @auth
                     <!-- Menu utilisateur -->
-                    <div x-data="{ open: false }" class="relative ml-2">
-                        <button @click="open = !open" class="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                    <div x-data="{ open: false }" class="relative">
+                        <button @click="open = !open" class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full border border-[var(--cb-line-strong)] bg-[var(--cb-surface)] hover:border-[var(--cb-forest)] transition">
                             @php
                                 $user = auth()->user();
                                 $photoUrl = null;
-                                
                                 if ($user->photo && file_exists(public_path('storage/photos/' . basename($user->photo)))) {
                                     $photoUrl = asset('storage/photos/' . basename($user->photo));
                                 } else {
@@ -167,77 +190,81 @@
                                     }
                                 }
                             @endphp
-                            
                             @if($photoUrl)
-                            <img src="{{ $photoUrl }}" 
-                                 alt="{{ $user->nom }}"
-                                 class="w-8 h-8 rounded-full border border-gray-300 dark:border-gray-600">
+                            <img src="{{ $photoUrl }}" alt="{{ $user->nom }}" class="w-7 h-7 rounded-full object-cover">
                             @else
-                            <div class="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 font-semibold">
+                            <div class="w-7 h-7 rounded-full bg-[var(--cb-forest)] text-white flex items-center justify-center text-xs font-bold">
                                 {{ strtoupper(substr($user->nom, 0, 1)) }}
                             </div>
                             @endif
-                            <i class="fas fa-chevron-down text-gray-400 text-xs"></i>
+                            <span class="text-xs font-bold max-w-[100px] truncate">{{ $user->prenom ?? $user->nom }}</span>
+                            <i class="fas fa-chevron-down text-[10px] opacity-60"></i>
                         </button>
-                        
-                        <div x-show="open" 
+
+                        <div x-show="open"
                              @click.away="open = false"
-                             class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50">
-                            <a href="{{ route('profil.show') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
-                                <i class="fas fa-user-circle mr-2"></i>Mon profil
+                             x-transition
+                             class="absolute right-0 mt-2 w-56 bg-[var(--cb-surface)] rounded-2xl shadow-xl border border-[var(--cb-line-strong)] py-2 z-50">
+                            <div class="px-4 py-2 border-b border-[var(--cb-line)] mb-1">
+                                <p class="text-xs font-bold truncate">{{ $user->prenom }} {{ $user->nom }}</p>
+                                <p class="text-[11px] text-[var(--cb-muted)]">{{ $user->role->nom ?? 'Lecteur' }}</p>
+                            </div>
+                            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--cb-surface-alt)]">
+                                <i class="fas fa-th-large w-4 opacity-70"></i>Mon espace lecteur
                             </a>
-                            <a href="{{ route('favoris.index') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
-                                <i class="fas fa-heart mr-2"></i>Favoris
+                            <a href="{{ route('profil.show') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--cb-surface-alt)]">
+                                <i class="fas fa-user-circle w-4 opacity-70"></i>Mon profil
                             </a>
-                            
-                            @if(in_array($user->role->nom ?? '', ['Administrateur', 'Modérateur', 'Auteur']))
-                            <div class="border-t border-gray-200 dark:border-gray-700 my-1"></div>
-                            
+                            <a href="{{ route('favoris.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--cb-surface-alt)]">
+                                <i class="fas fa-heart w-4 opacity-70"></i>Favoris
+                            </a>
+
+                            @if(in_array($user->role->nom ?? '', ['Administrateur', 'Manager', 'Modérateur', 'Auteur']))
+                            <div class="border-t border-[var(--cb-line)] my-1"></div>
                             @if($user->role->nom === 'Administrateur')
-                            <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
-                                <i class="fas fa-shield-alt mr-2"></i>Administration
+                            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--cb-surface-alt)]">
+                                <i class="fas fa-shield-alt w-4 opacity-70"></i>Administration
                             </a>
                             @endif
-                            
                             @if($user->role->nom === 'Auteur')
-                            <a href="{{ route('auteur.dashboard') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
-                                <i class="fas fa-pen-fancy mr-2"></i>Espace Auteur
+                            <a href="{{ route('auteur.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--cb-surface-alt)]">
+                                <i class="fas fa-pen-fancy w-4 opacity-70"></i>Espace Auteur
                             </a>
                             @endif
-                            
                             @if($user->role->nom === 'Modérateur')
-                            <a href="{{ route('moderateur.dashboard') }}" class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
-                                <i class="fas fa-pen-fancy mr-2"></i>Espace Modérateur
+                            <a href="{{ route('moderateur.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--cb-surface-alt)]">
+                                <i class="fas fa-pen-fancy w-4 opacity-70"></i>Espace Modérateur
+                            </a>
+                            @endif
+                            @if($user->role->nom === 'Manager')
+                            <a href="{{ route('manager.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--cb-surface-alt)]">
+                                <i class="fas fa-chart-line w-4 opacity-70"></i>Pilotage éditorial
                             </a>
                             @endif
                             @endif
-                            
-                            <div class="border-t border-gray-200 dark:border-gray-700 my-1"></div>
+
+                            <div class="border-t border-[var(--cb-line)] my-1"></div>
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf
-                                <button type="submit" class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">
-                                    <i class="fas fa-sign-out-alt mr-2"></i>Déconnexion
+                                <button type="submit" class="flex items-center gap-2.5 w-full text-left px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20">
+                                    <i class="fas fa-sign-out-alt w-4"></i>Déconnexion
                                 </button>
                             </form>
                         </div>
                     </div>
                     @else
-                    <!-- Boutons authentification -->
-                    <div class="flex items-center space-x-3">
-                        <a href="{{ route('login') }}" class="px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
-                            Connexion
-                        </a>
-                        <a href="{{ route('register') }}" class="px-4 py-2 rounded-lg text-sm font-medium bg-benin-500 text-white hover:bg-benin-600">
-                            Inscription
-                        </a>
-                    </div>
+                    <a href="{{ route('login') }}" class="cb-btn cb-btn--sm cb-btn--ghost">Connexion</a>
+                    <a href="{{ route('register') }}" class="cb-btn cb-btn--sm cb-btn--primary">Rejoindre</a>
                     @endauth
                 </div>
 
                 <!-- Menu mobile -->
-                <div class="lg:hidden">
-                    <button id="mobile-menu-button" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
-                        <i class="fas fa-bars text-gray-600 dark:text-gray-300"></i>
+                <div class="lg:hidden flex items-center justify-end gap-2">
+                    <button type="button" data-theme-toggle class="cb-icon-btn theme-toggle" aria-label="Changer de thème">
+                        <i data-theme-icon class="fas fa-moon text-xs"></i>
+                    </button>
+                    <button id="mobile-menu-button" type="button" class="site-nav__toggle" aria-label="Ouvrir le menu" aria-controls="mobile-menu" aria-expanded="false">
+                        <i class="fas fa-bars" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
@@ -245,14 +272,17 @@
     </nav>
 
     <!-- Menu Mobile -->
-    <div id="mobile-menu" class="lg:hidden bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 hidden">
+    <div id="mobile-menu" class="site-nav__mobile lg:hidden bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700" inert>
         <div class="px-4 py-3 space-y-1">
+            <button type="button" data-theme-toggle class="theme-toggle w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-gray-600 dark:text-gray-300">
+                <i data-theme-icon class="fas fa-moon"></i><span>Changer le thème</span>
+            </button>
             <a href="{{ route('contenus.index') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
-                <i class="fas fa-compass mr-3"></i>Explorer
+                <i class="fas fa-book-open mr-3"></i>Actualités & récits
             </a>
             
             <a href="{{ route('regions.index') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
-                <i class="fas fa-map-marked-alt mr-3"></i>Régions
+                <i class="fas fa-map-marked-alt mr-3"></i>Territoires
             </a>
             
             <a href="{{ route('auteurs.index') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
@@ -261,7 +291,7 @@
             
             <!-- Types de contenu mobile -->
             @if(isset($typesContenus) && count($typesContenus) > 0)
-            <div class="border-t border-gray-200 dark:border-gray-700 pt-2 mt-2">
+            <div class="site-nav__categories-mobile border-t border-gray-200 dark:border-gray-700 pt-2 mt-2">
                 <h3 class="px-3 py-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                     Types de contenus
                 </h3>
@@ -310,6 +340,9 @@
                                     </div>
                                 </div>
                                 
+                                <a href="{{ route('dashboard') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
+                                    <i class="fas fa-th-large mr-3"></i>Mon espace lecteur
+                                </a>
                                 <a href="{{ route('profil.show') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
                                     <i class="fas fa-user-circle mr-3"></i>Mon profil
                                 </a>
@@ -318,7 +351,7 @@
                                     <i class="fas fa-heart mr-3"></i>Favoris
                                 </a>
                                 
-                                @if(in_array($user->role->nom ?? '', ['Administrateur', 'Modérateur', 'Auteur']))
+                                @if(in_array($user->role->nom ?? '', ['Administrateur', 'Manager', 'Modérateur', 'Auteur']))
                                 @if($user->role->nom === 'Administrateur')
                                 <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
                                     <i class="fas fa-shield-alt mr-3"></i>Administration
@@ -334,6 +367,12 @@
                                 @if($user->role->nom === 'Modérateur')
                                 <a href="{{ route('moderateur.dashboard') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
                                     <i class="fas fa-pen-fancy mr-3"></i>Espace Modérateur
+                                </a>
+                                @endif
+
+                                @if($user->role->nom === 'Manager')
+                                <a href="{{ route('manager.dashboard') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
+                                    <i class="fas fa-chart-line mr-3"></i>Pilotage éditorial
                                 </a>
                                 @endif
                                 @endif
@@ -356,6 +395,12 @@
                         </div>
                     </div>
                 </div>
+    @else
+    <header class="auth-topbar">
+        <a href="{{ route('home') }}" class="auth-home-link"><img src="{{ asset('images/culture-benin-mark.svg') }}" alt="" width="36" height="36"><i class="fas fa-arrow-left" aria-hidden="true"></i><span>Retour à l’accueil</span></a>
+        <button type="button" data-theme-toggle class="theme-toggle auth-theme-toggle" aria-label="Activer le mode sombre" title="Mode sombre"><i data-theme-icon class="fas fa-moon" aria-hidden="true"></i></button>
+    </header>
+    @endif
 
                 <!-- Messages flash -->
                 @if(session('success'))
@@ -395,136 +440,76 @@
                 @endif
 
                 <!-- Contenu principal -->
-                <main class="flex-grow">
+                <main class="site-main flex-grow {{ $authMinimalLayout ? 'auth-main' : '' }}">
                     @yield('content')
                 </main>
 
                 <!-- Footer -->
-                <footer class="bg-gray-800 text-white mt-16">
-                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-                        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                @if(!$authMinimalLayout)
+                <footer class="site-footer">
+                    <div class="cb-container py-14">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
                             <!-- Colonne 1: Présentation -->
-                            <div class="space-y-4">
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-12 h-12 rounded-full gradient-benin-vertical flex items-center justify-center">
-                                        <i class="fas fa-landmark text-white"></i>
-                                    </div>
-                                    <div>
-                                        <h2 class="text-xl font-cinzel font-bold">CultureBénin</h2>
-                                        <p class="text-xs text-gray-300">Depuis 2024</p>
-                                    </div>
+                            <div class="md:col-span-4 space-y-4">
+                                <div class="site-brand site-brand--footer">
+                                    <img src="{{ asset('images/culture-benin-mark.svg') }}" alt="" width="44" height="44">
+                                    <span><strong style="color:#fff">Culture<span>Bénin</span></strong><small style="color:rgba(242,239,231,0.68)">Patrimoine vivant</small></span>
                                 </div>
-                                <p class="text-gray-300 text-sm">
-                                    Plateforme officielle de promotion du patrimoine culturel béninois.
+                                <p class="text-sm leading-relaxed" style="color:rgba(242,239,231,0.75); max-width: 300px;">
+                                    Une maison numérique dédiée à la découverte, la documentation et la transmission des cultures, langues et mémoires du Bénin.
                                 </p>
-                                <div class="flex space-x-3">
-                                    <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center hover:bg-benin-500 transition">
-                                        <i class="fab fa-facebook-f text-sm"></i>
-                                    </a>
-                                    <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center hover:bg-beninYellow-500 transition">
-                                        <i class="fab fa-twitter text-sm"></i>
-                                    </a>
-                                    <a href="#" class="w-8 h-8 rounded-full bg-gray-700 flex items-center justify-center hover:bg-beninRed-500 transition">
-                                        <i class="fab fa-instagram text-sm"></i>
-                                    </a>
-                                </div>
+                                <p class="flex items-center gap-2 text-xs font-medium" style="color:#F3E5BD">
+                                    <i class="fas fa-sun text-[#D4A338]" aria-hidden="true"></i> Des mémoires plurielles, un patrimoine vivant.
+                                </p>
                             </div>
 
                             <!-- Colonne 2: Explorer -->
-                            <div>
-                                <h3 class="text-lg font-cinzel font-semibold mb-4">Explorer</h3>
-                                <ul class="space-y-2">
-                                    <li><a href="{{ route('contenus.index') }}" class="text-gray-300 hover:text-white transition">Tous les contenus</a></li>
-                                    <li><a href="{{ route('auteurs.index') }}" class="text-gray-300 hover:text-white transition">Nos auteurs</a></li>
-                                    <li><a href="{{ route('regions.index') }}" class="text-gray-300 hover:text-white transition">Régions du Bénin</a></li>
+                            <div class="md:col-span-3">
+                                <h3>Explorer</h3>
+                                <ul class="space-y-2.5 text-sm">
+                                    <li><a href="{{ route('contenus.index') }}">Actualités &amp; récits</a></li>
+                                    <li><a href="{{ route('regions.index') }}">Territoires du Bénin</a></li>
+                                    <li><a href="{{ route('auteurs.index') }}">Nos auteurs</a></li>
                                 </ul>
                             </div>
 
                             <!-- Colonne 3: Catégories -->
-                            <div>
-                                <h3 class="text-lg font-cinzel font-semibold mb-4">Catégories</h3>
-                                <ul class="space-y-2">
+                            <div class="md:col-span-2">
+                                <h3>Formats</h3>
+                                <ul class="space-y-2.5 text-sm">
                                     @if(isset($typesContenus) && count($typesContenus) > 0)
                                         @foreach($typesContenus as $type)
-                                        <li><a href="{{ route('contenus.by-type', $type->id_type_contenu) }}" class="text-gray-300 hover:text-white transition">{{ $type->nom_contenu }}s</a></li>
+                                        <li><a href="{{ route('contenus.by-type', $type->id_type_contenu) }}">{{ $type->nom_contenu }}</a></li>
                                         @endforeach
                                     @endif
                                 </ul>
                             </div>
 
-                            <!-- Colonne 4: Contact -->
-                            <div>
-                                <h3 class="text-lg font-cinzel font-semibold mb-4">Contact</h3>
-                                <div class="space-y-3">
-                                    <div class="flex items-center text-gray-300 text-sm">
-                                        <i class="fas fa-envelope mr-2"></i>
-                                        <span>contact@culturebenin.bj</span>
-                                    </div>
-                                    <div class="flex items-center text-gray-300 text-sm">
-                                        <i class="fas fa-phone mr-2"></i>
-                                        <span>+229 XX XX XX XX</span>
-                                    </div>
-                                </div>
+                            <!-- Colonne 4: Transmettre -->
+                            <div class="md:col-span-3 space-y-3">
+                                <h3>Transmettre</h3>
+                                <p class="text-sm leading-relaxed" style="color:rgba(242,239,231,0.75)">
+                                    Partagez vos récits, explorez les archives régionales et soutenez les créateurs culturels.
+                                </p>
+                                <a href="{{ route('register') }}" class="cb-btn cb-btn--sm cb-btn--gold">
+                                    Rejoindre la communauté <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
+                                </a>
                             </div>
                         </div>
 
-                        <div class="border-t border-gray-700 mt-8 pt-8 text-center">
-                            <p class="text-gray-400 text-sm">
-                                © {{ date('Y') }} CultureBénin. Tous droits réservés.
-                            </p>
+                        <div class="border-t border-white/10 mt-12 pt-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs" style="color:rgba(242,239,231,0.58)">
+                            <p>© {{ date('Y') }} CultureBénin · Découvrir, comprendre, transmettre.</p>
+                            <a href="{{ asset('images/culture/credits.md') }}" class="underline underline-offset-4">Crédits iconographiques</a>
                         </div>
                     </div>
                 </footer>
+                @endif
 
-                <!-- Scripts -->
-                <script>
-                    // Dark mode avec localStorage
-                    function toggleDarkMode() {
-                        const html = document.documentElement;
-                        const icon = document.getElementById('dark-mode-icon');
-                        
-                        if (html.classList.contains('dark')) {
-                            html.classList.remove('dark');
-                            localStorage.setItem('darkMode', 'false');
-                            icon.className = 'fas fa-moon text-gray-600 dark:text-gray-300';
-                        } else {
-                            html.classList.add('dark');
-                            localStorage.setItem('darkMode', 'true');
-                            icon.className = 'fas fa-sun text-gray-600 dark:text-gray-300';
-                        }
-                    }
-
-                    // Vérifier la préférence au chargement
-                    document.addEventListener('DOMContentLoaded', function() {
-                        // Dark mode
-                        if (localStorage.getItem('darkMode') === 'true' || 
-                            (localStorage.getItem('darkMode') === null && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                            document.documentElement.classList.add('dark');
-                            document.getElementById('dark-mode-icon').className = 'fas fa-sun text-gray-600 dark:text-gray-300';
-                        }
-
-                        // Menu mobile
-                        const mobileMenuButton = document.getElementById('mobile-menu-button');
-                        const mobileMenu = document.getElementById('mobile-menu');
-                        
-                        if (mobileMenuButton && mobileMenu) {
-                            mobileMenuButton.addEventListener('click', function() {
-                                mobileMenu.classList.toggle('hidden');
-                            });
-                        }
-                        
-                        // Fermer le menu mobile en cliquant à l'extérieur
-                        document.addEventListener('click', function(event) {
-                            if (mobileMenuButton && mobileMenu && 
-                                !mobileMenuButton.contains(event.target) && 
-                                !mobileMenu.contains(event.target)) {
-                                mobileMenu.classList.add('hidden');
-                            }
-                        });
-                    });
-                </script>
-
+                <!-- Public navigation, media and reveal interactions -->
                 @yield('scripts')
                 @stack('scripts')
+                @unless($authMinimalLayout)
+                <script src="{{ asset('js/public-experience.js') }}?v=20261120" defer></script>
+                @endunless
             </body>
             </html>

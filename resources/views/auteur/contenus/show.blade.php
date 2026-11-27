@@ -16,11 +16,11 @@
             <p>
                 <strong>Statut :</strong>
                 @if($contenu->statut === 'Bon')
-                    <span class="badge bg-success">Bon</span>
+                    <span class="badge bg-success">Publié</span>
                 @elseif($contenu->statut === 'Médiocre')
-                    <span class="badge bg-danger">Médiocre</span>
+                    <span class="badge bg-warning text-dark">À retravailler</span>
                 @else
-                    <span class="badge bg-danger">En attente</span>
+                    <span class="badge bg-warning text-dark">En relecture</span>
                 @endif
             </p>
 

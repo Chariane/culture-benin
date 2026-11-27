@@ -1,228 +1,42 @@
 @extends('admin.layout')
-
 @section('Content')
-
-<div class="card shadow-lg border-0 mb-4">
-    <div class="card-header bg-warning text-dark py-3">
-        <h4 class="mb-0">
-            <i class="bi bi-pencil-square"></i> Éditer le Contenu
-        </h4>
-    </div>
-
-    <div class="card-body p-4">
-
-        <form action="{{ route('admin.contenus.update', $contenu->id_contenu) }}" method="POST" class="row g-3" id="updateForm" novalidate>
-            @csrf
-            @method('PUT')
-
-            {{-- Titre --}}
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Titre *</label>
-                <input type="text" name="titre" class="form-control shadow-sm" 
-                       value="{{ old('titre', $contenu->titre) }}" required>
-            </div>
-
-            {{-- Texte --}}
-            <div class="col-md-12">
-                <label class="form-label fw-bold">Texte *</label>
-                <textarea name="texte" class="form-control shadow-sm" rows="4" required>{{ old('texte', $contenu->texte) }}</textarea>
-            </div>
-
-            {{-- Statut --}}
-            <div class="col-md-4">
-                <label class="form-label fw-bold">Statut *</label>
-                <select name="statut" id="statutSelect" class="form-select shadow-sm" required>
-                    <option value="En attente" {{ old('statut', $contenu->statut) == 'En attente' ? 'selected' : '' }}>En attente</option>
-                    <option value="Bon" {{ old('statut', $contenu->statut) == 'Bon' ? 'selected' : '' }}>Bon</option>
-                    <option value="Médiocre" {{ old('statut', $contenu->statut) == 'Médiocre' ? 'selected' : '' }}>Médiocre</option>
-                </select>
-            </div>
-
-            {{-- Date création --}}
-            <div class="col-md-4">
-                <label class="form-label fw-bold">Date de création *</label>
-                <input type="date" name="date_creation" class="form-control shadow-sm"
-                       value="{{ old('date_creation', $contenu->date_creation ? \Carbon\Carbon::parse($contenu->date_creation)->format('Y-m-d') : '') }}"
-                       required>
-            </div>
-
-            {{-- Date validation --}}
-            <div class="col-md-4">
-                <label class="form-label fw-bold">Date de validation</label>
-                <input type="date" name="date_validation" id="dateValidationInput"
-                       class="form-control shadow-sm"
-                       value="{{ old('date_validation', $contenu->date_validation ? \Carbon\Carbon::parse($contenu->date_validation)->format('Y-m-d') : '') }}"
-                       {{ $contenu->statut === 'En attente' ? 'disabled' : '' }}>
-            </div>
-
-            {{-- Sélection du Modérateur --}}
-            <div class="col-md-6" id="moderateurBox"
-                 style="{{ $contenu->statut === 'En attente' ? 'display:none;' : '' }}">
-
-                <label class="form-label fw-bold">Modérateur</label>
-                <select name="id_moderateur" id="moderateurSelect" class="form-select shadow-sm">
-                    <option value="">Aucun</option>
-                    @foreach($utilisateurs as $u)
-                        <option value="{{ $u->id_utilisateur }}"
-                            {{ old('id_moderateur', $contenu->id_moderateur) == $u->id_utilisateur ? 'selected' : '' }}>
-                            {{ $u->nom }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            {{-- Contenu parent --}}
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Contenu parent</label>
-                <select name="parent_id" class="form-select shadow-sm">
-                    <option value="">Aucun</option>
-                    @foreach($parents as $p)
-                        <option value="{{ $p->id_contenu }}"
-                            {{ old('parent_id', $contenu->parent_id) == $p->id_contenu ? 'selected' : '' }}>
-                            {{ $p->titre }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            {{-- Région --}}
-            <div class="col-md-4">
-                <label class="form-label fw-bold">Région *</label>
-                <select name="id_region" class="form-select shadow-sm" required>
-                    <option value="">— Sélectionner —</option>
-                    @foreach($regions as $region)
-                        <option value="{{ $region->id_region }}"
-                            {{ old('id_region', $contenu->id_region) == $region->id_region ? 'selected' : '' }}>
-                            {{ $region->nom_region }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            {{-- Langue --}}
-            <div class="col-md-4">
-                <label class="form-label fw-bold">Langue *</label>
-                <select name="id_langue" class="form-select shadow-sm" required>
-                    <option value="">— Sélectionner —</option>
-                    @foreach($langues as $langue)
-                        <option value="{{ $langue->id_langue }}"
-                            {{ old('id_langue', $contenu->id_langue) == $langue->id_langue ? 'selected' : '' }}>
-                            {{ $langue->nom_langue }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            {{-- Type --}}
-            <div class="col-md-4">
-                <label class="form-label fw-bold">Type de contenu *</label>
-                <select name="id_type_contenu" class="form-select shadow-sm" required>
-                    <option value="">— Sélectionner —</option>
-                    @foreach($types as $type)
-                        <option value="{{ $type->id_type_contenu }}"
-                            {{ old('id_type_contenu', $contenu->id_type_contenu) == $type->id_type_contenu ? 'selected' : '' }}>
-                            {{ $type->nom_contenu }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            {{-- Premium --}}
-            <input type="hidden" name="premium" value="0">
-            
-            {{-- Switch Premium --}}
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Premium</label><br>
-                <div class="form-check form-switch">
-                    <input type="checkbox" name="premium" id="premiumCheckbox" value="1" 
-                           class="form-check-input" {{ old('premium', $contenu->premium) ? 'checked' : '' }}>
-                    <label class="form-check-label" for="premiumCheckbox">
-                        Contenu premium
-                    </label>
-                </div>
-            </div>
-
-            {{-- Prix --}}
-            <div class="col-md-6" id="prixBox" style="{{ $contenu->premium ? '' : 'display:none;' }}">
-                <label class="form-label fw-bold">Prix (min 100 FCFA)</label>
-                <input type="number" min="100" name="prix" id="prixInput"
-                       value="{{ old('prix', $contenu->prix) }}"
-                       class="form-control shadow-sm">
-            </div>
-
-            {{-- Boutons --}}
-            <div class="col-12 mt-4 d-flex justify-content-end gap-2">
-                <a href="{{ route('admin.contenus.index') }}" class="btn btn-outline-secondary px-4">Annuler</a>
-                <button type="submit" class="btn btn-warning px-4 text-dark fw-bold">
-                    Mettre à jour
-                </button>
-            </div>
-
-        </form>
-    </div>
+<div class="culture-form-page">
+    <header class="culture-form-heading"><div class="culture-form-heading__copy"><span class="culture-form-heading__eyebrow"><i class="bi bi-pencil-square" aria-hidden="true"></i> COLLECTION · ÉDITION</span><h1>Modifier un contenu</h1><p>Les modifications de statut et d’attribution sont enregistrées dans le suivi éditorial.</p></div><a href="{{ route('admin.contenus.index') }}" class="culture-form-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à la collection</a></header>
+    <section class="culture-form-card"><div class="culture-form-card__intro"><span class="culture-form-card__icon"><i class="bi bi-journal-richtext" aria-hidden="true"></i></span><div><strong>{{ $contenu->titre }}</strong><span>Le récit conserve son auteur d’origine.</span></div></div>
+        <div class="culture-form-card__body"><form action="{{ route('admin.contenus.update', $contenu->id_contenu) }}" method="POST" data-submit-feedback>
+            @csrf @method('PUT')
+            @if($errors->any())<div class="alert alert-danger" role="alert"><strong>Quelques informations sont à corriger.</strong><ul class="mb-0 mt-1">@foreach($errors->all() as $err)<li>{{ $err }}</li>@endforeach</ul></div>@endif
+            <section class="culture-form-section" aria-labelledby="admin-story-main"><h2 class="culture-form-section__title" id="admin-story-main"><span>01</span> Récit</h2>
+                <div class="mb-3"><label for="titre" class="form-label">Titre <span class="text-danger">*</span></label><input id="titre" type="text" name="titre" maxlength="255" class="form-control @error('titre') is-invalid @enderror" value="{{ old('titre', $contenu->titre) }}" required>@error('titre')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div><label for="texte" class="form-label">Texte <span class="text-danger">*</span></label><textarea id="texte" name="texte" rows="8" class="form-control @error('texte') is-invalid @enderror" required>{{ old('texte', $contenu->texte) }}</textarea><div class="culture-character-count" data-character-count="texte"><span>Les noms, expressions et sources d’origine sont précieux pour documenter le récit.</span><span><b data-character-value>0</b> caractères</span></div>@error('texte')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+            </section>
+            <section class="culture-form-section" aria-labelledby="admin-story-context"><h2 class="culture-form-section__title" id="admin-story-context"><span>02</span> Repères et attribution</h2><div class="row g-3">
+                <div class="col-md-6"><label for="id_type_contenu" class="form-label">Type de contenu <span class="text-danger">*</span></label><select id="id_type_contenu" name="id_type_contenu" class="form-select @error('id_type_contenu') is-invalid @enderror" required>@foreach($types as $type)<option value="{{ $type->id_type_contenu }}" @selected(old('id_type_contenu', $contenu->id_type_contenu) == $type->id_type_contenu)>{{ $type->nom_contenu }}</option>@endforeach</select>@error('id_type_contenu')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-6"><label for="parent_id" class="form-label">Contenu d’origine <span class="text-muted fw-normal">(facultatif)</span></label><select id="parent_id" name="parent_id" class="form-select @error('parent_id') is-invalid @enderror"><option value="">Aucun lien</option>@foreach($parents as $p)<option value="{{ $p->id_contenu }}" @selected(old('parent_id', $contenu->parent_id) == $p->id_contenu)>{{ $p->titre }}</option>@endforeach</select>@error('parent_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-4"><label for="id_region" class="form-label">Région <span class="text-danger">*</span></label><select id="id_region" name="id_region" class="form-select @error('id_region') is-invalid @enderror" required>@foreach($regions as $region)<option value="{{ $region->id_region }}" @selected(old('id_region', $contenu->id_region) == $region->id_region)>{{ $region->nom_region }}</option>@endforeach</select>@error('id_region')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-4"><label for="id_langue" class="form-label">Langue <span class="text-danger">*</span></label><select id="id_langue" name="id_langue" class="form-select @error('id_langue') is-invalid @enderror" required>@foreach($langues as $langue)<option value="{{ $langue->id_langue }}" @selected(old('id_langue', $contenu->id_langue) == $langue->id_langue)>{{ $langue->nom_langue }}</option>@endforeach</select>@error('id_langue')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-4"><label for="date_creation" class="form-label">Date de création <span class="text-danger">*</span></label><input id="date_creation" type="date" name="date_creation" class="form-control @error('date_creation') is-invalid @enderror" value="{{ old('date_creation', $contenu->date_creation ? \Carbon\Carbon::parse($contenu->date_creation)->format('Y-m-d') : '') }}" required>@error('date_creation')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+            </div></section>
+            <section class="culture-form-section" aria-labelledby="admin-story-review"><h2 class="culture-form-section__title" id="admin-story-review"><span>03</span> Publication et accès</h2><div class="row g-3">
+                <div class="col-md-4"><label for="statutSelect" class="form-label">Statut éditorial <span class="text-danger">*</span></label><select id="statutSelect" name="statut" class="form-select @error('statut') is-invalid @enderror" required><option value="En attente" @selected(old('statut', $contenu->statut) === 'En attente')>En attente de relecture</option><option value="Bon" @selected(old('statut', $contenu->statut) === 'Bon')>Validé et publiable</option><option value="Médiocre" @selected(old('statut', $contenu->statut) === 'Médiocre')>À retravailler</option></select>@error('statut')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-4"><label for="dateValidationInput" class="form-label">Date de validation</label><input id="dateValidationInput" type="date" name="date_validation" class="form-control @error('date_validation') is-invalid @enderror" value="{{ old('date_validation', $contenu->date_validation ? \Carbon\Carbon::parse($contenu->date_validation)->format('Y-m-d') : '') }}">@error('date_validation')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-4" id="moderateurBox"><label for="id_moderateur" class="form-label">Modérateur <span class="text-danger">*</span></label><select id="id_moderateur" name="id_moderateur" class="form-select @error('id_moderateur') is-invalid @enderror"><option value="">Attribuer un modérateur</option>@foreach($utilisateurs as $u)<option value="{{ $u->id_utilisateur }}" @selected(old('id_moderateur', $contenu->id_moderateur) == $u->id_utilisateur)>{{ trim(($u->prenom ?? '') . ' ' . ($u->nom ?? '')) ?: $u->nom }}</option>@endforeach</select>@error('id_moderateur')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-12"><input type="hidden" name="premium" value="0"><div class="form-check form-switch"><input id="premiumCheckbox" type="checkbox" name="premium" value="1" class="form-check-input" @checked(old('premium', $contenu->premium))><label class="form-check-label fw-bold" for="premiumCheckbox">Accès premium</label></div><div class="form-text">Désactivé : le contenu est ouvert à tous les lecteurs.</div></div>
+                <div class="col-md-6" id="prixBox"><label for="prixInput" class="form-label">Prix (FCFA) <span class="text-danger">*</span></label><div class="input-group"><input id="prixInput" type="number" min="50" name="prix" value="{{ old('prix', $contenu->prix) }}" class="form-control @error('prix') is-invalid @enderror" placeholder="Ex. 500"><span class="input-group-text">FCFA</span></div>@error('prix')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+            </div></section>
+            <div class="culture-form-actions"><a href="{{ route('admin.contenus.index') }}" class="btn btn-outline-secondary"><i class="bi bi-x-lg" aria-hidden="true"></i> Annuler</a><button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> Enregistrer les changements</button></div>
+        </form></div>
+    </section>
 </div>
-
+@endsection
+@push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-    console.log('Script chargé');
-    
-    const form = document.getElementById('updateForm');
-    const statutSelect = document.getElementById('statutSelect');
-    const dateValInput = document.getElementById('dateValidationInput');
-    const modBox = document.getElementById('moderateurBox');
-    const premiumCheckbox = document.getElementById('premiumCheckbox');
-    const prixBox = document.getElementById('prixBox');
-
-    // Gestion statut
-    function updateStatutFields() {
-        console.log('Statut changé:', statutSelect.value);
-        if (statutSelect.value === "En attente") {
-            dateValInput.disabled = true;
-            dateValInput.value = "";
-            modBox.style.display = "none";
-        } else {
-            dateValInput.disabled = false;
-            modBox.style.display = "block";
-            
-            // Si date validation est vide, mettre la date d'aujourd'hui
-            if (!dateValInput.value) {
-                const today = new Date().toISOString().split('T')[0];
-                dateValInput.value = today;
-            }
-        }
-    }
-
-    // Gestion premium
-    function updatePremiumFields() {
-        console.log('Premium changé:', premiumCheckbox.checked);
-        if (premiumCheckbox.checked) {
-            prixBox.style.display = "block";
-        } else {
-            prixBox.style.display = "none";
-        }
-    }
-
-    // Événements
-    statutSelect.addEventListener('change', updateStatutFields);
-    premiumCheckbox.addEventListener('change', updatePremiumFields);
-
-    // Initialisation
-    updateStatutFields();
-    updatePremiumFields();
-
-    // Debug simple
-    form.addEventListener('submit', function(e) {
-        console.log('Form submitted - validation en cours');
-        // La validation HTML5 fera le reste
-    });
+document.addEventListener('DOMContentLoaded',()=>{
+ const premium=document.getElementById('premiumCheckbox'),priceBox=document.getElementById('prixBox'),price=document.getElementById('prixInput');
+ const status=document.getElementById('statutSelect'),moderatorBox=document.getElementById('moderateurBox'),moderator=document.getElementById('id_moderateur'),date=document.getElementById('dateValidationInput');
+ const sync=()=>{const active=premium.checked;priceBox.hidden=!active;price.required=active;if(!active)price.value='';};
+ const syncReview=()=>{const pending=status.value==='En attente';moderatorBox.hidden=pending;moderator.required=!pending;date.disabled=pending;if(pending){moderator.value='';date.value='';}};
+ premium.addEventListener('change',sync);status.addEventListener('change',syncReview);sync();syncReview();
 });
 </script>
-
-<style>
-.form-check-input {
-    width: 3em;
-    height: 1.5em;
-}
-</style>
-
-@endsection
+@endpush

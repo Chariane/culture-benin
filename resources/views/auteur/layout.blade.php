@@ -3,223 +3,118 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? 'Espace Auteur' }}</title>
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script src="{{ asset('js/culture-theme.js') }}"></script>
+    <title>@yield('title', $title ?? 'Espace Auteur — Culture Bénin')</title>
 
-    <!-- DataTables CSS -->
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
-
-    <!-- jQuery + DataTables JS -->
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-
-    <!-- Bootstrap -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-
-    <!-- DataTables Bootstrap 5 -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="{{ asset('css/culture.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/role-workspaces.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/form-design-culture.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
+    <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261120">
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
-
-    <style>
-        /* ===== THEMES ===== */
-        body.light {
-            --sidebar-bg: #ffffff;
-            --sidebar-text: #111827;
-            --sidebar-link: #4b5563;
-            --sidebar-hover: #f3f4f6;
-            --sidebar-active: #e5e7eb;
-            background: #f8fafc;
-            color: #111827;
-        }
-        body.dark {
-            --sidebar-bg: #0b1220;
-            --sidebar-text: #e6eef6;
-            --sidebar-link: #9ca3af;
-            --sidebar-hover: #1a2538;
-            --sidebar-active: #233149;
-            background: #071129;
-            color: #e6eef6;
-        }
-
-        /* ===== SIDEBAR ===== */
-        .sidebar {
-            width: 260px;
-            height: 100vh;
-            background: var(--sidebar-bg);
-            color: var(--sidebar-text);
-            position: fixed;
-            top: 0;
-            left: 0;
-            padding: 20px;
-            overflow-y: auto;
-            border-right: 1px solid rgba(0,0,0,0.08);
-        }
-
-        .sidebar h4 {
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        .sidebar a {
-            color: var(--sidebar-link);
-            padding: 12px 14px;
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            border-radius: 10px;
-            font-size: 15px;
-            transition: all 0.25s ease-in-out;
-        }
-
-        .sidebar a:hover {
-            background: var(--sidebar-hover);
-            color: var(--sidebar-text);
-            transform: translateX(6px);
-        }
-
-        .sidebar a.active {
-            background: var(--sidebar-active);
-            color: var(--sidebar-text);
-            font-weight: 600;
-            border-left: 4px solid #3b82f6;
-        }
-
-        .sidebar .section-title {
-            text-transform: uppercase;
-            font-size: 11px;
-            margin-top: 18px;
-            margin-bottom: 6px;
-            font-weight: 600;
-            opacity: 0.6;
-        }
-
-        /* ===== CONTENT ===== */
-        .content {
-            margin-left: 260px;
-            padding: 28px;
-            min-height: 100vh;
-        }
-
-        nav.navbar {
-            background: var(--sidebar-bg);
-        }
-    </style>
 </head>
+<body class="role-workspace author-workspace">
+    @php
+        $user = auth()->user();
+        $authorName = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? '')) ?: ($user->nom ?? 'Auteur');
+        $authorPhoto = $user->photo ? asset('storage/' . $user->photo) : (($user->sexe ?? '') === 'F' ? asset('female.jpg') : asset('male.jpg'));
+        $authorPage = match (true) {
+            request()->routeIs('auteur.dashboard') => 'Votre atelier éditorial',
+            request()->routeIs('auteur.contenus.*') => 'Mes récits',
+            request()->routeIs('auteur.medias.*') => 'Médiathèque',
+            request()->routeIs('auteur.type_contenus.*') => 'Genres de récits',
+            request()->routeIs('auteur.type_medias.*') => 'Types de médias',
+            default => 'Espace auteur',
+        };
+    @endphp
 
-<body>
+    <aside class="role-sidebar" id="authorSidebar" aria-label="Navigation auteur">
+        <a class="role-brand" href="{{ route('auteur.dashboard') }}">
+            <span class="role-brand__mark"><i class="bi bi-flower1"></i></span>
+            <span><strong>Culture Bénin</strong><small>ATELIER D’AUTEUR</small></span>
+        </a>
 
-    <!-- ===== SIDEBAR ===== -->
-    <div class="sidebar">
-        <h4 class="text-center mb-2">AUTEUR – CULTURE BENIN</h4>
-
-        <!-- ===== PHOTO DE PROFIL ===== -->
-        <div class="text-center mb-4">
-
-            @php
-                $user = auth()->user();
-                $defaultPhoto = $user->sexe === 'F'
-                    ? asset('female.jpg')
-                    : asset('male.jpg');
-
-                $photoUrl = $user->photo
-                    ? asset('storage/' . $user->photo)
-                    : $defaultPhoto;
-            @endphp
-
-            <img src="{{ $photoUrl }}"
-                alt="Photo de profil"
-                class="rounded-circle shadow"
-                style="width: 120px; height: 120px; object-fit: cover;">
+        <div class="role-profile">
+            <img src="{{ $authorPhoto }}" alt="Portrait de {{ $authorName }}" onerror="this.src='{{ asset('images/default-avatar.png') }}'">
+            <div><strong>{{ $authorName }}</strong><span>Auteur·e</span></div>
+            <i class="bi bi-patch-check-fill" aria-label="Compte auteur"></i>
         </div>
 
-
-        <!-- ===== MENU ===== -->
-        <a href="{{ route('auteur.dashboard') }}"
-           class="{{ request()->routeIs('auteur.dashboard') ? 'active' : '' }}">
-           <i class="bi bi-speedometer2"></i> Tableau de Bord
-        </a>
-
-        <div class="section-title">Créer & Gérer</div>
-
-        <a href="{{ route('auteur.contenus.index') }}"
-           class="{{ request()->routeIs('auteur.contenus.*') ? 'active' : '' }}">
-           <i class="bi bi-journal-richtext"></i> Mes Contenus
-        </a>
-
-        <a href="{{ route('auteur.type_contenus.index') }}"
-           class="{{ request()->routeIs('auteur.type_contenus.*') ? 'active' : '' }}">
-           <i class="bi bi-tags"></i> Types de Contenus
-        </a>
-
-        <a href="{{ route('auteur.medias.index') }}"
-           class="{{ request()->routeIs('auteur.medias.*') ? 'active' : '' }}">
-           <i class="bi bi-images"></i> Mes Médias
-        </a>
-
-        <div class="section-title">Paramètres</div>
-
-        <a href="{{ route('auteur.type_medias.index') }}"
-           class="{{ request()->routeIs('auteur.type_medias.*') ? 'active' : '' }}">
-           <i class="bi bi-collection"></i> Types de Médias
-        </a>
-    </div>
-
-    <!-- ===== CONTENT ===== -->
-    <div class="content">
-
-        <nav class="navbar navbar-expand-lg shadow-sm rounded mb-4 px-3 py-2">
-            <div class="container-fluid d-flex justify-content-between align-items-center">
-
-                <div class="d-flex align-items-center">
-                    <button id="toggleTheme" class="btn btn-outline-secondary me-3">
-                        <i id="themeIcon" class="bi"></i>
-                    </button>
-
-                    <span class="me-3 fw-bold">{{ auth()->user()->nom }}</span>
-                </div>
-
-                <form action="{{ route('logout') }}" method="POST" class="m-0">
-                    @csrf
-                    <button class="btn btn-outline-danger btn-sm">Déconnexion</button>
-                </form>
-
-            </div>
+        <div class="role-nav-label">MON ESPACE</div>
+        <nav class="role-nav">
+            <a href="{{ route('auteur.dashboard') }}" class="{{ request()->routeIs('auteur.dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i><span>Vue d’ensemble</span></a>
+            <a href="{{ route('auteur.contenus.index') }}" class="{{ request()->routeIs('auteur.contenus.*') ? 'active' : '' }}"><i class="bi bi-journal-richtext"></i><span>Mes récits</span></a>
+            <a href="{{ route('auteur.medias.index') }}" class="{{ request()->routeIs('auteur.medias.*') ? 'active' : '' }}"><i class="bi bi-images"></i><span>Médiathèque</span></a>
         </nav>
 
-        @if(session('error'))
-            <div class="alert alert-danger">{{ session('error') }}</div>
-        @endif
-        @if(session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
-        @endif
+        <div class="role-nav-label">ORGANISER</div>
+        <nav class="role-nav">
+            <a href="{{ route('auteur.type_contenus.index') }}" class="{{ request()->routeIs('auteur.type_contenus.*') ? 'active' : '' }}"><i class="bi bi-bookmarks"></i><span>Genres de récits</span></a>
+            <a href="{{ route('auteur.type_medias.index') }}" class="{{ request()->routeIs('auteur.type_medias.*') ? 'active' : '' }}"><i class="bi bi-collection"></i><span>Types de médias</span></a>
+        </nav>
 
-        @yield('Content')
+        <div class="role-sidebar__bottom">
+            <div class="role-sidebar__note"><i class="bi bi-lightbulb"></i><p>Chaque récit transmis aujourd’hui devient une mémoire partagée demain.</p></div>
+            <a href="{{ route('home') }}" class="role-public-link"><i class="bi bi-arrow-up-right"></i> Voir le site public</a>
+            <form action="{{ route('logout') }}" method="POST">@csrf<button class="role-logout" type="submit"><i class="bi bi-box-arrow-left"></i> Se déconnecter</button></form>
+        </div>
+    </aside>
+    <div class="role-scrim" data-sidebar-close></div>
+
+    <div class="role-main">
+        <header class="role-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="role-icon-button role-menu-toggle" data-sidebar-toggle aria-label="Ouvrir le menu" aria-controls="authorSidebar" aria-expanded="false"><i class="bi bi-list"></i></button>
+                <div class="role-breadcrumb"><span>Culture Bénin</span><i class="bi bi-chevron-right"></i><strong>{{ $authorPage }}</strong></div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="role-topbar__date d-none d-md-inline">{{ now()->locale('fr')->translatedFormat('l j F Y') }}</span>
+                <button data-theme-toggle class="role-icon-button theme-toggle" aria-label="Basculer le thème"><i data-theme-icon class="bi bi-moon"></i></button>
+                <a class="role-topbar__avatar" href="{{ route('auteur.dashboard') }}" aria-label="Espace de {{ $authorName }}"><img src="{{ $authorPhoto }}" alt=""></a>
+            </div>
+        </header>
+
+        <main class="role-content">
+            @if(session('success')) <div class="alert alert-success alert-dismissible fade show role-alert" role="status"><i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div> @endif
+            @if(session('error')) <div class="alert alert-danger alert-dismissible fade show role-alert" role="alert"><i class="bi bi-exclamation-circle-fill me-2"></i>{{ session('error') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div> @endif
+            @if($errors->any()) <div class="alert alert-danger role-alert" role="alert"><i class="bi bi-exclamation-circle-fill me-2"></i>Certains champs sont à corriger. Vérifiez les indications affichées dans le formulaire.</div> @endif
+            @yield('Content')
+        </main>
+        <footer class="role-footer"><span>© {{ now()->year }} Culture Bénin</span><span>Préserver les voix, transmettre les savoirs.</span></footer>
     </div>
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
+    <script src="{{ asset('js/culture-experience.js') }}?v=20261120-2" defer></script>
     <script>
-        const savedTheme = localStorage.getItem('theme') || 'light';
-        document.body.classList.add(savedTheme);
-
-        const icon = document.getElementById('themeIcon');
-        icon.className = savedTheme === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
-
-        document.getElementById('toggleTheme').addEventListener('click', () => {
-            const isDark = document.body.classList.contains('dark');
-            document.body.classList.toggle('dark');
-            document.body.classList.toggle('light');
-            const newTheme = isDark ? 'light' : 'dark';
-            localStorage.setItem('theme', newTheme);
-            icon.className = newTheme === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
+        (() => {
+        const toggle = document.querySelector('[data-sidebar-toggle]');
+        const closeSidebar = () => {
+            document.body.classList.remove('role-sidebar-open');
+            toggle?.setAttribute('aria-expanded', 'false');
+        };
+        toggle?.addEventListener('click', () => {
+            const isOpen = document.body.classList.toggle('role-sidebar-open');
+            toggle.setAttribute('aria-expanded', String(isOpen));
         });
+        document.querySelectorAll('[data-sidebar-close], .role-nav a').forEach(el => el.addEventListener('click', closeSidebar));
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && document.body.classList.contains('role-sidebar-open')) {
+                closeSidebar();
+                toggle?.focus();
+            }
+        });
+        })();
     </script>
-
     @stack('scripts')
 </body>
 </html>

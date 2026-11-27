@@ -30,10 +30,11 @@ class MediaController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'chemin' => 'required|file|mimes:jpg,jpeg,png,gif,html,pdf,mp4|max:20480',
+            'chemin' => 'required|file|mimes:jpg,jpeg,png,gif,pdf,mp4|max:20480',
             'id_type_media' => 'required|exists:type_medias,id_type_media',
             'id_contenu' => 'required|exists:contenus,id_contenu',
             'id_langue' => 'required|exists:langues,id_langue',
+            'description' => 'nullable|string|max:1000',
         ]);
 
         $path = $request->file('chemin')->store('uploads', 'public');
@@ -66,9 +67,11 @@ class MediaController extends Controller
     public function update(Request $request, Media $media)
     {
         $validated = $request->validate([
-            'chemin' => 'nullable|file|mimes:jpg,jpeg,png,gif,html,pdf,mp4|max:10240',
+            'chemin' => 'nullable|file|mimes:jpg,jpeg,png,gif,pdf,mp4|max:10240',
             'id_type_media' => 'required|exists:type_medias,id_type_media',
             'id_contenu' => 'required|exists:contenus,id_contenu',
+            'id_langue' => 'required|exists:langues,id_langue',
+            'description' => 'nullable|string|max:1000',
         ]);
 
         if ($request->hasFile('chemin')) {

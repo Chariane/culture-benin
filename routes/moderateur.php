@@ -23,16 +23,15 @@ Route::prefix('moderateur')->name('moderateur.')
     Route::get('/contenus/mediocres/data', [ContenuController::class, 'mediocresData'])
         ->name('contenus.mediocres.data');
 
+    Route::get('/contenus/en-attente', [ContenuController::class, 'indexEnAttente'])
+        ->name('contenus.en_attente');
+
     // Voir contenu et changer statut
     Route::get('/contenus/{contenu}', [ContenuController::class, 'show'])
         ->name('contenus.show');
 
     Route::post('/contenus/{contenu}/change-statut', [ContenuController::class, 'changeStatut'])
         ->name('contenus.change_statut');
-
-    Route::get('/contenus/en-attente', [ContenuController::class, 'indexEnAttente'])
-        ->name('contenus.en_attente');
-
 
 });
 

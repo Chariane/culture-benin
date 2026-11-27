@@ -1,667 +1,512 @@
 @extends('layouts.app')
 
-@section('title', 'CultureBénin - Découvrez la richesse culturelle du Bénin')
+@section('title', 'CultureBénin — Patrimoine vivant, récits et cultures du Bénin')
 
 @section('content')
-<!-- Hero Section avec identité béninoise -->
-<section class="relative overflow-hidden bg-gradient-to-br from-benin-900 via-gray-900 to-beninRed-900">
-    <!-- Pattern décoratif -->
-    <div class="absolute inset-0 hero-pattern opacity-10"></div>
-    
-    <!-- Éléments décoratifs -->
-    <div class="absolute top-10 left-10 w-24 h-24 rounded-full bg-benin-500/10 blur-xl"></div>
-    <div class="absolute bottom-10 right-10 w-32 h-32 rounded-full bg-beninYellow-500/10 blur-xl"></div>
-    <div class="absolute top-1/2 left-1/3 w-16 h-16 rounded-full bg-beninRed-500/10 blur-xl"></div>
-    
-    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-32 md:pt-28 md:pb-40">
-        <div class="text-center">
-            <!-- Badge drapeau béninois -->
-            <div class="inline-flex items-center px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm mb-8 border border-white/20">
-                <div class="flex items-center space-x-2">
-                    <div class="w-6 h-4 gradient-benin rounded"></div>
-                    <span class="text-white text-sm font-medium">Culture Béninoise</span>
-                </div>
-            </div>
-            
-            <h1 class="text-4xl md:text-6xl lg:text-7xl font-cinzel font-bold text-white mb-6 animate-fade-in">
-                <span class="gradient-text-benin">Découvrez</span> la richesse<br>
-                <span class="text-beninYellow-300">culturelle du Bénin</span>
-            </h1>
-            
-            <p class="text-xl md:text-2xl text-gray-200 mb-10 max-w-3xl mx-auto leading-relaxed">
-                Explorez le patrimoine unique du Bénin à travers une collection exclusive 
-                de contenus authentiques, de traditions vivantes et d'histoires captivantes.
-            </p>
-            
-            <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <a href="{{ route('contenus.index') }}" 
-                   class="group btn btn-benin px-10 py-4 text-lg font-semibold shadow-xl transform hover:scale-105 transition-all duration-300">
-                    <i class="fas fa-compass mr-3 group-hover:rotate-90 transition-transform duration-300"></i>
-                    Explorer la collection
-                    <i class="fas fa-arrow-right ml-3 group-hover:translate-x-2 transition-transform duration-300"></i>
-                </a>
-                
-                <a href="{{ route('register') }}" 
-                   class="group px-10 py-4 bg-white/10 backdrop-blur-sm border-2 border-white/30 text-white rounded-xl font-semibold hover:bg-white hover:text-gray-900 transition-all duration-300 transform hover:scale-105">
-                    <i class="fas fa-user-plus mr-3"></i>
-                    Rejoindre la communauté
-                </a>
-            </div>
-            
-            <!-- Statistiques en temps réel -->
-            <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-6 max-w-2xl mx-auto">
-                <div class="text-center">
-                    <div class="text-4xl font-bold text-white mb-2 stat-number" data-target="{{ $stats['contenus'] ?? 1500 }}">{{ $stats['contenus'] ?? '1500+' }}</div>
-                    <div class="text-gray-300 text-sm">Contenus culturels</div>
-                </div>
-                <div class="text-center">
-                    <div class="text-4xl font-bold text-white mb-2 stat-number" data-target="{{ $stats['regions'] ?? 12 }}">{{ $stats['regions'] ?? '12' }}</div>
-                    <div class="text-gray-300 text-sm">Régions couvertes</div>
-                </div>
-                <div class="text-center">
-                    <div class="text-4xl font-bold text-white mb-2 stat-number" data-target="{{ $stats['auteurs'] ?? 250 }}">{{ $stats['auteurs'] ?? '250+' }}</div>
-                    <div class="text-gray-300 text-sm">Experts & Auteurs</div>
-                </div>
-                <div class="text-center">
-                    <div class="text-4xl font-bold text-white mb-2 stat-number" data-target="{{ $stats['utilisateurs'] ?? 5000 }}">{{ $stats['utilisateurs'] ?? '5K+' }}</div>
-                    <div class="text-gray-300 text-sm">Membres actifs</div>
-                </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- Vagues décoratives -->
-    <div class="absolute bottom-0 left-0 right-0">
-        <svg viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M0 60L60 52C120 44 240 28 360 28C480 28 600 44 720 52C840 60 960 60 1080 52C1200 44 1320 28 1380 20L1440 12V120H1380C1320 120 1200 120 1080 120C960 120 840 120 720 120C600 120 480 120 360 120C240 120 120 120 60 120H0V60Z" 
-                  fill="url(#benin-wave)" class="wave-animation"/>
-            <defs>
-                <linearGradient id="benin-wave" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" style="stop-color:#22c55e;stop-opacity:1" />
-                    <stop offset="33%" style="stop-color:#facc15;stop-opacity:1" />
-                    <stop offset="66%" style="stop-color:#facc15;stop-opacity:1" />
-                    <stop offset="100%" style="stop-color:#ef4444;stop-opacity:1" />
-                </linearGradient>
-            </defs>
-        </svg>
-    </div>
-</section>
+<div class="culture-home">
+    @php
+        // Données éditoriales statiques de démonstration (utilisées si la base est vide ou partielle)
+        $staticStories = collect([
+            (object)[
+                'is_static' => true,
+                'titre' => 'Les Palais royaux d’Abomey : mémoire sculptée des rois du Danxomè',
+                'type_nom' => 'Patrimoine',
+                'region_nom' => 'Zou · Abomey',
+                'date_str' => '24 Nov 2026',
+                'vues' => 1840,
+                'auteur_nom' => 'Sènakpon Houngbédji',
+                'image' => asset('images/culture/abomey.jpg'),
+                'excerpt' => 'Bas-reliefs en terre polychrome, trônes sculptés et récits dynastiques : plongée au cœur de l’ancienne capitale royale classée à l’UNESCO.',
+                'url' => route('showcase.recit', 'palais-royaux-abomey'),
+            ],
+            (object)[
+                'is_static' => true,
+                'titre' => 'Ganvié sur le lac Nokoué : l’architecture lacustre des Tofinu',
+                'type_nom' => 'Reportage',
+                'region_nom' => 'Atlantique · Ganvié',
+                'date_str' => '21 Nov 2026',
+                'vues' => 1420,
+                'auteur_nom' => 'Mahugnon Dossou',
+                'image' => asset('images/culture/ganvie.jpg'),
+                'excerpt' => 'Comment tout un peuple a inventé sur pilotis une cité flottante rythmée par les pirogues et les marchés sur l’eau.',
+                'url' => route('showcase.recit', 'ganvie-architecture-lacustre'),
+            ],
+            (object)[
+                'is_static' => true,
+                'titre' => 'Ouidah, cité spirituelle : de la Route des Esclaves au Vodoun contemporain',
+                'type_nom' => 'Histoire',
+                'region_nom' => 'Littoral · Ouidah',
+                'date_str' => '18 Nov 2026',
+                'vues' => 2190,
+                'premium' => true,
+                'auteur_nom' => 'Afiavi Glèlè',
+                'image' => asset('images/culture/ouidah.jpg'),
+                'excerpt' => 'Entre recueillement historique face à l’Atlantique et ferveur des couvents, Ouidah demeure le carrefour spirituel du Bénin.',
+                'url' => route('showcase.recit', 'ouidah-cite-spirituelle'),
+            ],
+            (object)[
+                'is_static' => true,
+                'titre' => 'Les Tata Somba de l’Atacora : forteresses de terre et cosmogonie',
+                'type_nom' => 'Architecture',
+                'region_nom' => 'Atacora · Natitingou',
+                'date_str' => '15 Nov 2026',
+                'vues' => 980,
+                'auteur_nom' => 'Kouagou N’Tcha',
+                'image' => asset('images/culture/pendjari.jpg'),
+                'excerpt' => 'Dans les montagnes du nord-ouest, chaque tourelle d’argile raconte l’équilibre entre la famille, la terre et les ancêtres.',
+                'url' => route('showcase.recit', 'tata-somba-atacora'),
+            ],
+        ]);
 
-<!-- Section des contenus récents -->
-<section class="py-16 bg-gradient-to-b from-white to-gray-50 dark:from-gray-900 dark:to-gray-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-end mb-12">
-            <div>
-                <div class="flex items-center space-x-2 mb-4">
-                    <div class="w-12 h-1 bg-gradient-to-r from-benin-500 to-beninYellow-500 rounded-full"></div>
-                    <span class="text-benin-600 dark:text-benin-400 font-semibold text-sm uppercase tracking-wider">À découvrir</span>
-                </div>
-                <h2 class="text-3xl md:text-4xl font-cinzel font-bold text-gray-900 dark:text-white mb-4">
-                    Contenus <span class="gradient-text-benin">Récents</span>
-                </h2>
-                <p class="text-gray-600 dark:text-gray-300 max-w-2xl">
-                    Découvrez les dernières publications de nos experts culturels sur le patrimoine béninois
+        // Normalisation des contenus récents réels + complétion statique jusqu'à 4 éléments
+        $realRecent = $recentContents->map(function ($item) {
+            $img = $item->medias->first(fn ($m) => strtolower($m->typeMedia->nom_media ?? '') === 'image');
+            return (object)[
+                'is_static' => false,
+                'titre' => $item->titre,
+                'type_nom' => $item->type->nom_contenu ?? 'Récit',
+                'region_nom' => $item->region->nom_region ?? 'Bénin',
+                'date_str' => $item->date_creation ? $item->date_creation->format('d M Y') : '',
+                'vues' => $item->nombre_vues ?? 0,
+                'auteur_nom' => trim(($item->auteur->prenom ?? '') . ' ' . ($item->auteur->nom ?? '')) ?: 'CultureBénin',
+                'image' => $img ? Storage::url($img->chemin) : asset('images/culture/abomey.jpg'),
+                'excerpt' => Str::limit(strip_tags($item->texte), 175),
+                'url' => route('contenus.show', $item),
+                'premium' => (bool) ($item->premium ?? false),
+            ];
+        });
+
+        $mergedRecent = $realRecent->concat($staticStories)->take(4);
+        $lead = $mergedRecent->first();
+        $feedContents = $mergedRecent->skip(1)->take(3);
+
+        // Normalisation des contenus populaires + complétion statique jusqu'à 3 éléments
+        $staticPopular = collect([
+            (object)[
+                'titre' => 'Les rythmes Sakpata et Zangbeto : gardiens nocturnes de Porto-Novo',
+                'type_nom' => 'Musique & Rites',
+                'vues' => 3420,
+                'premium' => true,
+                'auteur_nom' => 'Adjovi Akplogan',
+                'image' => asset('images/culture-beninoise.jpg'),
+                'excerpt' => 'Au cœur des quartiers historiques d’Adjatchè, les tambours parlent encore la langue des anciens rois.',
+                'url' => route('showcase.recit', 'rythmes-sakpata-zangbeto'),
+            ],
+            (object)[
+                'titre' => 'L’art de l’igname pilée et des sauces royales du Sud-Bénin',
+                'type_nom' => 'Gastronomie',
+                'vues' => 2870,
+                'auteur_nom' => 'Bénédicte Sodjinou',
+                'image' => asset('images/connexion-culture-beninoise.jpg'),
+                'excerpt' => 'De la récolte célébrée à Savalou aux tables familiales de Cotonou, voyage culinaire au pays du goût.',
+                'url' => route('showcase.recit', 'igname-pilee-sauces-royales'),
+            ],
+            (object)[
+                'titre' => 'Parler Fon, Yoruba, Bariba et Ditammari : le Bénin des 50 langues',
+                'type_nom' => 'Langues',
+                'vues' => 2510,
+                'auteur_nom' => 'Tunde Adéwalé',
+                'image' => asset('images/culture/ouidah.jpg'),
+                'excerpt' => 'Comment les proverbes et chants oraux préservent la sagesse et l’humour de chaque communauté.',
+                'url' => route('showcase.recit', 'benin-50-langues'),
+            ],
+        ]);
+
+        $realPopular = ($contenusPopulaires ?? collect())->map(function ($item) {
+            $img = $item->medias->first(fn ($m) => strtolower($m->typeMedia->nom_media ?? '') === 'image');
+            return (object)[
+                'titre' => $item->titre,
+                'type_nom' => $item->type->nom_contenu ?? 'Récit',
+                'vues' => $item->views_count ?? $item->nombre_vues ?? 0,
+                'auteur_nom' => trim(($item->auteur->prenom ?? '') . ' ' . ($item->auteur->nom ?? '')) ?: 'CultureBénin',
+                'image' => $img ? Storage::url($img->chemin) : asset('images/culture-beninoise.jpg'),
+                'excerpt' => Str::limit(strip_tags($item->texte), 100),
+                'url' => route('contenus.show', $item),
+            ];
+        });
+        $displayPopular = $realPopular->concat($staticPopular)->take(3);
+
+        // Régions populaires + complétion statique
+        $staticRegions = collect([
+            (object)['nom' => 'Zou · Abomey', 'count' => 24, 'url' => route('showcase.territoire', 'zou-abomey')],
+            (object)['nom' => 'Atlantique · Ganvié & Allada', 'count' => 19, 'url' => route('showcase.territoire', 'atlantique-ganvie-allada')],
+            (object)['nom' => 'Littoral · Ouidah & Cotonou', 'count' => 31, 'url' => route('showcase.territoire', 'littoral-cotonou-ouidah')],
+            (object)['nom' => 'Atacora · Natitingou & Pendjari', 'count' => 15, 'url' => route('showcase.territoire', 'atacora-natitingou')],
+            (object)['nom' => 'Ouémé · Porto-Novo', 'count' => 22, 'url' => route('showcase.territoire', 'oueme-porto-novo')],
+            (object)['nom' => 'Borgou · Parakou & Nikki', 'count' => 14, 'url' => route('showcase.territoire', 'borgou-parakou-nikki')],
+        ]);
+
+        $realRegions = ($popularRegions ?? collect())->map(fn ($r) => (object)[
+            'nom' => $r->nom_region,
+            'count' => $r->contenus_count ?? 0,
+            'url' => route('regions.show', $r),
+        ]);
+        $displayRegions = $realRegions->concat($staticRegions)->take(6);
+
+        $statContenus = max((int)($stats['contenus'] ?? 0), 48);
+        $statRegions = max((int)($stats['regions'] ?? 0), 12);
+        $statAuteurs = max((int)($stats['auteurs'] ?? 0), 18);
+    @endphp
+
+    {{-- 1. COUVERTURE ÉDITORIALE PLEIN ÉCRAN --}}
+    <section class="cb-cover">
+        <video class="cb-cover__video" autoplay muted loop playsinline preload="metadata" poster="{{ asset('images/culture/ouidah.jpg') }}" aria-hidden="true" tabindex="-1">
+            <source src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Vaudou_%C3%A0_Ouidah_%283%29.webm" type="video/webm">
+        </video>
+        <div class="cb-cover__scrim" aria-hidden="true"></div>
+
+        <div class="cb-container">
+            <div class="max-w-4xl">
+                <p class="cb-eyebrow cb-eyebrow--light">Maison éditoriale · République du Bénin</p>
+                <h1 class="cb-cover__title">
+                    Le Bénin,<br>
+                    <em>au fil des voix.</em>
+                </h1>
+                <p class="text-base sm:text-lg leading-relaxed text-[#F2EDE2]/85 max-w-2xl">
+                    Récits, arts, langues, mémoires et réalités contemporaines : une revue numérique dédiée à celles et ceux qui vivent et transmettent la culture béninoise.
                 </p>
-            </div>
-            
-            <a href="{{ route('contenus.index') }}" 
-               class="group mt-6 lg:mt-0 inline-flex items-center text-benin-600 dark:text-benin-400 hover:text-benin-700 dark:hover:text-benin-300 font-semibold">
-                Voir toute la collection
-                <i class="fas fa-arrow-right ml-2 group-hover:translate-x-2 transition-transform duration-300"></i>
-            </a>
-        </div>
 
-        <!-- Grille des contenus -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            @forelse($recentContents as $content)
-            <article class="card card-hover group animate-on-scroll">
-                <!-- Image avec overlay -->
-                <div class="relative h-56 overflow-hidden">
-                    @if($content->medias->first())
-                    <img src="{{ Storage::url($content->medias->first()->chemin) }}" 
-                         alt="{{ $content->titre }}"
-                         class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
-                         loading="lazy">
-                    @else
-                    <div class="w-full h-full gradient-overlay flex items-center justify-center">
-                        <div class="text-center p-6">
-                            <i class="fas fa-{{ $content->type->nom_contenu == 'Vidéo' ? 'play-circle' : ($content->type->nom_contenu == 'Audio' ? 'music' : ($content->type->nom_contenu == 'Image' ? 'image' : 'feather-alt')) }} text-5xl text-benin-500 mb-4"></i>
-                            <span class="text-benin-800 font-cinzel text-lg">{{ $content->type->nom_contenu ?? 'Contenu' }}</span>
+                <div class="flex flex-wrap items-center gap-4 mt-8">
+                    <a href="{{ route('contenus.index') }}" class="cb-btn cb-btn--lg cb-btn--gold">
+                        Lire le journal <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
+                    </a>
+                    <a href="{{ route('regions.index') }}" class="cb-btn cb-btn--lg cb-btn--outline-light">
+                        Explorer les territoires
+                    </a>
+                </div>
+            </div>
+
+            {{-- Barre de dépêche & chiffres clés --}}
+            <div class="cb-cover__dispatch">
+                <div class="flex flex-wrap items-center gap-8 sm:gap-12">
+                    <div>
+                        <div class="cb-serif text-3xl sm:text-4xl text-[#E5BA4E] leading-none">{{ $statContenus }}</div>
+                        <div class="text-[11px] uppercase tracking-[0.14em] text-white/70 mt-1">Récits publiés</div>
+                    </div>
+                    <div>
+                        <div class="cb-serif text-3xl sm:text-4xl text-[#E5BA4E] leading-none">{{ $statRegions }}</div>
+                        <div class="text-[11px] uppercase tracking-[0.14em] text-white/70 mt-1">Départements</div>
+                    </div>
+                    <div>
+                        <div class="cb-serif text-3xl sm:text-4xl text-[#E5BA4E] leading-none">{{ $statAuteurs }}</div>
+                        <div class="text-[11px] uppercase tracking-[0.14em] text-white/70 mt-1">Passeurs de mémoire</div>
+                    </div>
+                </div>
+
+                @if($lead)
+                <a href="{{ $lead->url }}" class="group inline-flex items-center gap-4 p-2.5 pr-5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md transition max-w-md">
+                    <div class="w-16 h-14 rounded-xl overflow-hidden shrink-0 bg-[#0D2E22]">
+                        <img src="{{ $lead->image }}" alt="{{ $lead->titre }}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="min-w-0">
+                        <span class="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#E5BA4E]">À la une</span>
+                        <strong class="block text-sm font-semibold text-white truncate group-hover:text-[#F4E7C3] transition">{{ $lead->titre }}</strong>
+                        <span class="block text-[11px] text-white/65 truncate">{{ $lead->region_nom }} · {{ $lead->date_str }}</span>
+                    </div>
+                    <i class="fas fa-arrow-right text-xs text-[#E5BA4E] group-hover:translate-x-1 transition-transform shrink-0" aria-hidden="true"></i>
+                </a>
+                @endif
+            </div>
+        </div>
+    </section>
+
+    {{-- 2. INDEX DES FORMATS --}}
+    <nav class="cb-index-bar" aria-label="Explorer par format">
+        <div class="cb-container">
+            <div class="cb-index-bar__track">
+                <a class="cb-pill cb-pill--active" href="{{ route('contenus.index') }}">
+                    <i class="fas fa-compass text-[11px]" aria-hidden="true"></i> Tout le journal
+                </a>
+                @forelse($typesContenus as $type)
+                    <a class="cb-pill" href="{{ route('contenus.by-type', $type->id_type_contenu) }}">
+                        {{ $type->nom_contenu }}
+                    </a>
+                @empty
+                    <a class="cb-pill" href="{{ route('contenus.index') }}">Patrimoine</a>
+                    <a class="cb-pill" href="{{ route('contenus.index') }}">Histoire &amp; Royaumes</a>
+                    <a class="cb-pill" href="{{ route('contenus.index') }}">Arts &amp; Musique</a>
+                    <a class="cb-pill" href="{{ route('contenus.index') }}">Langues nationales</a>
+                    <a class="cb-pill" href="{{ route('contenus.index') }}">Gastronomie</a>
+                @endforelse
+                <a class="cb-pill" href="{{ route('regions.index') }}">
+                    <i class="fas fa-map-marker-alt text-[11px]" aria-hidden="true"></i> Par territoire
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    {{-- 3. À LA UNE & LE FIL DU PAYS (GRILLE ASYMÉTRIQUE 7 / 5) --}}
+    <section id="a-decouvrir" class="cb-section">
+        <div class="cb-container">
+            <div class="cb-section-head">
+                <div>
+                    <p class="cb-eyebrow">Édition du jour</p>
+                    <h2>Le fil <em>du pays.</em></h2>
+                </div>
+                <a href="{{ route('contenus.index') }}" class="cb-read-link">
+                    Toutes les publications <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                {{-- Grand dossier à la une (7 colonnes) --}}
+                <article class="lg:col-span-7 cb-card">
+                    <a href="{{ $lead->url }}" class="cb-card__media block !aspect-[16/10]">
+                        <img src="{{ $lead->image }}" alt="{{ $lead->titre }}">
+                        <span class="cb-card__tag">{{ $lead->type_nom }}</span>
+                        @if(!empty($lead->premium))
+                            <span class="cb-card__premium"><i class="fas fa-crown mr-1" aria-hidden="true"></i>Premium</span>
+                        @endif
+                    </a>
+                    <div class="cb-card__body !p-7">
+                        <div class="cb-card__meta">
+                            <span>{{ $lead->region_nom }} · {{ $lead->date_str }}</span>
+                            <span><i class="far fa-eye mr-1" aria-hidden="true"></i>{{ number_format($lead->vues, 0, ',', ' ') }} lectures</span>
                         </div>
-                    </div>
-                    @endif
-                    
-                    <!-- Badge type -->
-                    <div class="absolute top-4 left-4">
-                        <span class="badge badge-benin px-3 py-1.5 text-xs">
-                            <i class="fas fa-{{ $content->type->nom_contenu == 'Vidéo' ? 'video' : ($content->type->nom_contenu == 'Audio' ? 'music' : ($content->type->nom_contenu == 'Image' ? 'image' : 'file-alt')) }} mr-1.5"></i>
-                            {{ $content->type->nom_contenu ?? 'Article' }}
-                        </span>
-                    </div>
-                    
-                    @if($content->premium)
-                    <div class="absolute top-4 right-4">
-                        <span class="badge badge-premium px-3 py-1.5 text-xs">
-                            <i class="fas fa-crown mr-1.5"></i>
-                            Premium
-                        </span>
-                    </div>
-                    @endif
-                    
-                    <!-- Overlay de lecture -->
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
-                        <div class="transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                            <a href="{{ route('contenus.show', $content) }}" 
-                               class="inline-flex items-center px-4 py-2 bg-white text-gray-900 rounded-lg font-medium hover:bg-gray-100 transition">
-                                <i class="fas fa-play-circle mr-2"></i>
-                                Consulter
+                        <h3 class="cb-card__title !text-3xl sm:!text-4xl">
+                            <a href="{{ $lead->url }}">{{ $lead->titre }}</a>
+                        </h3>
+                        <p class="cb-card__excerpt !text-base">{{ $lead->excerpt }}</p>
+                        <div class="cb-card__footer">
+                            <span class="text-xs font-semibold text-[var(--cb-muted)]">
+                                Par {{ $lead->auteur_nom }}
+                            </span>
+                            <a href="{{ $lead->url }}" class="cb-read-link">
+                                Lire le dossier <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
                             </a>
                         </div>
                     </div>
-                </div>
-                
-                <!-- Contenu -->
-                <div class="p-6">
-                    <!-- Date -->
-                    <div class="flex items-center text-sm text-gray-500 dark:text-gray-400 mb-3">
-                        <i class="far fa-calendar-alt mr-2"></i>
-                        {{ $content->date_creation->format('d F Y') }}
-                    </div>
-                    
-                    <!-- Titre -->
-                    <h3 class="text-xl font-cinzel font-bold text-gray-900 dark:text-white mb-3 line-clamp-2 group-hover:text-benin-600 dark:group-hover:text-benin-400 transition-colors">
-                        <a href="{{ route('contenus.show', $content) }}">
-                            {{ $content->titre }}
-                        </a>
-                    </h3>
-                    
-                    <!-- Description -->
-                    <p class="text-gray-600 dark:text-gray-300 mb-4 line-clamp-2 text-sm">
-                        {{ Str::limit(strip_tags($content->texte), 120) }}
-                    </p>
-                    
-                    <!-- Auteur -->
-                    <div class="flex items-center justify-between pt-4 border-t border-gray-100 dark:border-gray-700">
-                        <div class="flex items-center">
-                            @if($content->auteur->photo)
-                            <img src="{{ Storage::url($content->auteur->photo) }}" 
-                                 alt="{{ $content->auteur->prenom }}"
-                                 class="w-9 h-9 rounded-full border-2 border-benin-500 mr-3">
-                            @else
-                            <div class="w-9 h-9 rounded-full gradient-benin flex items-center justify-center text-white font-semibold mr-3">
-                                {{ strtoupper(substr($content->auteur->prenom, 0, 1)) }}
+                </article>
+
+                {{-- Liste éditoriale compacte (5 colonnes) --}}
+                <div class="lg:col-span-5 divide-y divide-[var(--cb-line)]">
+                    @foreach($feedContents as $content)
+                        <article class="cb-story-row group">
+                            <a href="{{ $content->url }}" class="cb-story-row__thumb block">
+                                <img src="{{ $content->image }}" alt="{{ $content->titre }}" loading="lazy">
+                            </a>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[var(--cb-muted)] mb-1">
+                                    <span class="text-[var(--cb-clay)] dark:text-[#E5BA4E]">{{ $content->type_nom }}</span>
+                                    <span>·</span>
+                                    <span>{{ $content->region_nom }}</span>
+                                </div>
+                                <h3 class="cb-serif text-xl sm:text-2xl leading-snug text-[var(--cb-ink)] mb-1.5">
+                                    <a href="{{ $content->url }}" class="group-hover:text-[var(--cb-forest)] dark:group-hover:text-[#E5BA4E] transition">
+                                        {{ $content->titre }}
+                                    </a>
+                                </h3>
+                                <p class="text-xs text-[var(--cb-muted)] line-clamp-2">{{ $content->excerpt }}</p>
                             </div>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- 4. LES PLUS LUS (NUMÉROTÉS 01, 02, 03) --}}
+    <section class="cb-section cb-section--alt">
+        <div class="cb-container">
+            <div class="cb-section-head">
+                <div>
+                    <p class="cb-eyebrow">Sélection des lecteurs</p>
+                    <h2>Les récits <em>les plus lus.</em></h2>
+                </div>
+                <a href="{{ route('contenus.index', ['sort' => 'popularite']) }}" class="cb-read-link">
+                    Tout le classement <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
+                @foreach($displayPopular as $index => $pop)
+                    <article class="cb-card">
+                        <a href="{{ $pop->url }}" class="cb-card__media block">
+                            <img src="{{ $pop->image }}" alt="{{ $pop->titre }}" loading="lazy">
+                            <span class="cb-card__tag">{{ $pop->type_nom }}</span>
+                            @if(!empty($pop->premium))
+                                <span class="cb-card__premium"><i class="fas fa-crown mr-1" aria-hidden="true"></i>Premium</span>
                             @endif
-                            <div>
-                                <div class="font-medium text-gray-900 dark:text-white text-sm">{{ $content->auteur->prenom }} {{ $content->auteur->nom }}</div>
-                                <div class="text-xs text-gray-500 dark:text-gray-400">Expert culturel</div>
+                        </a>
+                        <div class="cb-card__body">
+                            <div class="flex items-baseline justify-between mb-2">
+                                <span class="cb-serif text-4xl text-[var(--cb-gold)] leading-none">{{ sprintf('%02d', $index + 1) }}</span>
+                                <span class="text-xs font-semibold text-[var(--cb-muted)]"><i class="far fa-eye mr-1" aria-hidden="true"></i>{{ number_format($pop->vues, 0, ',', ' ') }}</span>
+                            </div>
+                            <h3 class="cb-card__title">
+                                <a href="{{ $pop->url }}">{{ $pop->titre }}</a>
+                            </h3>
+                            <p class="cb-card__excerpt">{{ $pop->excerpt }}</p>
+                            <div class="cb-card__footer">
+                                <span class="text-xs font-medium text-[var(--cb-muted)]">{{ $pop->auteur_nom }}</span>
+                                <a href="{{ $pop->url }}" class="cb-read-link">
+                                    Lire <i class="fas fa-arrow-right text-[11px]" aria-hidden="true"></i>
+                                </a>
                             </div>
                         </div>
-                        
-                        <!-- Interactions -->
-                        <div class="flex items-center space-x-3">
-                            <button onclick="toggleFavorite({{ $content->id_contenu }}, this)" 
-                                    class="transition-colors {{ $content->is_favorite ? 'text-beninRed-500' : 'text-gray-400 hover:text-beninRed-500' }}"
-                                    data-tooltip="{{ $content->is_favorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}">
-                                <i class="{{ $content->is_favorite ? 'fas fa-heart' : 'far fa-heart' }} text-lg"></i>
-                            </button>
-                            <div class="flex items-center text-gray-500 dark:text-gray-400 text-sm">
-                                <i class="far fa-eye mr-1.5"></i>
-                                <span>{{ $content->nombre_vues ?? 0 }}</span>
-                            </div>
-                        </div>
-                    </div>
+                    </article>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    {{-- 5. MOSAÏQUE ARCHITECTURALE DU PATRIMOINE --}}
+    <section class="cb-section">
+        <div class="cb-container">
+            <div class="cb-section-head">
+                <div>
+                    <p class="cb-eyebrow">Visages du Bénin</p>
+                    <h2>Un patrimoine <em>pluriel et vivant.</em></h2>
                 </div>
-            </article>
-            @empty
-            <div class="col-span-full">
-                <div class="text-center py-16">
-                    <div class="w-32 h-32 mx-auto mb-6 text-gray-300 dark:text-gray-700">
-                        <i class="fas fa-search text-8xl"></i>
+                <p class="text-sm text-[var(--cb-muted)] max-w-sm">
+                    Des palais royaux d’Abomey aux cités lacustres du Nokoué, chaque région préserve une mémoire singulière.
+                </p>
+            </div>
+
+            <div class="cb-mosaic">
+                <a href="{{ route('regions.index') }}" class="cb-mosaic__tile cb-mosaic__tile--tall group">
+                    <img src="{{ asset('images/culture/abomey.jpg') }}" alt="Palais royaux d’Abomey" loading="lazy">
+                    <div class="cb-mosaic__caption">
+                        <span>Zou · Patrimoine UNESCO</span>
+                        <strong>Palais royaux d’Abomey</strong>
                     </div>
-                    <h3 class="text-2xl font-cinzel font-bold text-gray-900 dark:text-white mb-4">Aucun contenu disponible</h3>
-                    <p class="text-gray-600 dark:text-gray-400 mb-8 max-w-md mx-auto">
-                        De nouveaux contenus seront bientôt disponibles. Revenez plus tard !
+                </a>
+                <a href="{{ route('regions.index') }}" class="cb-mosaic__tile group">
+                    <img src="{{ asset('images/culture/ganvie.jpg') }}" alt="Ganvié sur le lac Nokoué" loading="lazy">
+                    <div class="cb-mosaic__caption">
+                        <span>Atlantique</span>
+                        <strong>Cité de Ganvié</strong>
+                    </div>
+                </a>
+                <a href="{{ route('regions.index') }}" class="cb-mosaic__tile group">
+                    <img src="{{ asset('images/culture/ouidah.jpg') }}" alt="Porte du non-retour à Ouidah" loading="lazy">
+                    <div class="cb-mosaic__caption">
+                        <span>Littoral</span>
+                        <strong>Mémoire de Ouidah</strong>
+                    </div>
+                </a>
+                <a href="{{ route('regions.index') }}" class="cb-mosaic__tile cb-mosaic__tile--wide group">
+                    <img src="{{ asset('images/culture/pendjari.jpg') }}" alt="Parc national de la Pendjari" loading="lazy">
+                    <div class="cb-mosaic__caption">
+                        <span>Atacora · Nature &amp; Savanes</span>
+                        <strong>Parc national de la Pendjari</strong>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    {{-- 6. REPÈRES CULTURELS & LANGUES NATIONALES --}}
+    <section class="cb-section cb-section--alt">
+        <div class="cb-container">
+            <div class="cb-section-head">
+                <div>
+                    <p class="cb-eyebrow">Sagesse &amp; oralité</p>
+                    <h2>Langues, proverbes <em>et repères.</em></h2>
+                </div>
+                <p class="text-sm text-[var(--cb-muted)] max-w-sm">
+                    Plus de 50 langues vivantes portent l’histoire, la poésie et les savoirs du pays.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-7 shadow-[var(--cb-shadow-sm)]">
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-[var(--cb-clay)] dark:text-[#E5BA4E]">Fongbé · Sud-Bénin</span>
+                    <blockquote class="cb-serif text-2xl leading-snug text-[var(--cb-ink)] my-4">
+                        « Alɔ ɖokpó nɔ́n gán xwé á. »
+                    </blockquote>
+                    <p class="text-sm text-[var(--cb-muted)] leading-relaxed">
+                        Une seule main ne peut pas couvrir le toit de la maison — la force d’une communauté naît de l’entraide.
+                    </p>
+                </div>
+
+                <div class="rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-7 shadow-[var(--cb-shadow-sm)]">
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-[var(--cb-clay)] dark:text-[#E5BA4E]">Yorùbá · Plateau &amp; Ouémé</span>
+                    <blockquote class="cb-serif text-2xl leading-snug text-[var(--cb-ink)] my-4">
+                        « Ọ̀rọ̀ kì í tán lẹ́nu àgbà. »
+                    </blockquote>
+                    <p class="text-sm text-[var(--cb-muted)] leading-relaxed">
+                        La parole sage ne s’épuise jamais dans la bouche des anciens — la mémoire orale reste notre première bibliothèque.
+                    </p>
+                </div>
+
+                <div class="rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-7 shadow-[var(--cb-shadow-sm)]">
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-[var(--cb-clay)] dark:text-[#E5BA4E]">Baatonum · Borgou</span>
+                    <blockquote class="cb-serif text-2xl leading-snug text-[var(--cb-ink)] my-4">
+                        « Gàbà gèé n’yɛ̀ tɔ́nɔ́. »
+                    </blockquote>
+                    <p class="text-sm text-[var(--cb-muted)] leading-relaxed">
+                        Celui qui écoute la rivière connaît la saison des pluies — observer la nature guide chaque geste du quotidien.
                     </p>
                 </div>
             </div>
-            @endforelse
         </div>
-    </div>
-</section>
+    </section>
 
-<!-- Section des régions béninoises -->
-<section class="py-16 bg-white dark:bg-gray-900">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-12">
-            <div class="inline-flex items-center px-4 py-2 rounded-full bg-benin-50 dark:bg-benin-900/30 mb-6">
-                <i class="fas fa-map-marker-alt text-benin-600 dark:text-benin-400 mr-2"></i>
-                <span class="text-benin-700 dark:text-benin-300 font-medium">Géographie culturelle</span>
-            </div>
-            <h2 class="text-3xl md:text-4xl font-cinzel font-bold text-gray-900 dark:text-white mb-4">
-                Explorez par <span class="gradient-text-benin">Région</span>
-            </h2>
-            <p class="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-                Découvrez la diversité culturelle à travers les 12 départements du Bénin
-            </p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            @forelse($popularRegions as $region)
-            <a href="{{ route('regions.show', $region) }}" 
-               class="group relative rounded-2xl overflow-hidden shadow-lg hover-lift animate-on-scroll">
-                <div class="h-64">
-                    <!-- Image ou couleur de fond -->
-                    <div class="absolute inset-0 bg-gradient-to-br from-benin-600 via-beninYellow-500 to-beninRed-500"></div>
-                    
-                    <!-- Overlay -->
-                    <div class="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors duration-300"></div>
-                    
-                    <!-- Nom de la région -->
-                    <div class="absolute inset-0 flex items-center justify-center z-10 p-6">
-                        <div class="text-center">
-                            <h3 class="text-2xl md:text-3xl font-cinzel font-bold text-white mb-2">{{ $region->nom_region }}</h3>
-                            <div class="w-16 h-1 bg-white/50 rounded-full mx-auto"></div>
-                        </div>
-                    </div>
-                    
-                    <!-- Badge nombre de contenus -->
-                    <div class="absolute top-4 left-4 z-20">
-                        <span class="px-3 py-1.5 bg-white/20 backdrop-blur-sm rounded-full text-white text-sm font-medium">
-                            {{ $region->contenus_count ?? 0 }} contenus
-                        </span>
-                    </div>
-                </div>
-                
-                <!-- Footer avec CTA -->
-                <div class="absolute bottom-4 left-4 right-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <div class="flex items-center justify-between">
-                        <div class="text-white text-sm">
-                            <i class="fas fa-arrow-right mr-2"></i>
-                            Explorer la région
-                        </div>
-                        <div class="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center group-hover:bg-white/30 transition">
-                            <i class="fas fa-arrow-right text-white"></i>
-                        </div>
-                    </div>
-                </div>
-            </a>
-            @empty
-            <div class="col-span-full">
-                <div class="text-center py-12">
-                    <div class="w-32 h-32 mx-auto mb-6 text-gray-300 dark:text-gray-700">
-                        <i class="fas fa-map text-8xl"></i>
-                    </div>
-                    <h3 class="text-2xl font-cinzel font-bold text-gray-900 dark:text-white mb-4">Régions à venir</h3>
-                    <p class="text-gray-600 dark:text-gray-400 mb-8 max-w-md mx-auto">
-                        Les contenus par région seront bientôt disponibles
+    {{-- 7. TERRITOIRES DU BÉNIN --}}
+    <section class="cb-territories-band">
+        <div class="cb-container relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                <div class="lg:col-span-5 space-y-6">
+                    <p class="cb-eyebrow">Mosaïque de cultures</p>
+                    <h2 class="cb-serif text-4xl sm:text-5xl text-[var(--cb-ink)] leading-tight">
+                        Chaque territoire<br>a son <em class="italic text-[var(--cb-forest)] dark:text-[#E5BA4E]">histoire.</em>
+                    </h2>
+                    <p class="text-base leading-relaxed text-[var(--cb-muted)] max-w-md">
+                        Partez à la rencontre des voix, des langues et des traditions qui composent la richesse du Bénin, du nord au littoral.
                     </p>
+                    <div class="pt-2">
+                        <a href="{{ route('regions.index') }}" class="cb-btn cb-btn--primary">
+                            Explorer tous les territoires <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                    <div class="flex items-center gap-4 pt-6 border-t border-[var(--cb-line)]">
+                        <span class="cb-serif text-5xl text-[var(--cb-clay)] dark:text-[#E5BA4E] leading-none">{{ $statRegions }}</span>
+                        <span class="text-xs uppercase tracking-widest text-[var(--cb-muted)] leading-snug">territoires<br>documentés</span>
+                    </div>
                 </div>
-            </div>
-            @endforelse
-        </div>
-    </div>
-</section>
 
-<!-- Section des valeurs -->
-<section class="py-16 bg-gradient-to-br from-benin-50 via-white to-beninYellow-50 dark:from-gray-800 dark:via-gray-900 dark:to-benin-900/20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-12">
-            <h2 class="text-3xl md:text-4xl font-cinzel font-bold text-gray-900 dark:text-white mb-4">
-                Notre <span class="gradient-text-benin">Mission</span>
-            </h2>
-            <p class="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-                Préservation, promotion et transmission du patrimoine culturel béninois
-            </p>
+                <div class="lg:col-span-7">
+                    @foreach($displayRegions as $index => $region)
+                        <a href="{{ $region->url }}" class="cb-territory-row">
+                            <span class="cb-territory-row__num">{{ sprintf('%02d', $index + 1) }}</span>
+                            <span class="cb-territory-row__name">{{ $region->nom }}</span>
+                            <span class="cb-territory-row__count">{{ $region->count }} récits</span>
+                            <i class="fas fa-arrow-right text-xs opacity-60" aria-hidden="true"></i>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
         </div>
+    </section>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <!-- Carte 1 -->
-            <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-soft hover-lift border border-gray-100 dark:border-gray-700 animate-on-scroll">
-                <div class="w-16 h-16 mx-auto mb-6 rounded-2xl gradient-benin flex items-center justify-center">
-                    <i class="fas fa-shield-alt text-white text-2xl"></i>
+    {{-- 8. INVITATION COMMUNAUTÉ --}}
+    <section class="cb-section cb-section--alt">
+        <div class="cb-container">
+            <div class="grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-[var(--cb-surface)] border border-[var(--cb-line)] shadow-[var(--cb-shadow-md)]">
+                <div class="lg:col-span-5 min-h-[260px] relative">
+                    <img src="{{ asset('images/culture-beninoise.jpg') }}" alt="Transmission culturelle au Bénin" class="w-full h-full object-cover" loading="lazy">
                 </div>
-                <h3 class="text-xl font-cinzel font-bold text-gray-900 dark:text-white mb-4 text-center">Préservation</h3>
-                <p class="text-gray-600 dark:text-gray-300 text-center">
-                    Sauvegarder les traditions, langues et savoir-faire ancestraux du Bénin pour les générations futures
-                </p>
-                <div class="mt-6 text-center">
-                    <span class="inline-flex items-center text-sm text-benin-600 dark:text-benin-400 font-medium">
-                        <i class="fas fa-leaf mr-2"></i>
-                        Patrimoine vivant
-                    </span>
-                </div>
-            </div>
-            
-            <!-- Carte 2 -->
-            <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-soft hover-lift border border-gray-100 dark:border-gray-700 animate-on-scroll" style="animation-delay: 0.1s;">
-                <div class="w-16 h-16 mx-auto mb-6 rounded-2xl gradient-benin flex items-center justify-center">
-                    <i class="fas fa-bullhorn text-white text-2xl"></i>
-                </div>
-                <h3 class="text-xl font-cinzel font-bold text-gray-900 dark:text-white mb-4 text-center">Promotion</h3>
-                <p class="text-gray-600 dark:text-gray-300 text-center">
-                    Faire connaître la richesse culturelle béninoise au niveau national et international
-                </p>
-                <div class="mt-6 text-center">
-                    <span class="inline-flex items-center text-sm text-benin-600 dark:text-benin-400 font-medium">
-                        <i class="fas fa-globe-africa mr-2"></i>
-                        Rayonnement mondial
-                    </span>
-                </div>
-            </div>
-            
-            <!-- Carte 3 -->
-            <div class="bg-white dark:bg-gray-800 rounded-2xl p-8 shadow-soft hover-lift border border-gray-100 dark:border-gray-700 animate-on-scroll" style="animation-delay: 0.2s;">
-                <div class="w-16 h-16 mx-auto mb-6 rounded-2xl gradient-benin flex items-center justify-center">
-                    <i class="fas fa-graduation-cap text-white text-2xl"></i>
-                </div>
-                <h3 class="text-xl font-cinzel font-bold text-gray-900 dark:text-white mb-4 text-center">Transmission</h3>
-                <p class="text-gray-600 dark:text-gray-300 text-center">
-                    Éduquer et sensibiliser les jeunes générations à l'importance du patrimoine culturel
-                </p>
-                <div class="mt-6 text-center">
-                    <span class="inline-flex items-center text-sm text-benin-600 dark:text-benin-400 font-medium">
-                        <i class="fas fa-seedling mr-2"></i>
-                        Éducation culturelle
-                    </span>
+                <div class="lg:col-span-7 p-8 sm:p-14 flex flex-col justify-center space-y-5">
+                    <p class="cb-eyebrow">La transmission continue</p>
+                    <h2 class="cb-serif text-3xl sm:text-5xl leading-tight">
+                        La culture se partage.<br>
+                        <em class="italic text-[var(--cb-forest)] dark:text-[#E5BA4E]">Votre voix compte.</em>
+                    </h2>
+                    <p class="text-base text-[var(--cb-muted)] leading-relaxed max-w-xl">
+                        Rejoignez une communauté de lecteurs curieux, de chercheurs, de conteurs et de passeurs de mémoire à travers tout le Bénin.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <a href="{{ route('register') }}" class="cb-btn cb-btn--lg cb-btn--gold">
+                            Rejoindre la communauté <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
+                        </a>
+                        <a href="{{ route('auteurs.index') }}" class="cb-btn cb-btn--lg cb-btn--ghost">
+                            Rencontrer les auteurs
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-</section>
-
-<!-- Section Laisser un avis -->
-<section class="py-20 relative overflow-hidden">
-    <!-- Background adapté au mode clair/sombre -->
-    <div class="absolute inset-0 bg-gradient-to-br from-benin-900 via-gray-900 to-beninRed-900 dark:from-benin-900 dark:via-gray-900 dark:to-beninRed-900"></div>
-    <!-- Pattern décoratif -->
-    <div class="absolute inset-0 african-pattern opacity-5 dark:opacity-5"></div>
-    
-    <!-- Éléments décoratifs -->
-    <div class="absolute top-1/4 -left-20 w-64 h-64 rounded-full bg-benin-500/10 dark:bg-benin-500/5 blur-3xl"></div>
-    <div class="absolute bottom-1/4 -right-20 w-64 h-64 rounded-full bg-beninYellow-500/10 dark:bg-beninYellow-500/5 blur-3xl"></div>
-    
-    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center">
-            <!-- Badge drapeau -->
-            <div class="inline-flex items-center px-6 py-3 rounded-full bg-white/20 dark:bg-white/10 backdrop-blur-sm border border-white/30 dark:border-white/20 mb-8">
-                <div class="w-8 h-5 gradient-benin rounded mr-3"></div>
-                <span class="text-white font-medium dark:text-white">Votre opinion compte</span>
-            </div>
-            
-            <h2 class="text-3xl md:text-5xl font-cinzel font-bold text-white dark:text-white mb-6">
-                Donnez votre <span class="gradient-text-benin">avis</span>
-            </h2>
-            
-            <p class="text-xl text-white dark:text-gray-200 mb-10 max-w-2xl mx-auto">
-                Partagez votre expérience avec CultureBénin en quelques mots
-            </p>
-            
-            @auth
-            <!-- Formulaire pour les utilisateurs connectés -->
-            <form action="{{ route('avis.store') }}" method="POST" class="mb-8">
-                @csrf
-                <div class="mb-6">
-                    <textarea name="message" rows="3" 
-                          class="w-full px-6 py-4 bg-white/20 dark:bg-white/10 backdrop-blur-sm border-2 border-white/40 dark:border-white/30 text-white dark:text-white rounded-xl font-medium placeholder-white/70 dark:placeholder-white/50 focus:outline-none focus:border-white/60 dark:focus:border-white/50"
-                          placeholder="Dites-nous ce que vous pensez de CultureBénin... (entre 10 et 500 caractères)"
-                          required minlength="10" maxlength="500"></textarea>
-                    @error('message')
-                        <p class="text-red-300 dark:text-red-300 text-sm mt-2">{{ $message }}</p>
-                    @enderror
-                </div>
-                <button type="submit" 
-                      class="group btn btn-benin px-12 py-5 text-lg font-semibold shadow-2xl transform hover:scale-105 transition-all duration-300">
-                    <i class="fas fa-paper-plane mr-3 group-hover:rotate-12 transition-transform duration-300"></i>
-                    Envoyer mon avis
-                </button>
-                <p class="text-white/80 dark:text-gray-300 text-sm mt-4">
-                    <i class="fas fa-info-circle mr-1"></i> Un seul avis par jour autorisé
-                </p>
-            </form>
-            @else
-            <!-- Message pour les non connectés -->
-            <div class="mb-8">
-                <p class="text-xl text-white dark:text-gray-200 mb-8">
-                    Connectez-vous pour nous faire part de votre avis.
-                </p>
-                <a href="{{ route('login') }}" 
-                   class="group btn btn-benin px-12 py-5 text-lg font-semibold shadow-2xl transform hover:scale-105 transition-all duration-300">
-                    <i class="fas fa-sign-in-alt mr-3 group-hover:rotate-12 transition-transform duration-300"></i>
-                    Se connecter
-                </a>
-                <a href="{{ route('register') }}" 
-                   class="group ml-4 px-12 py-5 bg-white/20 dark:bg-white/10 backdrop-blur-sm border-2 border-white/40 dark:border-white/30 text-white dark:text-white rounded-xl font-semibold hover:bg-white hover:text-gray-900 dark:hover:bg-white dark:hover:text-gray-900 transition-all duration-300 transform hover:scale-105">
-                    <i class="fas fa-user-plus mr-3"></i>
-                    S'inscrire
-                </a>
-            </div>
-            @endauth
-            
-            <div class="mt-12 flex items-center justify-center space-x-6 text-white/80 dark:text-gray-300 text-sm">
-                <div class="flex items-center">
-                    <i class="fas fa-check-circle text-benin-300 dark:text-benin-400 mr-2"></i>
-                    <span>Confidentiel et anonyme</span>
-                </div>
-                <div class="flex items-center">
-                    <i class="fas fa-check-circle text-beninYellow-300 dark:text-beninYellow-400 mr-2"></i>
-                    <span>Amélioration continue</span>
-                </div>
-                <div class="flex items-center">
-                    <i class="fas fa-check-circle text-beninRed-300 dark:text-beninRed-400 mr-2"></i>
-                    <span>Votre avis compte</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- Section partenaires (optionnelle) -->
-<section class="py-12 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-8">
-            <h3 class="text-lg font-semibold text-gray-500 dark:text-gray-400 mb-2">En partenariat avec</h3>
-        </div>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
-            <!-- Partenaires fictifs - à remplacer par vos vrais partenaires -->
-            <div class="text-center text-gray-400 dark:text-gray-500">
-                <div class="w-16 h-16 mx-auto mb-3 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center">
-                    <i class="fas fa-university text-xl"></i>
-                </div>
-                <span class="text-sm">Ministère de la Culture</span>
-            </div>
-            <div class="text-center text-gray-400 dark:text-gray-500">
-                <div class="w-16 h-16 mx-auto mb-3 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center">
-                    <i class="fas fa-graduation-cap text-xl"></i>
-                </div>
-                <span class="text-sm">Université d'Abomey-Calavi</span>
-            </div>
-            <div class="text-center text-gray-400 dark:text-gray-500">
-                <div class="w-16 h-16 mx-auto mb-3 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center">
-                    <i class="fas fa-landmark text-xl"></i>
-                </div>
-                <span class="text-sm">Musée Honmé</span>
-            </div>
-            <div class="text-center text-gray-400 dark:text-gray-500">
-                <div class="w-16 h-16 mx-auto mb-3 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center">
-                    <i class="fas fa-globe-africa text-xl"></i>
-                </div>
-                <span class="text-sm">UNESCO Bénin</span>
-            </div>
-        </div>
-    </div>
-</section>
+    </section>
+</div>
 @endsection
-
-@push('styles')
-<style>
-    /* Animation spécifique pour la page d'accueil */
-    .hero-section {
-        background: linear-gradient(135deg, 
-            rgba(34, 197, 94, 0.1) 0%, 
-            rgba(34, 197, 94, 0.05) 25%, 
-            rgba(250, 204, 21, 0.05) 50%, 
-            rgba(239, 68, 68, 0.1) 75%, 
-            rgba(239, 68, 68, 0.05) 100%
-        );
-    }
-    
-    /* Animation des statistiques */
-    @keyframes countUp {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    
-    .stat-number {
-        animation: countUp 1s ease-out forwards;
-    }
-    
-    /* Animation des cartes au scroll */
-    .animate-on-scroll {
-        opacity: 0;
-        transform: translateY(30px);
-        transition: all 0.6s ease;
-    }
-    
-    .animate-on-scroll.animate-fade-in {
-        opacity: 1;
-        transform: translateY(0);
-    }
-    
-    /* Style pour les liens régionaux */
-    .region-card {
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .region-card::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: -100%;
-        width: 100%;
-        height: 100%;
-        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-        transition: left 0.6s;
-    }
-    
-    .region-card:hover::before {
-        left: 100%;
-    }
-</style>
-@endpush
-
-@push('scripts')
-<script>
-    // Animation des statistiques au scroll
-    document.addEventListener('DOMContentLoaded', function() {
-        // Animation au scroll pour les éléments
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -100px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('animate-fade-in');
-                }
-            });
-        }, observerOptions);
-
-        document.querySelectorAll('.animate-on-scroll').forEach(el => {
-            observer.observe(el);
-        });
-
-        // Animation des statistiques
-        const stats = document.querySelectorAll('.stat-number');
-        stats.forEach(stat => {
-            const target = parseInt(stat.getAttribute('data-target')) || 0;
-            const current = parseInt(stat.textContent.replace('+', '')) || 0;
-            
-            if (current < target) {
-                let count = current;
-                const increment = target / 100;
-                const timer = setInterval(() => {
-                    count += increment;
-                    if (count >= target) {
-                        count = target;
-                        clearInterval(timer);
-                    }
-                    stat.textContent = Math.floor(count) + (stat.textContent.includes('+') ? '+' : '');
-                }, 20);
-            }
-        });
-    });
-
-    // Fonction pour ajouter aux favoris
-    // Fonction pour ajouter aux favoris
-function toggleFavorite(contenuId) {
-    fetch(`/api/favoris/toggle`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-        },
-        body: JSON.stringify({ id_contenu: contenuId })
-    })
-    .then(response => response.json())
-    .then(data => {
-        // Mettre à jour l'icône
-        const buttons = document.querySelectorAll(`[onclick="toggleFavorite(${contenuId})"]`);
-        buttons.forEach(button => {
-            const icon = button.querySelector('i');
-            if (data.is_favorite) {
-                icon.className = 'fas fa-heart text-beninRed-500 text-lg';
-            } else {
-                icon.className = 'far fa-heart text-lg';
-            }
-        });
-        
-        // Notification toast
-        showToast(data.is_favorite ? 'Ajouté aux favoris' : 'Retiré des favoris', data.is_favorite ? 'success' : 'info');
-    })
-    .catch(error => {
-        console.error('Error:', error);
-        showToast('Une erreur est survenue', 'error');
-    });
-}
-
-    // Fonction pour afficher des notifications toast
-    function showToast(message, type = 'info') {
-        const toast = document.createElement('div');
-        toast.className = `fixed top-4 right-4 px-6 py-3 rounded-xl shadow-hard z-50 transform translate-x-full transition-transform duration-300`;
-        
-        // Couleur selon le type
-        if (type === 'success') {
-            toast.classList.add('bg-benin-500', 'text-white');
-        } else if (type === 'error') {
-            toast.classList.add('bg-beninRed-500', 'text-white');
-        } else {
-            toast.classList.add('bg-gray-800', 'text-white');
-        }
-        
-        toast.innerHTML = `
-            <div class="flex items-center">
-                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'} mr-3"></i>
-                <span>${message}</span>
-            </div>
-        `;
-        
-        document.body.appendChild(toast);
-        
-        // Animation d'entrée
-        setTimeout(() => {
-            toast.classList.remove('translate-x-full');
-            toast.classList.add('translate-x-0');
-        }, 10);
-        
-        // Supprimer après 3 secondes
-        setTimeout(() => {
-            toast.classList.remove('translate-x-0');
-            toast.classList.add('translate-x-full');
-            setTimeout(() => toast.remove(), 300);
-        }, 3000);
-    }
-</script>
-@endpush

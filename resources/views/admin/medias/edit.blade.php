@@ -1,92 +1,23 @@
 @extends('admin.layout')
-
 @section('Content')
-<div class="card shadow-sm">
-    <div class="card-header bg-warning text-dark">
-        <h3>Modifier le Média</h3>
-    </div>
-
-    <div class="card-body">
-        <form action="{{ route('admin.medias.update', $media->id_media) }}" method="POST" enctype="multipart/form-data">
-            @csrf
-            @method('PUT')
-
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $err)
-                            <li>{{ $err }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <div class="mb-3">
-                <label class="form-label fw-bold">Fichier actuel</label>
-                @if($media->chemin)
-                    <p>
-                        <a href="{{ asset('storage/'.$media->chemin) }}" target="_blank" class="btn btn-outline-primary btn-sm">
-                            Voir le fichier
-                        </a>
-                    </p>
-                @else
-                    <p class="text-muted">Aucun fichier enregistré</p>
-                @endif
-
-                <label class="form-label fw-bold">Nouveau fichier</label>
-                <input type="file" name="chemin" class="form-control">
-                <small class="text-muted">Laisse vide pour conserver le fichier existant</small>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label fw-bold">Description</label>
-                <textarea name="description" class="form-control" rows="3">
-                    {{ old('description', $media->description) }}
-                </textarea>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label fw-bold">Type de média</label>
-                <select name="id_type_media" class="form-select">
-                    @foreach($typeMedias as $type)
-                        <option value="{{ $type->id_type_media }}"
-                            {{ $type->id_type_media == $media->id_type_media ? 'selected' : '' }}>
-                            {{ $type->nom_media }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label fw-bold">Langue</label>
-                <select name="id_langue" class="form-select">
-                    @foreach($langues as $langue)
-                        <option value="{{ $langue->id_langue }}"
-                            {{ $langue->id_langue == $media->id_langue ? 'selected' : '' }}>
-                            {{ $langue->nom_langue }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label fw-bold">Contenu associé</label>
-                <select name="id_contenu" class="form-select">
-                    @foreach($contenus as $contenu)
-                        <option value="{{ $contenu->id_contenu }}"
-                            {{ $contenu->id_contenu == $media->id_contenu ? 'selected' : '' }}>
-                            {{ $contenu->titre }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="d-flex">
-                <button type="submit" class="btn btn-warning me-2">Mettre à jour</button>
-                <a href="{{ route('admin.medias.index') }}" class="btn btn-secondary">Annuler</a>
-            </div>
-
-        </form>
-    </div>
+<div class="culture-form-page">
+    <header class="culture-form-heading"><div class="culture-form-heading__copy"><span class="culture-form-heading__eyebrow"><i class="bi bi-camera-reels" aria-hidden="true"></i> COLLECTION · MÉDIATHÈQUE</span><h1>Modifier un média</h1><p>Actualisez le fichier ou ses informations sans perdre son lien avec la collection.</p></div><a href="{{ route('admin.medias.index') }}" class="culture-form-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour aux médias</a></header>
+    <section class="culture-form-card"><div class="culture-form-card__intro"><span class="culture-form-card__icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span><div><strong>Informations du média</strong><span>Sans nouveau fichier, le média actuel est conservé.</span></div></div>
+        <div class="culture-form-card__body"><form action="{{ route('admin.medias.update', $media->id_media) }}" method="POST" enctype="multipart/form-data" data-submit-feedback>
+            @csrf @method('PUT')
+            @if($errors->any())<div class="alert alert-danger" role="alert"><strong>Quelques informations sont à corriger.</strong><ul class="mb-0 mt-1">@foreach($errors->all() as $err)<li>{{ $err }}</li>@endforeach</ul></div>@endif
+            <section class="culture-form-section" aria-labelledby="admin-media-file"><h2 class="culture-form-section__title" id="admin-media-file"><span>01</span> Le fichier</h2>
+                <div class="mb-3"><span class="form-label d-block">Fichier actuel</span>@if($media->chemin)<a href="{{ asset('storage/'.$media->chemin) }}" target="_blank" rel="noopener" class="d-inline-flex align-items-center gap-2 text-success"><i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i>{{ basename($media->chemin) }}<i class="bi bi-box-arrow-up-right small" aria-hidden="true"></i></a>@else<span class="text-muted">Aucun fichier enregistré</span>@endif</div>
+                <label for="chemin" class="form-label">Remplacer le fichier <span class="text-muted fw-normal">(facultatif)</span></label><div class="culture-upload" data-culture-upload><span class="culture-upload__icon"><i class="bi bi-arrow-repeat" aria-hidden="true"></i></span><strong>Déposez un nouveau fichier ou cliquez pour parcourir</strong><span>JPG, JPEG, PNG, GIF, PDF ou MP4 · 10 Mo maximum</span><input id="chemin" type="file" name="chemin" accept=".jpg,.jpeg,.png,.gif,.pdf,.mp4" aria-describedby="file-help @error('chemin') file-error @enderror"><div class="culture-upload__preview" data-upload-preview aria-live="polite"><img data-upload-image alt="Aperçu du nouveau fichier"><div><strong data-upload-name></strong><span data-upload-meta></span></div></div></div><div class="form-text" id="file-help">Laisser vide pour conserver le fichier enregistré.</div>@error('chemin')<div class="invalid-feedback d-block" id="file-error">{{ $message }}</div>@enderror
+            </section>
+            <section class="culture-form-section" aria-labelledby="admin-media-context"><h2 class="culture-form-section__title" id="admin-media-context"><span>02</span> Informations et rattachement</h2><div class="row g-3">
+                <div class="col-12"><label for="description" class="form-label">Description et crédit <span class="text-muted fw-normal">(facultatif)</span></label><textarea id="description" name="description" class="form-control @error('description') is-invalid @enderror" rows="3" maxlength="1000" placeholder="Description, lieu, date et source…">{{ old('description', $media->description) }}</textarea>@error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-6"><label for="id_type_media" class="form-label">Type de média <span class="text-danger">*</span></label><select id="id_type_media" name="id_type_media" class="form-select @error('id_type_media') is-invalid @enderror" required>@foreach($typeMedias as $type)<option value="{{ $type->id_type_media }}" @selected(old('id_type_media', $media->id_type_media) == $type->id_type_media)>{{ $type->nom_media }}</option>@endforeach</select>@error('id_type_media')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-6"><label for="id_langue" class="form-label">Langue du média</label><select id="id_langue" name="id_langue" class="form-select">@foreach($langues as $langue)<option value="{{ $langue->id_langue }}" @selected($langue->id_langue == $media->id_langue)>{{ $langue->nom_langue }}</option>@endforeach</select></div>
+                <div class="col-12"><label for="id_contenu" class="form-label">Récit associé <span class="text-danger">*</span></label><select id="id_contenu" name="id_contenu" class="form-select @error('id_contenu') is-invalid @enderror" required>@foreach($contenus as $contenu)<option value="{{ $contenu->id_contenu }}" @selected(old('id_contenu', $media->id_contenu) == $contenu->id_contenu)>{{ $contenu->titre }}</option>@endforeach</select>@error('id_contenu')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+            </div></section>
+            <div class="culture-form-actions"><a href="{{ route('admin.medias.index') }}" class="btn btn-outline-secondary"><i class="bi bi-x-lg" aria-hidden="true"></i> Annuler</a><button type="submit" class="btn btn-primary"><i class="bi bi-check2" aria-hidden="true"></i> Enregistrer les changements</button></div>
+        </form></div>
+    </section>
 </div>
 @endsection

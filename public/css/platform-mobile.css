@@ -1,0 +1,382 @@
+/* Shared mobile usability layer for every Culture Bénin interface. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    max-width: 100%;
+}
+
+body {
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+}
+
+body.role-sidebar-open {
+    overflow: hidden;
+}
+
+body.admin-menu-open {
+    overflow: hidden;
+}
+
+img,
+video,
+canvas,
+svg,
+iframe {
+    max-width: 100%;
+}
+
+main,
+section,
+article,
+aside,
+.container,
+.container-fluid,
+.admin-page-content,
+.role-main,
+.role-content,
+.site-main {
+    min-width: 0;
+}
+
+button,
+[role="button"],
+input[type="button"],
+input[type="submit"],
+input[type="reset"] {
+    touch-action: manipulation;
+}
+
+.table-responsive,
+.role-table-wrap,
+.admin-page-content .dataTables_wrapper,
+.role-content .dataTables_wrapper {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.admin-page-content .dataTables_wrapper table.dataTable,
+.role-content .dataTables_wrapper table.dataTable {
+    min-width: 620px;
+}
+
+.table-responsive > .table,
+.role-table-wrap > .role-table {
+    min-width: 620px;
+}
+
+.admin-page-content table:not(.dataTable),
+.role-content table:not(.dataTable) {
+    max-width: 100%;
+}
+
+.admin-page-content pre,
+.role-content pre,
+.site-main pre,
+.admin-page-content code,
+.role-content code,
+.site-main code,
+.admin-page-content a,
+.role-content a,
+.site-main a {
+    overflow-wrap: anywhere;
+}
+
+.modal-dialog {
+    max-width: min(calc(100% - 1rem), 720px);
+}
+
+.modal-content,
+.dropdown-menu {
+    max-width: 100%;
+}
+
+.form-control,
+.form-select,
+input,
+select,
+textarea {
+    max-width: 100%;
+}
+
+.login-wrapper {
+    min-height: 100svh;
+    height: auto;
+    padding: 20px 14px;
+}
+
+.login-card {
+    width: min(100%, 350px);
+    max-width: 100%;
+}
+
+.login-card input,
+.login-card button {
+    min-height: 48px;
+}
+
+.login-card input {
+    font-size: 16px;
+}
+
+@media (max-width: 850px) {
+    .admin-topbar,
+    .role-topbar {
+        min-width: 0;
+    }
+
+    .admin-page-content,
+    .role-content {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .admin-page-content .row,
+    .role-content .row {
+        --bs-gutter-x: 1rem;
+    }
+
+    .admin-page-content .card,
+    .role-content .card {
+        min-width: 0;
+    }
+
+    .admin-page-content .btn-group,
+    .role-content .btn-group,
+    .admin-page-content .d-flex,
+    .role-content .d-flex {
+        min-width: 0;
+    }
+
+    .admin-page-content .d-flex.justify-content-between,
+    .role-content .d-flex.justify-content-between {
+        flex-wrap: wrap;
+    }
+
+    .admin-page-content .dataTables_wrapper .row,
+    .role-content .dataTables_wrapper .row {
+        row-gap: .65rem;
+    }
+
+    .site-footer > div {
+        padding-top: 2.5rem !important;
+    }
+}
+
+@media (max-width: 640px) {
+    body {
+        font-size: 15px;
+    }
+
+    button,
+    .btn,
+    [role="button"],
+    .site-nav__toggle,
+    .admin-menu-toggle,
+    .role-icon-button {
+        min-height: 44px;
+    }
+
+    .admin-panel input:not([type="checkbox"]):not([type="radio"]),
+    .role-workspace input:not([type="checkbox"]):not([type="radio"]),
+    .admin-panel select,
+    .role-workspace select,
+    .admin-panel textarea,
+    .role-workspace textarea,
+    .auth-page input,
+    .auth-page select,
+    .auth-page textarea {
+        font-size: 16px;
+    }
+
+    .admin-topbar,
+    .role-topbar {
+        gap: .6rem;
+    }
+
+    .admin-breadcrumb,
+    .role-breadcrumb {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .admin-breadcrumb strong,
+    .role-breadcrumb strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .admin-page-content,
+    .role-content {
+        padding-inline: 1rem;
+    }
+
+    .admin-page-content h1,
+    .role-content h1 {
+        max-width: 100%;
+        font-size: clamp(1.35rem, 6vw, 1.9rem);
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    .admin-page-content .btn-group,
+    .role-content .btn-group {
+        flex-wrap: wrap;
+    }
+
+    .admin-page-content .btn-group > .btn,
+    .role-content .btn-group > .btn {
+        flex: 1 1 auto;
+    }
+
+    .admin-page-content .form-actions,
+    .role-content .form-actions,
+    .admin-page-content form .d-flex.justify-content-end,
+    .role-content form .d-flex.justify-content-end {
+        flex-wrap: wrap;
+        gap: .65rem;
+    }
+
+    .admin-page-content .form-actions > *,
+    .role-content .form-actions > *,
+    .admin-page-content form .d-flex.justify-content-end > *,
+    .role-content form .d-flex.justify-content-end > * {
+        flex: 1 1 100%;
+    }
+
+    .admin-page-content .dataTables_filter,
+    .admin-page-content .dataTables_length,
+    .admin-page-content .dataTables_info,
+    .admin-page-content .dataTables_paginate,
+    .role-content .dataTables_filter,
+    .role-content .dataTables_length,
+    .role-content .dataTables_info,
+    .role-content .dataTables_paginate {
+        float: none !important;
+        width: 100%;
+        margin: .35rem 0;
+        text-align: left !important;
+    }
+
+    .admin-page-content .dataTables_filter input,
+    .role-content .dataTables_filter input {
+        width: min(100%, 17rem) !important;
+        margin-left: 0 !important;
+    }
+
+    .modal-dialog {
+        margin: .5rem;
+    }
+
+    .modal-body {
+        max-height: calc(100dvh - 10rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .site-main .max-w-7xl,
+    .site-footer > div {
+        padding-inline: 1rem !important;
+    }
+
+    .site-footer > div {
+        padding-bottom: 1.25rem !important;
+    }
+
+    .site-nav__mobile {
+        max-height: calc(100dvh - 4.5rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .site-nav__mobile a,
+    .site-nav__mobile button {
+        min-height: 44px;
+    }
+
+    .site-nav > div {
+        padding-left: max(1rem, env(safe-area-inset-left));
+        padding-right: max(1rem, env(safe-area-inset-right));
+    }
+
+    .site-footer > div {
+        padding-bottom: max(1.25rem, env(safe-area-inset-bottom)) !important;
+    }
+
+    .culture-carousel,
+    .culture-carousel__viewport,
+    .culture-carousel__slide {
+        min-width: 0;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 680px) {
+    .home-hero__inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.5rem;
+    }
+
+    .home-hero__visual {
+        width: 100%;
+        height: min(72vw, 320px);
+        min-height: 230px;
+    }
+
+    .home-hero__actions {
+        flex-wrap: wrap;
+        gap: .65rem;
+    }
+
+    .home-hero__actions .button {
+        justify-content: center;
+        min-height: 46px;
+    }
+
+    .home-hero__bottom {
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .admin-page-content,
+    .role-content {
+        padding-inline: .75rem;
+    }
+
+    .site-nav__mobile,
+    .admin-sidebar,
+    .role-sidebar {
+        width: min(88vw, 320px);
+    }
+
+    .modal-dialog {
+        margin: .25rem;
+    }
+
+    .admin-page-content .card-body,
+    .role-content .card-body {
+        padding: .85rem;
+    }
+
+    .admin-dashboard > .row:first-of-type > div,
+    .admin-dashboard > .row:nth-of-type(2) > div {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html:focus-within {
+        scroll-behavior: auto;
+    }
+}

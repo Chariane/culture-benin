@@ -105,48 +105,48 @@
     @endif
 
     <!-- Contenu Principal -->
-    <div class="lg:grid lg:grid-cols-3 lg:gap-8">
+    <div class="lg:grid lg:grid-cols-3 lg:gap-10">
         <!-- Colonne principale -->
         <div class="lg:col-span-2">
             <!-- En-tête -->
-            <div class="mb-8">
+            <div class="mb-8 pb-6 border-b border-[var(--cb-line)]">
                 <!-- Badges -->
                 <div class="flex flex-wrap gap-2 mb-4">
-                    <span class="px-3 py-1 bg-benin-100 text-benin-800 text-sm font-medium rounded-full">
+                    <span class="px-3.5 py-1 bg-[var(--cb-forest)] text-white text-xs font-bold uppercase tracking-wider rounded-full">
                         {{ $contenu->type->nom_contenu ?? 'Article' }}
                     </span>
                     @if($contenu->premium)
-                    <span class="px-3 py-1 bg-gradient-to-r from-beninYellow-500 to-beninRed-500 text-white text-sm font-medium rounded-full">
+                    <span class="px-3.5 py-1 bg-[#D4A338] text-[#141E18] text-xs font-bold uppercase tracking-wider rounded-full">
                         <i class="fas fa-crown mr-1"></i> Premium
                     </span>
                     @endif
                     @if($contenu->region)
-                    <span class="px-3 py-1 bg-blue-100 text-blue-800 text-sm font-medium rounded-full">
-                        <i class="fas fa-map-marker-alt mr-1"></i> {{ $contenu->region->nom_region }}
+                    <span class="px-3.5 py-1 bg-[var(--cb-surface-alt)] text-[var(--cb-ink-soft)] border border-[var(--cb-line)] text-xs font-semibold rounded-full">
+                        <i class="fas fa-map-marker-alt mr-1 text-[var(--cb-clay)]"></i> {{ $contenu->region->nom_region }}
                     </span>
                     @endif
                 </div>
                 
                 <!-- Titre -->
-                <h1 class="text-3xl md:text-4xl font-cinzel font-bold text-gray-900 mb-4">{{ $contenu->titre }}</h1>
+                <h1 class="cb-serif text-4xl md:text-5xl font-semibold leading-tight text-[var(--cb-ink)] mb-5">{{ $contenu->titre }}</h1>
                 
                 <!-- Métadonnées -->
-                <div class="flex flex-wrap items-center gap-4 text-gray-600 mb-6">
+                <div class="flex flex-wrap items-center gap-4 text-sm text-[var(--cb-muted)]">
                     <!-- Auteur avec bouton s'abonner -->
                     <div class="flex items-center space-x-4">
                         <div class="flex items-center">
                             @if($contenu->auteur->photo)
                             <img src="{{ Storage::url($contenu->auteur->photo) }}" 
                                 alt="{{ $contenu->auteur->prenom }}"
-                                class="w-10 h-10 rounded-full mr-3 border-2 border-benin-500">
+                                class="w-11 h-11 rounded-full mr-3 object-cover border-2 border-[var(--cb-gold)]">
                             @else
-                            <div class="w-10 h-10 rounded-full bg-gradient-to-r from-benin-500 to-beninYellow-500 flex items-center justify-center mr-3">
-                                <span class="text-white text-lg font-semibold">{{ substr($contenu->auteur->prenom, 0, 1) }}</span>
+                            <div class="w-11 h-11 rounded-full bg-[var(--cb-forest)] flex items-center justify-center mr-3">
+                                <span class="text-white text-base font-bold">{{ substr($contenu->auteur->prenom, 0, 1) }}</span>
                             </div>
                             @endif
                             <div>
-                                <div class="font-medium text-gray-900">{{ $contenu->auteur->prenom }} {{ $contenu->auteur->nom }}</div>
-                                <div class="text-sm text-gray-500">Auteur</div>
+                                <div class="font-bold text-[var(--cb-ink)]">{{ $contenu->auteur->prenom }} {{ $contenu->auteur->nom }}</div>
+                                <div class="text-xs text-[var(--cb-muted)]">Auteur</div>
                             </div>
                         </div>
                         
@@ -155,31 +155,28 @@
                             @if(auth()->id() != $contenu->auteur->id_utilisateur)
                                 <button onclick="toggleSubscribe({{ $contenu->auteur->id_utilisateur }})" 
                                         id="subscribe-btn-header"
-                                        class="flex items-center space-x-2 px-4 py-2 {{ $isSubscribed ? 'bg-gray-100 text-gray-700 border border-gray-300' : 'bg-benin-600 text-white' }} rounded-lg hover:opacity-90 transition-opacity duration-300">
-                                    <i class="fas {{ $isSubscribed ? 'fa-check' : 'fa-user-plus' }} mr-2"></i>
+                                        class="flex items-center space-x-2 px-4 py-1.5 text-xs font-bold {{ $isSubscribed ? 'bg-[var(--cb-surface-alt)] text-[var(--cb-ink)] border border-[var(--cb-line-strong)]' : 'bg-[var(--cb-forest)] text-white' }} rounded-full hover:opacity-90 transition">
+                                    <i class="fas {{ $isSubscribed ? 'fa-check' : 'fa-user-plus' }} mr-1.5"></i>
                                     <span>{{ $isSubscribed ? 'Abonné' : "S'abonner" }}</span>
                                 </button>
                             @endif
                         @else
                             <a href="{{ route('login') }}?redirect={{ urlencode(request()->url()) }}" 
-                            class="flex items-center space-x-2 px-4 py-2 bg-benin-600 text-white rounded-lg hover:bg-benin-700 transition-colors">
-                                <i class="fas fa-user-plus mr-2"></i>
+                            class="flex items-center space-x-2 px-4 py-1.5 text-xs font-bold bg-[var(--cb-forest)] text-white rounded-full hover:opacity-90 transition">
+                                <i class="fas fa-user-plus mr-1.5"></i>
                                 <span>S'abonner</span>
                             </a>
                         @endauth
                     </div>
                     
                     <!-- Date et vues -->
-                    <div class="flex items-center space-x-4 ml-auto">
-                        <!-- Date -->
+                    <div class="flex items-center space-x-4 sm:ml-auto text-xs font-medium">
                         <div class="flex items-center">
-                            <i class="far fa-calendar-alt mr-2 text-gray-400"></i>
+                            <i class="far fa-calendar-alt mr-1.5"></i>
                             {{ $contenu->date_creation->format('d F Y') }}
                         </div>
-                        
-                        <!-- Vues -->
                         <div class="flex items-center">
-                            <i class="far fa-eye mr-2 text-gray-400"></i>
+                            <i class="far fa-eye mr-1.5"></i>
                             {{ $contenu->nombre_vues ?? 0 }} vues
                         </div>
                     </div>
@@ -288,21 +285,54 @@
                 </div>
             @endif
 
-            <!-- Galerie de médias -->
-            @if($contenu->medias->count() > 1)
-            <div class="mb-8">
-                <h3 class="text-xl font-bold text-gray-900 mb-4">Galerie</h3>
-                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                    @foreach($contenu->medias->skip(1) as $media)
-                    <div class="rounded-lg overflow-hidden border border-gray-200 hover:border-benin-500 transition-colors duration-300">
-                        <img src="{{ Storage::url($media->chemin) }}" 
-                             alt="{{ $media->description ?? 'Média' }}"
-                             class="w-full h-40 object-cover cursor-pointer hover:scale-105 transition-transform duration-300"
-                             onclick="openMediaModal('{{ Storage::url($media->chemin) }}', '{{ $media->description ?? '' }}')">
-                    </div>
+            <!-- Galerie de médias organisée (Images, Vidéos, Audio) -->
+            @if($contenu->medias->count() > 0 && (!$contenu->premium || $hasAccess))
+            <section class="mb-10 pt-8 border-t border-[var(--cb-line)]">
+                <div class="mb-5">
+                    <p class="cb-eyebrow mb-1">Archives du récit</p>
+                    <h3 class="cb-serif text-3xl text-[var(--cb-ink)]">Médias <em>associés</em></h3>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    @foreach($contenu->medias as $media)
+                        @php
+                            $mediaType = strtolower($media->typeMedia->nom_media ?? 'image');
+                            $mediaUrl = Storage::url($media->chemin);
+                        @endphp
+                        <figure class="cb-card">
+                            @if($mediaType === 'vidéo' || $mediaType === 'video')
+                                <div class="relative aspect-[16/10] bg-black overflow-hidden">
+                                    <video controls playsinline preload="metadata" class="w-full h-full object-cover">
+                                        <source src="{{ $mediaUrl }}">
+                                    </video>
+                                    <span class="cb-card__tag pointer-events-none"><i class="fas fa-video mr-1"></i>Vidéo</span>
+                                </div>
+                            @elseif($mediaType === 'audio')
+                                <div class="p-6 bg-[var(--cb-surface-alt)] flex flex-col justify-center min-h-[140px]">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-[var(--cb-clay)] mb-3">
+                                        <i class="fas fa-headphones mr-1.5"></i>Enregistrement audio
+                                    </span>
+                                    <audio controls class="w-full">
+                                        <source src="{{ $mediaUrl }}">
+                                    </audio>
+                                </div>
+                            @else
+                                <div class="relative aspect-[16/10] overflow-hidden bg-[var(--cb-surface-alt)]">
+                                    <img src="{{ $mediaUrl }}"
+                                         alt="{{ $media->description ?? $contenu->titre }}"
+                                         class="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform duration-500"
+                                         onclick="openMediaModal('{{ $mediaUrl }}', '{{ addslashes($media->description ?? '') }}')">
+                                    <span class="cb-card__tag pointer-events-none"><i class="fas fa-camera mr-1"></i>Image</span>
+                                </div>
+                            @endif
+                            @if($media->description)
+                                <figcaption class="p-4 text-xs text-[var(--cb-muted)] leading-relaxed bg-[var(--cb-surface)]">
+                                    {{ $media->description }}
+                                </figcaption>
+                            @endif
+                        </figure>
                     @endforeach
                 </div>
-            </div>
+            </section>
             @endif
 
             <!-- Actions -->

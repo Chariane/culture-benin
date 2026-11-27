@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Recherche - CultureHub')
+@section('title', 'Recherche - CultureBénin')
 
 @section('styles')
 <style>

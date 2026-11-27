@@ -140,16 +140,16 @@
                     <div class="group animate-slideUp">
                         <label class="block mb-2 font-medium text-gray-700 dark:text-gray-300">
                             <i class="fas fa-language mr-2 text-benin-500"></i>
-                            Langue
+                            Langue <span class="text-sm font-normal text-gray-500 dark:text-gray-400">(facultatif)</span>
                         </label>
                         <div class="relative">
-                            <select name="id_langue" required
+                            <select name="id_langue"
                                     class="w-full px-4 pl-12 py-3.5 rounded-xl border border-gray-300 
                                            bg-white dark:bg-gray-700 dark:border-gray-600
                                            dark:text-white focus:ring-2 focus:ring-benin-500 
                                            focus:border-benin-500 outline-none transition-all
                                            appearance-none cursor-pointer">
-                                <option value="">-- Choisissez une langue --</option>
+                                <option value="">-- Choisissez une langue (facultatif) --</option>
                                 @foreach ($langues as $langue)
                                     <option value="{{ $langue->id_langue }}"
                                         {{ old('id_langue') == $langue->id_langue ? 'selected' : '' }}>
@@ -164,6 +164,7 @@
                                 <i class="fas fa-chevron-down"></i>
                             </div>
                         </div>
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Le français sera utilisé par défaut si tu ne choisis pas de langue.</p>
                         @error('id_langue')
                             <p class="mt-2 text-sm text-beninRed-600 dark:text-beninRed-400">
                                 <i class="fas fa-exclamation-circle mr-1"></i>

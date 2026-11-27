@@ -1,83 +1,83 @@
 @extends('layouts.app')
 
-@section('title', 'Contenus de la région : ' . $region->nom_region)
+@section('title', 'Récits de ' . $region->nom_region . ' — CultureBénin')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- Header -->
-    <div class="mb-8">
-        <h1 class="text-3xl font-cinzel font-bold text-gray-900 mb-2">
-            Contenus de la région : <span class="text-cultural-600">{{ $region->nom_region }}</span>
-        </h1>
-        <p class="text-gray-600">
-            {{ $contents->total() }} contenus culturels trouvés
+<section class="cb-page-hero">
+    <img src="{{ asset('images/culture/abomey.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
+    <div class="cb-page-hero__scrim" aria-hidden="true"></div>
+    <div class="cb-container">
+        <nav class="flex items-center gap-2 text-xs font-medium text-white/70 mb-6" aria-label="Fil d’Ariane">
+            <a href="{{ route('home') }}" class="hover:text-[#D4A338] transition">Accueil</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ route('regions.index') }}" class="hover:text-[#D4A338] transition">Territoires</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ route('regions.show', $region) }}" class="hover:text-[#D4A338] transition">{{ $region->nom_region }}</a>
+            <span aria-hidden="true">/</span>
+            <span class="text-white">Publications</span>
+        </nav>
+
+        <p class="cb-eyebrow cb-eyebrow--light">Archives régionales</p>
+        <h1>{{ $region->nom_region }} : <em>les récits.</em></h1>
+        <p class="cb-page-hero__desc">
+            {{ $contents->total() }} publication{{ $contents->total() > 1 ? 's' : '' }} culturelle{{ $contents->total() > 1 ? 's' : '' }} trouvée{{ $contents->total() > 1 ? 's' : '' }} pour ce territoire.
         </p>
     </div>
+</section>
 
-    <!-- Liste des contenus -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        @forelse($contents as $content)
-        <div class="bg-white rounded-xl shadow-soft overflow-hidden hover-lift">
-            @if($content->medias->first())
-            <div class="h-48 overflow-hidden">
-                <img src="{{ Storage::url($content->medias->first()->chemin) }}" 
-                     alt="{{ $content->titre }}"
-                     class="w-full h-full object-cover">
-            </div>
-            @endif
-            
-            <div class="p-6">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="badge badge-cultural">
-                        {{ $content->type->nom_contenu ?? 'Article' }}
-                    </span>
-                    @if($content->premium)
-                    <span class="badge badge-premium">
-                        <i class="fas fa-crown mr-1"></i> Premium
-                    </span>
-                    @endif
-                </div>
-                
-                <h3 class="text-xl font-semibold text-gray-900 mb-2">
-                    <a href="{{ route('contenus.show', $content) }}" class="hover:text-cultural-600">
-                        {{ $content->titre }}
+<section class="cb-section">
+    <div class="cb-container">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            @forelse($contents as $content)
+                @php
+                    $firstImage = $content->medias->first(fn ($m) => strtolower($m->typeMedia->nom_media ?? '') === 'image') ?? $content->medias->first();
+                @endphp
+                <article class="cb-card">
+                    <a href="{{ route('contenus.show', $content) }}" class="cb-card__media block">
+                        @if($firstImage)
+                            <img src="{{ Storage::url($firstImage->chemin) }}" alt="{{ $content->titre }}" loading="lazy">
+                        @else
+                            <img src="{{ asset('images/connexion-culture-beninoise.jpg') }}" alt="{{ $content->titre }}" loading="lazy">
+                        @endif
+                        <span class="cb-card__tag">{{ $content->type->nom_contenu ?? 'Article' }}</span>
+                        @if($content->premium)
+                            <span class="cb-card__premium"><i class="fas fa-crown mr-1"></i>Premium</span>
+                        @endif
                     </a>
-                </h3>
-                
-                <p class="text-gray-600 text-sm mb-4 line-clamp-2">
-                    {{ Str::limit(strip_tags($content->texte), 120) }}
-                </p>
-                
-                <div class="flex items-center justify-between text-sm text-gray-500">
-                    <div class="flex items-center">
-                        <i class="far fa-calendar-alt mr-2"></i>
-                        {{ $content->date_creation->format('d/m/Y') }}
+                    <div class="cb-card__body">
+                        <div class="cb-card__meta">
+                            <span>{{ $content->date_creation->format('d/m/Y') }}</span>
+                            <span><i class="far fa-eye mr-1"></i>{{ $content->views_count ?? $content->nombre_vues ?? 0 }}</span>
+                        </div>
+                        <h3 class="cb-card__title">
+                            <a href="{{ route('contenus.show', $content) }}">{{ $content->titre }}</a>
+                        </h3>
+                        <p class="cb-card__excerpt">{{ Str::limit(strip_tags($content->texte), 115) }}</p>
+                        <div class="cb-card__footer">
+                            <span class="text-xs font-medium text-[var(--cb-muted)]">
+                                {{ $content->auteur->prenom ?? '' }} {{ $content->auteur->nom ?? '' }}
+                            </span>
+                            <a href="{{ route('contenus.show', $content) }}" class="cb-read-link">
+                                Lire <i class="fas fa-arrow-right text-[11px]"></i>
+                            </a>
+                        </div>
                     </div>
-                    <div class="flex items-center">
-                        <i class="far fa-eye mr-1"></i>
-                        {{ $content->views_count ?? 0 }}
-                    </div>
+                </article>
+            @empty
+                <div class="col-span-full rounded-3xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-12 text-center max-w-xl mx-auto">
+                    <i class="fas fa-compass text-3xl text-[var(--cb-muted)] mb-4"></i>
+                    <h3 class="cb-serif text-2xl font-semibold mb-2">Aucun contenu trouvé</h3>
+                    <p class="text-sm text-[var(--cb-muted)] mb-6">Aucun contenu n’est encore disponible pour cette région.</p>
+                    <a href="{{ route('regions.index') }}" class="cb-btn cb-btn--primary">Retour aux territoires</a>
                 </div>
-            </div>
+            @endforelse
         </div>
-        @empty
-        <div class="col-span-full text-center py-12">
-            <div class="text-gray-400 text-6xl mb-4">
-                <i class="fas fa-search"></i>
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 mb-2">Aucun contenu trouvé</h3>
-            <p class="text-gray-600">
-                Aucun contenu n'est disponible pour cette région pour le moment.
-            </p>
-        </div>
-        @endforelse
-    </div>
 
-    <!-- Pagination -->
-    @if($contents->hasPages())
-    <div class="mt-8">
-        {{ $contents->links() }}
+        @if($contents->hasPages())
+            <div class="mt-12">
+                {{ $contents->links('vendor.pagination.custom') }}
+            </div>
+        @endif
     </div>
-    @endif
-</div>
+</section>
 @endsection

@@ -4,9 +4,12 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Contenu;
+use App\Models\Commentaire;
+use App\Models\Like;
 use App\Models\Region;
 use App\Models\TypeContenu;
 use App\Models\Utilisateur;
+use App\Models\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -19,7 +22,7 @@ class HomeController extends Controller
         
         // Contenus récents
         $recentContents = Contenu::where('statut', 'Bon')
-            ->with(['auteur', 'type', 'medias'])
+            ->with(['auteur', 'type', 'region', 'medias.typeMedia'])
             ->orderBy('date_creation', 'desc')
             ->limit(6)
             ->get();
@@ -86,10 +89,53 @@ class HomeController extends Controller
 
     public function dashboard()
     {
-        // Votre logique dashboard existante
         $user = auth()->user();
-        $recentActivity = [];
-        $stats = [];
+        $stats = [
+            'favoris' => $user->favoris()->count(),
+            'lectures' => $user->views()->count(),
+            'commentaires' => $user->commentaires()->count(),
+        ];
+
+        $lectures = View::with('contenu')
+            ->where('id_utilisateur', $user->id_utilisateur)
+            ->orderByDesc('date')
+            ->take(4)
+            ->get()
+            ->map(fn ($item) => [
+                'type' => 'lecture',
+                'titre' => $item->contenu->titre ?? 'Récit consulté',
+                'id_contenu' => $item->id_contenu,
+                'date' => $item->date ?? $item->created_at,
+            ]);
+
+        $commentaires = Commentaire::with('contenu')
+            ->where('id_utilisateur', $user->id_utilisateur)
+            ->latest('created_at')
+            ->take(4)
+            ->get()
+            ->map(fn ($item) => [
+                'type' => 'commentaire',
+                'titre' => $item->contenu->titre ?? 'Récit commenté',
+                'id_contenu' => $item->id_contenu,
+                'date' => $item->created_at ?? $item->date,
+            ]);
+
+        $likes = Like::with('contenu')
+            ->where('id_utilisateur', $user->id_utilisateur)
+            ->latest('created_at')
+            ->take(4)
+            ->get()
+            ->map(fn ($item) => [
+                'type' => 'favori',
+                'titre' => $item->contenu->titre ?? 'Récit apprécié',
+                'id_contenu' => $item->id_contenu,
+                'date' => $item->created_at ?? $item->date,
+            ]);
+
+        $recentActivity = $lectures->concat($commentaires)->concat($likes)
+            ->sortByDesc(fn ($item) => $item['date'])
+            ->take(6)
+            ->values();
 
         return view('user.dashboard', compact('user', 'recentActivity', 'stats'));
     }

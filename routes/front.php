@@ -16,10 +16,14 @@ use App\Http\Controllers\User\BibliothequeController;
 use App\Http\Controllers\User\RegionController;
 use App\Http\Controllers\User\AuteurController;
 use App\Http\Controllers\User\AvisController;
+use App\Http\Controllers\User\ShowcaseController;
 
 
 // Routes publiques
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/edition/recit/{slug}', [ShowcaseController::class, 'recit'])->name('showcase.recit');
+Route::get('/edition/territoire/{slug}', [ShowcaseController::class, 'territoire'])->name('showcase.territoire');
+Route::get('/edition/auteur/{slug}', [ShowcaseController::class, 'auteur'])->name('showcase.auteur');
 Route::get('/regions', [RegionController::class, 'index'])->name('regions.index');
 Route::get('/regions/{region}', [RegionController::class, 'show'])->name('regions.show');
 Route::get('/regions/{region}/contents', [RegionController::class, 'contents'])->name('regions.contents');

@@ -1,0 +1,90 @@
+/* Culture Bénin — editorial form and cultural image system */
+.admin-panel,.role-workspace{--culture-forest:#174c36;--culture-forest-deep:#103a29;--culture-gold:#c59a43;--culture-clay:#a74e39;--culture-cream:#faf8f1}
+.admin-panel .admin-page-content>.card,.admin-panel .admin-page-content .card:has(form),.role-workspace .role-content .card:has(form){overflow:hidden;border:1px solid var(--role-line,#e6e0d3)!important;border-radius:18px!important;background:var(--role-panel,#fffefa)!important;box-shadow:0 16px 38px rgba(34,48,34,.075)!important}
+.admin-panel .card-header:has(h1),.admin-panel .card-header:has(h2),.admin-panel .card-header:has(h3),.admin-panel .card-header:has(h4){padding:22px 26px!important;border:0!important;background:linear-gradient(115deg,#174c36,#2d6648)!important;color:white!important}
+.admin-panel .card-header h1,.admin-panel .card-header h2,.admin-panel .card-header h3,.admin-panel .card-header h4{margin:0;font:750 1.15rem/1.3 'Manrope',sans-serif;letter-spacing:-.035em;color:inherit!important}
+.admin-panel .card-body:has(form),.role-workspace .card-body:has(form){padding:clamp(18px,3vw,32px)!important}
+.admin-panel form,.role-workspace form:not(.role-sidebar__bottom form):not(.role-logout form){--bs-gutter-x:1.2rem}
+.admin-panel form .form-label,.role-workspace form .form-label{display:inline-block;margin-bottom:7px;color:#3e4d40;font-size:.76rem;font-weight:700;letter-spacing:.005em}
+.admin-panel .form-control,.admin-panel .form-select,.role-workspace .form-control,.role-workspace .form-select{min-height:46px;padding:10px 13px;border:1px solid #dcd9cc!important;border-radius:10px!important;background-color:#fffefa;color:#26352a;font-size:.82rem;box-shadow:0 1px 2px rgba(24,48,31,.025)!important;transition:border-color .2s,box-shadow .2s,background .2s}
+.admin-panel textarea.form-control,.role-workspace textarea.form-control{min-height:168px;resize:vertical;line-height:1.7}
+.admin-panel .form-control:hover,.admin-panel .form-select:hover,.role-workspace .form-control:hover,.role-workspace .form-select:hover{border-color:#aab9a9!important}
+.admin-panel .form-control:focus,.admin-panel .form-select:focus,.role-workspace .form-control:focus,.role-workspace .form-select:focus{border-color:#527858!important;box-shadow:0 0 0 4px rgba(40,100,72,.12)!important;background:#fff}
+.admin-panel .form-control.is-invalid,.role-workspace .form-control.is-invalid,.admin-panel .form-select.is-invalid,.role-workspace .form-select.is-invalid{border-color:#bd5b4a!important;background-color:#fffafa}
+.admin-panel .form-text,.role-workspace .form-text{margin-top:7px;color:#798177!important;font-size:.69rem;line-height:1.5}
+.admin-panel .invalid-feedback,.role-workspace .invalid-feedback{font-size:.7rem}
+.admin-panel input[type=file].form-control,.role-workspace input[type=file].form-control{height:auto;min-height:54px;padding:7px;background:#f7f6ef}
+.admin-panel input[type=file]::file-selector-button,.role-workspace input[type=file]::file-selector-button{min-height:36px;margin:-1px 12px -1px -1px;padding:0 13px;border:0;border-radius:7px;background:#e9eee6;color:#31573c;font-size:.72rem;font-weight:700}
+.admin-panel .btn,.role-workspace form .btn,.role-workspace form button.btn{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 17px;border-radius:9px;font-size:.76rem;font-weight:700;transition:transform .18s,box-shadow .18s,background .18s}
+.admin-panel .btn:hover,.role-workspace form .btn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(31,64,43,.12)}
+.admin-panel .btn-success,.admin-panel .btn-primary,.role-workspace form .btn-success,.role-workspace form .btn-primary{border-color:#20563a!important;background:linear-gradient(135deg,#286747,#174c36)!important;color:#fff!important}
+.admin-panel .btn-outline-secondary,.role-workspace form .btn-outline-secondary{border-color:#d8ddd4;color:#586258}
+.admin-panel .form-check-input,.role-workspace .form-check-input{width:2.35em;height:1.25em;margin-top:.15em;border-color:#bdc8bb;cursor:pointer}
+.admin-panel .form-check-input:checked,.role-workspace .form-check-input:checked{border-color:#286747;background-color:#286747}
+.admin-panel form>.row,.role-workspace form>.row{row-gap:.35rem}
+.admin-panel form .alert,.role-workspace form .alert{border-radius:11px;font-size:.77rem}
+.admin-panel .card-header.bg-warning{background:linear-gradient(115deg,#f2e8cc,#e8d6a8)!important;color:#4c4023!important}
+.admin-panel .card-header.bg-success{background:linear-gradient(115deg,#174c36,#2d6648)!important}
+.admin-panel :focus-visible,.role-workspace :focus-visible{outline:3px solid rgba(197,154,67,.65);outline-offset:3px}
+
+/* Heritage carousel: tactile photography, restrained motion, full keyboard support. */
+.culture-carousel{position:relative;isolation:isolate;min-height:100%;width:100%;overflow:hidden;border-radius:inherit;background:#24392d;color:white;--carousel-radius:inherit}
+.culture-carousel__slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility .9s ease;}
+.culture-carousel__slide.is-active{opacity:1;visibility:visible;z-index:1}
+.culture-carousel__slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.025);transition:transform 7.5s ease}
+.culture-carousel__slide.is-active img{transform:scale(1.09)}
+.culture-carousel__slide:after{position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,26,19,.82),rgba(12,26,19,.13) 64%,rgba(12,26,19,.08));content:''}
+.culture-carousel__caption{position:absolute;z-index:2;right:82px;bottom:26px;left:25px;max-width:620px}
+.culture-carousel__eyebrow{display:inline-flex;align-items:center;gap:7px;margin-bottom:8px;color:#f0d181;font-size:.58rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.culture-carousel__caption h2,.culture-carousel__caption h3{margin:0 0 4px;color:#fff;font:700 clamp(1rem,1.7vw,1.45rem)/1.2 'Manrope',sans-serif;letter-spacing:-.035em}
+.culture-carousel__caption p{max-width:520px;margin:0;color:rgba(255,255,255,.84);font-size:.7rem;line-height:1.55}
+.culture-carousel__credit{display:block;margin-top:8px;color:rgba(255,255,255,.68);font-size:.55rem;line-height:1.45}
+.culture-carousel__credit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.culture-carousel__controls{position:absolute;z-index:3;right:18px;bottom:23px;display:flex;align-items:center;gap:7px}
+.culture-carousel__button{width:32px;height:32px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.45);border-radius:50%;background:rgba(16,36,25,.46);color:white;backdrop-filter:blur(8px)}
+.culture-carousel__button:hover,.culture-carousel__button:focus-visible{background:#fff;color:#194a33}
+.culture-carousel__dots{position:absolute;z-index:3;top:15px;right:16px;display:flex;gap:6px}
+.culture-carousel__dot{width:7px;height:7px;padding:0;border:1px solid rgba(255,255,255,.78);border-radius:999px;background:rgba(255,255,255,.25);transition:width .25s,background .25s}
+.culture-carousel__dot[aria-current=true]{width:22px;background:#f0d181;border-color:#f0d181}
+.culture-carousel__pause{position:absolute;z-index:3;top:10px;left:12px;width:30px;height:30px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(16,36,25,.42);color:#fff;font-size:.68rem}
+.culture-carousel--admin{height:100%;min-height:270px;border-radius:0 18px 18px 0}
+.culture-carousel--author{height:100%;min-height:240px;border-radius:17px}
+.culture-carousel--manager{min-height:220px;border-radius:16px}
+.culture-carousel--moderator{height:245px;margin:23px 0 28px;border-radius:17px}
+.culture-carousel--reader{height:255px;margin:17px 0 29px;border-radius:16px}
+.admin-cultural-hero__figure{z-index:0!important;pointer-events:auto}.admin-cultural-hero__figure .culture-carousel{height:100%;min-height:100%;border-radius:0 18px 18px 0}.admin-cultural-hero__figure .culture-carousel__caption{right:56px;bottom:18px;left:18px}.admin-cultural-hero__figure .culture-carousel__caption h2{font-size:1rem}.admin-cultural-hero__figure .culture-carousel__caption p{font-size:.62rem}.admin-cultural-hero__figure .culture-carousel__credit{font-size:.51rem}.admin-cultural-hero__figure .culture-carousel__controls{right:12px;bottom:14px}.admin-cultural-hero__figure .culture-carousel__button{width:28px;height:28px}.admin-cultural-hero__figure .culture-carousel__dots{right:12px;top:12px}.author-welcome{background:#f5f0e3!important}.author-welcome__copy{z-index:2}.author-welcome>.culture-carousel{position:absolute;z-index:0;inset:0 0 0 auto;width:45%;min-height:100%;border-radius:0 19px 19px 0}.author-welcome:after{position:absolute;z-index:1;top:0;bottom:0;left:49%;width:13%;background:linear-gradient(90deg,#f5f0e3,rgba(245,240,227,0));content:'';pointer-events:none}.manager-welcome{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(260px,.78fr);gap:28px;background:linear-gradient(110deg,#eeeadd 0%,#eeeadd 52%,#e7e3d4 100%)!important}.manager-welcome__copy{position:relative;z-index:2}.manager-welcome>.culture-carousel{grid-column:2;grid-row:1;min-height:190px}.manager-welcome__seal,.manager-welcome__caption{display:none!important}
+.culture-form-page{max-width:1120px;margin:0 auto;padding:2px 0 28px}
+.culture-form-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:20px}
+.culture-form-heading__copy{max-width:700px}
+.culture-form-heading__eyebrow{display:flex;align-items:center;gap:7px;color:#8c743e;font-size:.62rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.culture-form-heading h1{margin:7px 0 6px;color:#20392a;font:800 clamp(1.55rem,2.7vw,2.1rem)/1.15 'Manrope',sans-serif;letter-spacing:-.055em}
+.culture-form-heading p{margin:0;color:#737b71;font-size:.79rem;line-height:1.6}
+.culture-form-back{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;padding:10px 13px;border:1px solid #e0ded3;border-radius:9px;background:#fffefa;color:#51624f;font-size:.7rem;font-weight:700}
+.culture-form-back:hover{border-color:#b7c5b5;background:#eef3eb;color:#245b40}
+.culture-form-card{overflow:hidden;border:1px solid #e4dfd2;border-radius:16px;background:#fffefa;box-shadow:0 16px 35px rgba(28,49,33,.065)}
+.culture-form-card__intro{display:flex;align-items:center;gap:13px;padding:18px 22px;border-bottom:1px solid #ebe7dc;background:linear-gradient(110deg,#f5f2e7,#fffefa)}
+.culture-form-card__icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:13px;background:#e6ede2;color:#2c6241;font-size:1.05rem}
+.culture-form-card__intro strong{display:block;color:#304334;font:700 .84rem 'Manrope',sans-serif}
+.culture-form-card__intro span{display:block;margin-top:3px;color:#777f74;font-size:.68rem;line-height:1.45}
+.culture-form-card__body{padding:clamp(19px,3vw,30px)}
+.culture-form-section{margin-bottom:26px;padding-bottom:24px;border-bottom:1px solid #eeeae1}
+.culture-form-section:last-of-type{margin-bottom:0;padding-bottom:0;border-bottom:0}
+.culture-form-section__title{display:flex;align-items:center;gap:9px;margin:0 0 15px;color:#36533d;font:750 .82rem 'Manrope',sans-serif}
+.culture-form-section__title span{width:25px;height:25px;display:grid;place-items:center;border-radius:8px;background:#eef1e7;color:#768349;font-size:.65rem}
+.culture-form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:25px;padding-top:18px;border-top:1px solid #eeeae1}
+.culture-upload{position:relative;display:grid;place-items:center;min-height:160px;padding:22px;border:1.5px dashed #c9d3c5;border-radius:13px;background:#f8f8f2;text-align:center;transition:border-color .2s,background .2s,transform .2s}
+.culture-upload:hover,.culture-upload.is-dragging{border-color:#628366;background:#f0f5ed;transform:translateY(-1px)}
+.culture-upload__icon{width:43px;height:43px;display:grid;place-items:center;margin-bottom:9px;border-radius:14px;background:#e7eee3;color:#376848;font-size:1.1rem}
+.culture-upload strong{color:#354a38;font-size:.76rem}
+.culture-upload span{margin-top:4px;color:#788176;font-size:.66rem}
+.culture-upload input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.culture-upload__preview{display:none;align-items:center;gap:11px;width:100%;margin-top:12px;padding:8px 10px;border:1px solid #e2e6dc;border-radius:9px;background:white;text-align:left}
+.culture-upload__preview.is-visible{display:flex}
+.culture-upload__preview img,.culture-upload__preview video{width:54px;height:48px;flex:0 0 54px;border-radius:7px;object-fit:cover;background:#e5e8df}
+.culture-upload__preview strong,.culture-upload__preview span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.culture-upload__preview strong{color:#334536;font-size:.68rem}.culture-upload__preview span{margin-top:4px;color:#7a8277;font-size:.59rem}
+.culture-character-count{display:flex;justify-content:space-between;gap:12px;margin-top:6px;color:#81877d;font-size:.62rem}
+html.dark .culture-form-heading h1{color:#eef2e9}html.dark .culture-form-heading p,html.dark .culture-form-card__intro span{color:#b2beb1}html.dark .culture-form-back{border-color:#394a3d;background:#1b2a20;color:#dce6da}html.dark .culture-form-card{border-color:#34463a;background:#18251d}html.dark .culture-form-card__intro{border-color:#34463a;background:#1c2b21}html.dark .culture-form-card__intro strong{color:#e4ece2}html.dark .culture-form-card__icon,html.dark .culture-form-section__title span{background:#293a2d;color:#c2d1a1}html.dark .culture-form-section{border-color:#34463a}html.dark .culture-form-section__title{color:#c5d5bd}html.dark .culture-form-actions{border-color:#34463a}html.dark .culture-upload{border-color:#4c624f;background:#1d2d23}html.dark .culture-upload:hover,html.dark .culture-upload.is-dragging{background:#25392a}html.dark .culture-upload strong,html.dark .culture-upload__preview strong{color:#e2eadf}html.dark .culture-upload__icon{background:#2a3d2e;color:#c5d5ad}html.dark .culture-upload__preview{border-color:#3b4e40;background:#1d2d23}
+@media(max-width:850px){.manager-welcome{grid-template-columns:minmax(0,1fr) minmax(210px,.72fr);gap:16px}.manager-welcome>.culture-carousel{min-height:180px}}
+@media(max-width:700px){.culture-form-heading{align-items:flex-start;flex-direction:column}.culture-form-back{align-self:flex-start;order:2}.culture-form-card__intro{align-items:flex-start;padding:16px}.culture-form-actions{justify-content:stretch;flex-direction:column-reverse}.culture-form-actions .btn{width:100%}.culture-carousel__caption{right:18px;bottom:68px;left:18px}.culture-carousel__controls{right:14px;bottom:17px}.culture-carousel__caption p{font-size:.65rem}.culture-carousel--moderator{height:220px}.culture-carousel--reader{height:215px;margin:15px 0 24px}.culture-carousel--author{min-height:220px}.author-welcome{padding-bottom:228px!important}.author-welcome>.culture-carousel{inset:auto 0 0;width:100%;height:210px;min-height:0;border-radius:0 0 18px 18px}.author-welcome:after{top:34%;right:0;bottom:auto;left:0;width:auto;height:18%;background:linear-gradient(180deg,#f5f0e3,rgba(245,240,227,0))}.manager-welcome{grid-template-columns:1fr;gap:17px}.manager-welcome>.culture-carousel{grid-column:1;grid-row:2;min-height:210px}.admin-cultural-hero__figure{inset:auto 0 0!important;width:100%!important;height:42%!important;opacity:1!important}.admin-cultural-hero__figure .culture-carousel{border-radius:0 0 18px 18px}.admin-cultural-hero__figure .culture-carousel__caption{bottom:12px}.admin-cultural-hero__figure .culture-carousel__caption p{display:none}.admin-cultural-hero .admin-cultural-hero__copy{padding-bottom:115px}}
+@media(prefers-reduced-motion:reduce){.culture-carousel__slide,.culture-carousel__slide img,.culture-carousel__dot{transition:none!important}}

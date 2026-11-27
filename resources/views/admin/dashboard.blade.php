@@ -5,35 +5,53 @@
 use Illuminate\Support\Facades\Storage;
 use Carbon\Carbon;
 @endphp
-<div class="container mt-4">
+<div class="container admin-dashboard">
 
-    <h1 class="fw-bold mb-4"><i class="bi bi-speedometer2"></i> Tableau de Bord</h1>
+    <section class="admin-cultural-hero" aria-labelledby="admin-dashboard-title">
+        <figure class="admin-cultural-hero__figure">
+            @include('components.cultural-carousel', ['variant' => 'admin', 'start' => 1])
+        </figure>
+        <div class="admin-cultural-hero__copy">
+            <span class="admin-cultural-hero__eyebrow"><i class="bi bi-sun"></i> Mémoire · création · transmission</span>
+            <h1 id="admin-dashboard-title">La culture béninoise, vivante et partagée.</h1>
+            <p>Retrouvez en un regard l’activité de la plateforme et poursuivez le travail de collecte, de valorisation et de transmission.</p>
+            <div class="admin-cultural-hero__actions">
+                <a href="{{ route('admin.contenus.index') }}" class="btn"><i class="bi bi-journal-richtext"></i> Gérer la collection</a>
+                <a href="{{ route('admin.regions.index') }}" class="admin-cultural-hero__link">Explorer les régions <i class="bi bi-arrow-up-right"></i></a>
+            </div>
+        </div>
+        <div class="admin-cultural-hero__seal"><i class="bi bi-flower1"></i> Patrimoine vivant</div>
+    </section>
 
     {{-- === STATISTIQUES GÉNÉRALES === --}}
 <div class="row g-4 mb-4">
     <div class="col-md-3">
-        <div class="card shadow-sm text-center p-3 bg-primary text-white rounded-3">
+        <div class="card admin-stat-card shadow-sm p-3 rounded-3">
+            <span class="admin-stat-card__icon"><i class="bi bi-journal-richtext"></i></span>
             <h6 class="mb-1">Contenus</h6>
             <h2 class="m-0">{{ $totalContenus }}</h2>
         </div>
     </div>
 
     <div class="col-md-3">
-        <div class="card shadow-sm text-center p-3 bg-success text-white rounded-3">
+        <div class="card admin-stat-card shadow-sm p-3 rounded-3">
+            <span class="admin-stat-card__icon"><i class="bi bi-chat-square-text"></i></span>
             <h6 class="mb-1">Commentaires</h6>
             <h2 class="m-0">{{ $totalCommentaires }}</h2>
         </div>
     </div>
 
     <div class="col-md-3">
-        <div class="card shadow-sm text-center p-3 bg-warning text-dark rounded-3">
+        <div class="card admin-stat-card shadow-sm p-3 rounded-3">
+            <span class="admin-stat-card__icon"><i class="bi bi-people"></i></span>
             <h6 class="mb-1">Utilisateurs</h6>
             <h2 class="m-0">{{ $totalUtilisateurs }}</h2>
         </div>
     </div>
 
     <div class="col-md-3">
-        <div class="card shadow-sm text-center p-3 bg-info text-white rounded-3">
+        <div class="card admin-stat-card shadow-sm p-3 rounded-3">
+            <span class="admin-stat-card__icon"><i class="bi bi-star"></i></span>
             <h6 class="mb-1">Avis</h6>
             <h2 class="m-0">{{ $totalAvis }}</h2>
         </div>
@@ -663,69 +681,6 @@ use Carbon\Carbon;
 </div>
 </div>
 
-<style>
-    /* Styles pour les tableaux */
-    .table-hover tbody tr:hover {
-        background-color: rgba(0, 0, 0, 0.03);
-        transform: translateY(-1px);
-        transition: all 0.2s ease;
-    }
-    
-    .table th {
-        font-weight: 600;
-        border-bottom: 2px solid #dee2e6;
-    }
-    
-    .badge {
-        font-weight: 500;
-        padding: 0.35em 0.65em;
-    }
-    
-    .progress {
-        background-color: #e9ecef;
-        border-radius: 4px;
-        overflow: hidden;
-    }
-    
-    .progress-bar {
-        transition: width 0.6s ease;
-    }
-    
-    /* Cards améliorées */
-    .card-header {
-        font-weight: 600;
-        padding: 1rem 1.5rem;
-    }
-    
-    .card-footer {
-        background-color: #f8f9fa;
-        border-top: 1px solid rgba(0,0,0,.125);
-        padding: 0.75rem 1.5rem;
-    }
-    
-    /* Boutons d'action */
-    .btn-group .btn {
-        padding: 0.25rem 0.5rem;
-        font-size: 0.875rem;
-    }
-    
-    /* Responsive */
-    @media (max-width: 768px) {
-        .table-responsive {
-            border: 1px solid #dee2e6;
-            border-radius: 0.375rem;
-            overflow-x: auto;
-        }
-        
-        .btn-group {
-            flex-direction: column;
-        }
-        
-        .btn-group .btn {
-            margin-bottom: 2px;
-        }
-    }
-</style>
 
 {{-- === Chart.js === --}}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -741,9 +696,9 @@ use Carbon\Carbon;
                 type: 'doughnut',
                 data: {
                     labels: dataStatutLabels,
-                    datasets: [{ data: dataStatut }]
+                    datasets: [{ data: dataStatut, backgroundColor: ['#174c36', '#e3b944', '#b74d3e', '#739b79', '#d8d2c2'], borderWidth: 3, borderColor: '#fffdf8', hoverOffset: 5 }]
                 },
-                options: { responsive: true }
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#59645c', usePointStyle: true, boxWidth: 8, padding: 18 } } } }
             });
         }
     })();
@@ -761,10 +716,13 @@ use Carbon\Carbon;
                     datasets: [{
                         label: 'Note moyenne',
                         data: dataVals,
-                        borderWidth: 1
+                        backgroundColor: '#28724d',
+                        borderRadius: 6,
+                        maxBarThickness: 38,
+                        borderWidth: 0
                     }]
                 },
-                options: { responsive: true, scales: { y: { beginAtZero: true, suggestedMax: 5 } } }
+                options: { responsive: true, maintainAspectRatio: false, scales: { x: { grid: { display: false }, ticks: { color: '#73796f' } }, y: { beginAtZero: true, suggestedMax: 5, grid: { color: 'rgba(115,121,111,.14)' }, ticks: { color: '#73796f', precision: 0 } } }, plugins: { legend: { display: false } } }
             });
         }
     })();

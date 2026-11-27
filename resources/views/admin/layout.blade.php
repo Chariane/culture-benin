@@ -1,225 +1,148 @@
-<!DOCTYPE html>
-<html lang="fr">
+<!doctype html>
+<html lang="fr" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $title ?? 'Administration' }}</title>
-    <!-- DataTables CSS -->
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
-
-    <!-- jQuery + DataTables JS -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#174c36">
+    <script src="{{ asset('js/culture-theme.js') }}"></script>
+    <title>{{ $title ?? 'Administration · Culture Bénin' }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="{{ asset('css/culture.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/admin-culture.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/form-design-culture.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
+    <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261120">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
-
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-
-    <!-- DataTables -->
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
-
-    <style>
-        /* THEMES */
-        body.light {
-            --sidebar-bg: #ffffff;
-            --sidebar-text: #111827;
-            --sidebar-link: #374151;
-            --sidebar-hover: #f1f5f9;
-            --navbar-bg: #ffffff;
-            background: #f8fafc;
-            color: #111827;
-        }
-        body.dark {
-            --sidebar-bg: #0b1220;
-            --sidebar-text: #e6eef6;
-            --sidebar-link: #9ca3af;
-            --sidebar-hover: #111827;
-            --navbar-bg: #0f1724;
-            background: #071129;
-            color: #e6eef6;
-        }
-
-        /* SIDEBAR */
-        .sidebar {
-            width: 260px;
-            height: 100vh;
-            background: var(--sidebar-bg);
-            color: var(--sidebar-text);
-            position: fixed;
-            top: 0;
-            left: 0;
-            padding: 18px;
-            overflow-y: auto;
-            overflow-x: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-
-        .sidebar h4 { color: var(--sidebar-text); }
-
-        .sidebar a {
-            color: var(--sidebar-link);
-            padding: 10px 14px;
-            display: block;
-            text-decoration: none;
-            font-size: 0.98rem;
-            border-radius: 6px;
-            margin-bottom: 6px;
-        }
-        .sidebar a:hover,
-        .sidebar a.active {
-            background: var(--sidebar-hover);
-            color: var(--sidebar-text);
-        }
-
-        .admin-info {
-            margin-top: 25px;
-            padding: 14px;
-            background: var(--sidebar-hover);
-            border-radius: 10px;
-            text-align: center;
-        }
-
-        .admin-info img {
-            width: 55px;
-            height: 55px;
-            border-radius: 50%;
-            object-fit: cover;
-        }
-
-        .admin-info small {
-            font-size: 0.8rem;
-            color: var(--sidebar-link);
-        }
-
-        .content {
-            margin-left: 260px;
-            padding: 28px;
-            min-height: 100vh;
-        }
-    </style>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
 </head>
+<body class="admin-panel light">
+    @php
+        $admin = auth()->user();
+        $avatar = $admin && $admin->photo
+            ? asset('storage/' . $admin->photo)
+            : asset(($admin && $admin->sexe === 'Femme') ? 'female.jpg' : 'male.jpg');
+        $adminNav = [
+            ['label' => 'Vue d’ensemble', 'route' => 'admin.dashboard', 'icon' => 'bi-grid-1x2'],
+            ['group' => 'Collection'],
+            ['label' => 'Contenus', 'route' => 'admin.contenus.index', 'active' => 'admin.contenus.*', 'icon' => 'bi-journal-richtext'],
+            ['label' => 'Médias', 'route' => 'admin.medias.index', 'active' => 'admin.medias.*', 'icon' => 'bi-camera-reels'],
+            ['label' => 'Commentaires', 'route' => 'admin.commentaires.index', 'active' => 'admin.commentaires.*', 'icon' => 'bi-chat-square-text'],
+            ['label' => 'Avis', 'route' => 'admin.avis.index', 'active' => 'admin.avis.*', 'icon' => 'bi-star'],
+            ['group' => 'Communauté'],
+            ['label' => 'Utilisateurs', 'route' => 'admin.utilisateurs.index', 'active' => 'admin.utilisateurs.*', 'icon' => 'bi-people'],
+            ['label' => 'Rôles et accès', 'route' => 'admin.roles.index', 'active' => 'admin.roles.*', 'icon' => 'bi-shield-check'],
+            ['group' => 'Patrimoine'],
+            ['label' => 'Régions', 'route' => 'admin.regions.index', 'active' => 'admin.regions.*', 'icon' => 'bi-geo-alt'],
+            ['label' => 'Langues', 'route' => 'admin.langues.index', 'active' => 'admin.langues.*', 'icon' => 'bi-translate'],
+            ['label' => 'Parlers', 'route' => 'admin.parlers.index', 'active' => 'admin.parlers.*', 'icon' => 'bi-chat-dots'],
+            ['group' => 'Référentiels'],
+            ['label' => 'Types de contenus', 'route' => 'admin.type_contenus.index', 'active' => 'admin.type_contenus.*', 'icon' => 'bi-bookmarks'],
+            ['label' => 'Types de médias', 'route' => 'admin.type_medias.index', 'active' => 'admin.type_medias.*', 'icon' => 'bi-collection-play'],
+        ];
+    @endphp
 
-<body>
-
-    <!-- ===== SIDEBAR ===== -->
-    <div class="sidebar">
-        <h4 class="text-center mb-3 fw-bold">CULTURE BENIN</h4>
-
-        <!-- 👇 Bloc admin affiché ici -->
-        <div class="admin-info mb-4">
-            @php
-                $admin = auth()->user();
-                $avatar = $admin->photo
-                    ? asset('storage/' . $admin->photo)
-                    : ($admin->sexe === 'Femme' ? asset('female.jpg') : asset('male.jpg'));
-            @endphp
-
-            <img src="{{ $avatar }}" alt="Avatar">
-            <div class="mt-2 fw-bold">{{ $admin->nom }}</div>
-            <small>{{ $admin->role->nom ?? 'Administrateur' }}</small>
-
-            <div class="mt-3">
-                <a href="{{ route('admin.utilisateurs.edit', $admin->id_utilisateur) }}" class="btn btn-primary btn-sm w-100 mb-2">
-                    <i class="bi bi-person"></i> Profil
-                </a>
-
-                <form action="{{ route('logout') }}" method="POST">
-                    @csrf
-                    <button class="btn btn-danger btn-sm w-100">
-                        <i class="bi bi-box-arrow-right"></i> Déconnexion
-                    </button>
-                </form>
-            </div>
-        </div>
-        <!-- 👆 FIN Bloc admin -->
-
-        <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-            <i class="bi bi-speedometer2 me-2"></i> Tableau de Bord
+    <div class="admin-mobile-scrim" data-admin-scrim></div>
+    <aside class="admin-sidebar" id="admin-sidebar" aria-label="Navigation d’administration">
+        <a class="admin-brand" href="{{ route('admin.dashboard') }}">
+            <span class="admin-brand__mark" aria-hidden="true"><i class="bi bi-sun"></i></span>
+            <span class="admin-brand__name">Culture<span>Bénin</span></span>
         </a>
+        <div class="admin-brand__caption">Patrimoine vivant · espace de gestion</div>
 
-        <h6 class="text-uppercase mt-3 mb-2 small">Gestion</h6>
-        <a href="{{ route('admin.contenus.index') }}"><i class="bi bi-journal-richtext me-2"></i>Contenus</a>
-        <a href="{{ route('admin.medias.index') }}"><i class="bi bi-images me-2"></i>Médias</a>
-        <a href="{{ route('admin.commentaires.index') }}"><i class="bi bi-chat-text me-2"></i>Commentaires</a>
-        <a href="{{ route('admin.utilisateurs.index') }}"><i class="bi bi-people me-2"></i>Utilisateurs</a>
-
-        <h6 class="text-uppercase mt-3 mb-2 small">Catégories</h6>
-        <a href="{{ route('admin.type_contenus.index') }}"><i class="bi bi-tags me-2"></i>Types de Contenus</a>
-        <a href="{{ route('admin.type_medias.index') }}"><i class="bi bi-collection me-2"></i>Types de Médias</a>
-
-        <h6 class="text-uppercase mt-3 mb-2 small">Localisation</h6>
-        <a href="{{ route('admin.regions.index') }}"><i class="bi bi-geo me-2"></i>Régions</a>
-        <a href="{{ route('admin.langues.index') }}"><i class="bi bi-translate me-2"></i>Langues</a>
-        <a href="{{ route('admin.parlers.index') }}"><i class="bi bi-people-fill me-2"></i>Parler</a>
-
-        <h6 class="text-uppercase mt-3 mb-2 small">Sécurité</h6>
-        <a href="{{ route('admin.roles.index') }}"><i class="bi bi-shield-lock me-2"></i>Rôles</a>
-    </div>
-
-    <!-- ===== CONTENT ===== -->
-    <div class="content">
-
-        <!-- Navbar top -->
-        <nav class="navbar navbar-expand-lg shadow-sm rounded mb-4 px-3 py-2">
-            <div class="container-fluid">
-
-                <div class="d-flex align-items-center">
-
-                    <!-- DARK/LIGHT MODE BUTTON -->
-                    <button id="toggleTheme" class="btn btn-outline-secondary me-3">
-                        <i id="themeIcon" class="bi"></i>
-                    </button>
-
-                    <span class="me-3 fw-bold">{{ auth()->user()->nom ?? 'Admin' }}</span>
-                    <form action="{{ route('logout') }}" method="POST" class="m-0">
-                        @csrf
-                        <button class="btn btn-outline-danger btn-sm">Déconnexion</button>
-                    </form>
-                </div>
+        <div class="admin-identity">
+            <img src="{{ $avatar }}" alt="" class="admin-identity__avatar">
+            <div class="admin-identity__text">
+                <strong>{{ $admin->prenom ?? '' }} {{ $admin->nom ?? 'Administrateur' }}</strong>
+                <span><i></i>{{ $admin->role->nom ?? 'Administration' }}</span>
             </div>
+            <a href="{{ route('admin.utilisateurs.edit', $admin->id_utilisateur) }}" class="admin-identity__edit" aria-label="Modifier le profil" title="Modifier le profil">
+                <i class="bi bi-pencil-square"></i>
+            </a>
+        </div>
+
+        <nav class="admin-nav">
+            @foreach ($adminNav as $item)
+                @if (isset($item['group']))
+                    <div class="admin-nav__heading">{{ $item['group'] }}</div>
+                @else
+                    @php
+                        $isActive = isset($item['active'])
+                            ? request()->routeIs($item['active'])
+                            : request()->routeIs($item['route']);
+                    @endphp
+                    <a href="{{ route($item['route']) }}" class="admin-nav__link {{ $isActive ? 'is-active' : '' }}" @if($isActive) aria-current="page" @endif>
+                        <i class="bi {{ $item['icon'] }}" aria-hidden="true"></i>
+                        <span>{{ $item['label'] }}</span>
+                    </a>
+                @endif
+            @endforeach
         </nav>
 
-        @if(session('error'))
-            <div class="alert alert-danger">{{ session('error') }}</div>
-        @endif
+        <div class="admin-sidebar__footer">
+            <a href="{{ route('home') }}" class="admin-nav__link"><i class="bi bi-box-arrow-up-right"></i><span>Voir la plateforme</span></a>
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="admin-nav__link admin-nav__logout"><i class="bi bi-box-arrow-left"></i><span>Déconnexion</span></button>
+            </form>
+            <span class="admin-sidebar__signature">Une mémoire, mille voix.</span>
+        </div>
+    </aside>
 
-        @if(session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
-        @endif
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-topbar__left">
+                <button type="button" class="admin-menu-toggle" data-admin-menu-toggle aria-label="Ouvrir le menu" aria-controls="admin-sidebar" aria-expanded="false">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="admin-breadcrumb"><span>Culture Bénin</span><i class="bi bi-chevron-right"></i><strong>Administration</strong></div>
+            </div>
+            <div class="admin-topbar__right">
+                <span class="admin-topbar__status"><i></i> Espace sécurisé</span>
+                <button type="button" data-theme-toggle class="admin-theme-toggle" aria-label="Activer le mode sombre" title="Changer de thème">
+                    <i class="bi bi-moon" data-theme-icon></i>
+                </button>
+                <span class="admin-topbar__date"><i class="bi bi-calendar3"></i> {{ now()->locale('fr')->translatedFormat('d F Y') }}</span>
+            </div>
+        </header>
 
-        @yield('Content')
-
+        <div class="admin-page-content">
+            @if (session('error'))
+                <div class="alert alert-danger admin-flash" role="alert"><i class="bi bi-exclamation-circle"></i>{{ session('error') }}</div>
+            @endif
+            @if (session('success'))
+                <div class="alert alert-success admin-flash" role="status"><i class="bi bi-check-circle"></i>{{ session('success') }}</div>
+            @endif
+            @yield('Content')
+        </div>
     </div>
 
-    <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- DataTables FR -->
+    <script src="{{ asset('js/culture-experience.js') }}?v=20261120-2" defer></script>
     <script>
-        const datatablesFrUrl = "//cdn.datatables.net/plug-ins/1.13.4/i18n/fr-FR.json";
+        const datatablesFrUrl = '//cdn.datatables.net/plug-ins/1.13.4/i18n/fr-FR.json';
+        (() => {
+            const sidebar = document.getElementById('admin-sidebar');
+            const toggle = document.querySelector('[data-admin-menu-toggle]');
+            const scrim = document.querySelector('[data-admin-scrim]');
+            const closeMenu = () => {
+                sidebar.classList.remove('is-open');
+                document.body.classList.remove('admin-menu-open');
+                toggle?.setAttribute('aria-expanded', 'false');
+            };
+            toggle?.addEventListener('click', () => {
+                const isOpen = sidebar.classList.toggle('is-open');
+                document.body.classList.toggle('admin-menu-open', isOpen);
+                toggle.setAttribute('aria-expanded', String(isOpen));
+            });
+            scrim?.addEventListener('click', closeMenu);
+            sidebar?.querySelectorAll('.admin-nav__link').forEach((link) => link.addEventListener('click', closeMenu));
+        })();
     </script>
-
-    <!-- THEME SWITCH -->
-    <script>
-        const savedTheme = localStorage.getItem('theme') || 'light';
-        document.body.classList.add(savedTheme);
-
-        const icon = document.getElementById('themeIcon');
-        icon.className = savedTheme === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
-
-        document.getElementById('toggleTheme').addEventListener('click', () => {
-            const isDark = document.body.classList.contains('dark');
-            document.body.classList.toggle('dark');
-            document.body.classList.toggle('light');
-            const newTheme = isDark ? 'light' : 'dark';
-            localStorage.setItem('theme', newTheme);
-            icon.className = newTheme === 'dark' ? 'bi bi-sun' : 'bi bi-moon';
-        });
-    </script>
-
     @stack('scripts')
-
 </body>
 </html>

@@ -23,20 +23,19 @@ class ContenuController extends Controller
             ->addColumn('auteur', fn($c) => $c->auteur->nom ?? '—')
             ->addColumn('type', fn($c) => $c->type->nom_contenu ?? '—')
             ->addColumn('actions', function($c) {
-                $data = [
-                    'id_contenu' => $c->id_contenu,
-                    'titre' => e($c->titre),
-                    'texte' => e($c->texte),
-                    'auteur' => $c->auteur->nom ?? '—',
-                    'date_creation' => $c->date_creation,
-                ];
-                $json = htmlspecialchars(json_encode($data), ENT_QUOTES, 'UTF-8');
-
-                $btn = '<button class="btn btn-sm btn-primary" onclick="openContenuModal(' . $json . ')">Voir</button>';
-                return $btn;
+                $url = route('moderateur.contenus.show', $c->id_contenu);
+                return '<a class="role-table-action" href="' . e($url) . '">Lire le récit <i class="bi bi-arrow-up-right"></i></a>';
             })
             ->rawColumns(['actions'])
             ->make(true);
+    }
+
+    /** Affiche la file complète des contenus en attente. */
+    public function indexEnAttente()
+    {
+        $en_attente = Contenu::where('statut', 'En attente')->count();
+
+        return view('moderateur.contenus.index', compact('en_attente'));
     }
 
     /**
@@ -78,10 +77,11 @@ class ContenuController extends Controller
      */
     public function show(Contenu $contenu)
     {
+        $contenu->load(['auteur', 'type', 'region', 'langue', 'medias']);
+
         // On peut autoriser via middleware IsModerateur; ici juste retourner la vue
         // renvoyer JSON ou view selon usage. Pour simplicité, renvoyons JSON si AJAX.
         if(request()->ajax()) {
-            $contenu->load('auteur','type','region','langue');
             return response()->json($contenu);
         }
         return view('moderateur.contenus.show', compact('contenu'));
@@ -108,7 +108,7 @@ class ContenuController extends Controller
         $valides = Contenu::where('statut', 'Bon')->where('id_moderateur', Auth::id())->count();
         $rejetes = Contenu::where('statut', 'Médiocre')->where('id_moderateur', Auth::id())->count();
 
-        return response()->json([
+        $response = [
             'success' => true,
             'message' => "Contenu mis à jour en '{$statut}'.",
             'stats' => [
@@ -116,6 +116,12 @@ class ContenuController extends Controller
                 'valides' => $valides,
                 'rejetes' => $rejetes,
             ]
-        ]);
+        ];
+
+        if (! $request->expectsJson()) {
+            return redirect()->route('moderateur.dashboard')->with('success', $response['message']);
+        }
+
+        return response()->json($response);
     }
 }

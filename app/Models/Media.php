@@ -12,6 +12,7 @@ class Media extends Model
 
     protected $fillable = [
         'chemin',
+        'description',
         'id_type_media',
         'id_contenu',
         'id_langue',

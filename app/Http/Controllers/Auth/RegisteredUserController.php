@@ -37,12 +37,18 @@ class RegisteredUserController extends Controller
             // Champs optionnels
             'sexe' => 'nullable|in:Homme,Femme',
 
-            // Langue obligatoire
-            'id_langue' => 'required|integer|exists:langues,id_langue',
+            // La langue peut être laissée vide à l'inscription.
+            'id_langue' => 'nullable|integer|exists:langues,id_langue',
         ]);
 
         // Récupération du rôle Lecteur (par défaut)
         $roleLecteur = Role::where('nom', 'Lecteur')->firstOrFail();
+
+        // La base historique exige une langue : le français est la valeur par défaut
+        // si la personne ne fait pas de choix lors de son inscription.
+        $langueId = $request->input('id_langue')
+            ?? Langue::where('code_langue', 'FR')->value('id_langue')
+            ?? Langue::orderBy('nom_langue')->value('id_langue');
 
         // Création de l'utilisateur
         $utilisateur = Utilisateur::create([
@@ -52,7 +58,7 @@ class RegisteredUserController extends Controller
             'mot_de_passe' => Hash::make($request->password),
 
             'sexe' => $request->sexe,
-            'id_langue' => $request->id_langue,
+            'id_langue' => $langueId,
 
             // Valeurs par défaut
             'id_role' => $roleLecteur->id,

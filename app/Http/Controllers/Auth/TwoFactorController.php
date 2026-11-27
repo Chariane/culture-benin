@@ -29,7 +29,7 @@ class TwoFactorController extends Controller
 
         // si déjà activé, on redirige
         if ($user->google2fa_secret) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->route($this->dashboardRouteFor($user));
         }
 
         $google2fa = new Google2FA();
@@ -86,7 +86,7 @@ class TwoFactorController extends Controller
         // login définitif de l'utilisateur (utiliser la clé primaire personnalisée)
         Auth::loginUsingId($user->id_utilisateur);
 
-        return redirect()->route('home')->with('success', 'Double authentification activée.');
+        return redirect()->route($this->dashboardRouteFor($user))->with('success', 'Double authentification activée.');
     }
 
     /**
@@ -127,6 +127,17 @@ class TwoFactorController extends Controller
         session()->forget('2fa:user:id');
         Auth::loginUsingId($user->id_utilisateur);
 
-        return redirect()->route('home');
+        return redirect()->route($this->dashboardRouteFor($user));
+    }
+
+    private function dashboardRouteFor(Utilisateur $user): string
+    {
+        return match ($user->role->nom ?? null) {
+            'Administrateur' => 'admin.dashboard',
+            'Manager' => 'manager.dashboard',
+            'Modérateur' => 'moderateur.dashboard',
+            'Auteur' => 'auteur.dashboard',
+            default => 'dashboard',
+        };
     }
 }

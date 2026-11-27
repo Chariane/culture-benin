@@ -1,211 +1,41 @@
 @extends('admin.layout')
-
 @section('Content')
-
-<div class="card shadow-lg border-0 mb-4">
-    <div class="card-header bg-success text-white py-3">
-        <h4 class="mb-0"><i class="bi bi-plus-circle"></i> Créer un Contenu</h4>
-    </div>
-
-    <div class="card-body p-4">
-
-        {{-- Affichage erreurs --}}
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul class="mb-0">
-                    @foreach ($errors->all() as $err)
-                        <li>{{ $err }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        <form action="{{ route('admin.contenus.store') }}" method="POST" class="row g-3" id="contenuCreateForm">
+<div class="culture-form-page">
+    <header class="culture-form-heading"><div class="culture-form-heading__copy"><span class="culture-form-heading__eyebrow"><i class="bi bi-journal-plus" aria-hidden="true"></i> COLLECTION · ÉDITION</span><h1>Créer un contenu</h1><p>Ajoutez un récit à la collection et renseignez les repères qui aident à le documenter, le valider et le transmettre.</p></div><a href="{{ route('admin.contenus.index') }}" class="culture-form-back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Retour à la collection</a></header>
+    <section class="culture-form-card"><div class="culture-form-card__intro"><span class="culture-form-card__icon"><i class="bi bi-book-half" aria-hidden="true"></i></span><div><strong>Un contenu contextualisé est plus facile à transmettre</strong><span>Les champs marqués d’un astérisque sont nécessaires.</span></div></div>
+        <div class="culture-form-card__body"><form action="{{ route('admin.contenus.store') }}" method="POST" data-submit-feedback>
             @csrf
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Titre</label>
-                <input type="text" name="titre" class="form-control shadow-sm" value="{{ old('titre') }}" required>
-            </div>
-
-            <div class="col-md-12">
-                <label class="form-label fw-bold">Texte</label>
-                <textarea name="texte" class="form-control shadow-sm" rows="4">{{ old('texte') }}</textarea>
-            </div>
-
-            <div class="col-md-4">
-                <label class="form-label fw-bold">Statut</label>
-                <select name="statut" class="form-select shadow-sm" required>
-                    <option value="Bon" {{ old('statut') == 'Bon' ? 'selected' : '' }}>Bon</option>
-                    <option value="Médiocre" {{ old('statut') == 'Médiocre' ? 'selected' : '' }}>Médiocre</option>
-                    <option value="En attente" {{ old('statut') == 'En attente' ? 'selected' : '' }}>En attente</option>
-                </select>
-            </div>
-
-            <div class="col-md-4">
-                <label class="form-label fw-bold">Date de création</label>
-                <input type="date" name="date_creation" class="form-control shadow-sm" value="{{ old('date_creation') }}">
-            </div>
-
-            <div class="col-md-4">
-                <label class="form-label fw-bold">Date de validation</label>
-                <input type="date" name="date_validation" class="form-control shadow-sm" value="{{ old('date_validation') }}">
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Contenu parent</label>
-                <select name="parent_id" class="form-select shadow-sm">
-                    <option value="">Aucun</option>
-                    @foreach($parents as $p)
-                        <option value="{{ $p->id_contenu }}" {{ old('parent_id') == $p->id_contenu ? 'selected' : '' }}>
-                            {{ $p->titre }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Région</label>
-                <select name="id_region" class="form-select shadow-sm" required>
-                    @foreach($regions as $region)
-                        <option value="{{ $region->id_region }}" {{ old('id_region') == $region->id_region ? 'selected' : '' }}>
-                            {{ $region->nom_region }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Langue</label>
-                <select name="id_langue" class="form-select shadow-sm" required>
-                    @foreach($langues as $langue)
-                        <option value="{{ $langue->id_langue }}" {{ old('id_langue') == $langue->id_langue ? 'selected' : '' }}>
-                            {{ $langue->nom_langue }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Type de contenu</label>
-                <select name="id_type_contenu" class="form-select shadow-sm" required>
-                    @foreach($types as $type)
-                        <option value="{{ $type->id_type_contenu }}" {{ old('id_type_contenu') == $type->id_type_contenu ? 'selected' : '' }}>
-                            {{ $type->nom_contenu }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Auteur</label>
-                <select name="id_auteur" class="form-select shadow-sm" required>
-                    @foreach($utilisateurs as $u)
-                        <option value="{{ $u->id_utilisateur }}" {{ old('id_auteur') == $u->id_utilisateur ? 'selected' : '' }}>
-                            {{ $u->nom }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label fw-bold">Modérateur</label>
-                <select name="id_moderateur" class="form-select shadow-sm">
-                    <option value="">Aucun</option>
-                    @foreach($utilisateurs as $u)
-                        <option value="{{ $u->id_utilisateur }}" {{ old('id_moderateur') == $u->id_utilisateur ? 'selected' : '' }}>
-                            {{ $u->nom }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            {{-- IMPORTANT: hidden input ensures a value (0) is sent when checkbox unchecked --}}
-            <input type="hidden" name="premium" value="0">
-
-            {{-- PREMIUM SWITCH --}}
-            <div class="col-md-12">
-                <label class="form-label fw-bold">Premium</label><br>
-
-                <label class="switch">
-                    <input type="checkbox" name="premium" id="premiumToggle" value="1" {{ old('premium') ? 'checked' : '' }}>
-                    <span class="slider round"></span>
-                </label>
-            </div>
-
-            {{-- PRIX (visible seulement si premium coché) --}}
-            <div class="col-md-4" id="prixField" style="{{ old('premium') ? 'display:block;' : 'display:none;' }}">
-                <label class="form-label fw-bold">Prix du contenu (min 100 FCFA)</label>
-                <input type="number" name="prix" id="prixInput" min="100" class="form-control shadow-sm"
-                       placeholder="Ex : 100" value="{{ old('prix') }}" {{ old('premium') ? 'required' : '' }}>
-            </div>
-
-            <style>
-                .switch {
-                    position: relative;
-                    display: inline-block;
-                    width: 50px;
-                    height: 26px;
-                }
-                .switch input { display: none; }
-                .slider {
-                    position: absolute;
-                    cursor: pointer;
-                    top: 0; left: 0; right: 0; bottom: 0;
-                    background-color: #ccc;
-                    transition: .4s;
-                    border-radius: 34px;
-                }
-                .slider:before {
-                    position: absolute;
-                    content: "";
-                    height: 20px;
-                    width: 20px;
-                    left: 3px;
-                    bottom: 3px;
-                    background-color: white;
-                    transition: .4s;
-                    border-radius: 50%;
-                }
-                input:checked + .slider {
-                    background-color: #0d6efd;
-                }
-                input:checked + .slider:before {
-                    transform: translateX(24px);
-                }
-            </style>
-
-            {{-- SCRIPT POUR AFFICHER / MASQUER LE PRIX ET TOGGLER required --}}
-            <script>
-                document.addEventListener('DOMContentLoaded', function () {
-                    const toggle = document.getElementById('premiumToggle');
-                    const priceDiv = document.getElementById('prixField');
-                    const priceInput = document.getElementById('prixInput');
-
-                    function updatePriceVisibility() {
-                        if (toggle.checked) {
-                            priceDiv.style.display = 'block';
-                            if (priceInput) priceInput.setAttribute('required', 'required');
-                        } else {
-                            priceDiv.style.display = 'none';
-                            if (priceInput) priceInput.removeAttribute('required');
-                        }
-                    }
-
-                    toggle.addEventListener('change', updatePriceVisibility);
-
-                    // initial state
-                    updatePriceVisibility();
-                });
-            </script>
-
-            <div class="col-12 mt-4 d-flex justify-content-end gap-2">
-                <a href="{{ route('admin.contenus.index') }}" class="btn btn-outline-secondary px-4">Annuler</a>
-                <button class="btn btn-success px-4">Créer</button>
-            </div>
-
-        </form>
-    </div>
+            @if($errors->any())<div class="alert alert-danger" role="alert"><strong>Quelques informations sont à corriger.</strong><ul class="mb-0 mt-1">@foreach($errors->all() as $err)<li>{{ $err }}</li>@endforeach</ul></div>@endif
+            <section class="culture-form-section" aria-labelledby="admin-story-main"><h2 class="culture-form-section__title" id="admin-story-main"><span>01</span> Récit</h2>
+                <div class="mb-3"><label for="titre" class="form-label">Titre <span class="text-danger">*</span></label><input id="titre" type="text" name="titre" maxlength="255" class="form-control @error('titre') is-invalid @enderror" value="{{ old('titre') }}" placeholder="Un titre précis et évocateur" required>@error('titre')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div><label for="texte" class="form-label">Texte <span class="text-danger">*</span></label><textarea id="texte" name="texte" rows="8" class="form-control @error('texte') is-invalid @enderror" placeholder="Récit, contexte, repères historiques ou témoignage…" required>{{ old('texte') }}</textarea><div class="culture-character-count" data-character-count="texte"><span>Conservez les mots, noms et expressions dans leur forme d’origine lorsque cela est possible.</span><span><b data-character-value>0</b> caractères</span></div>@error('texte')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+            </section>
+            <section class="culture-form-section" aria-labelledby="admin-story-context"><h2 class="culture-form-section__title" id="admin-story-context"><span>02</span> Repères et attribution</h2><div class="row g-3">
+                <div class="col-md-6"><label for="id_type_contenu" class="form-label">Type de contenu <span class="text-danger">*</span></label><select id="id_type_contenu" name="id_type_contenu" class="form-select @error('id_type_contenu') is-invalid @enderror" required><option value="">Choisir un type</option>@foreach($types as $type)<option value="{{ $type->id_type_contenu }}" @selected(old('id_type_contenu') == $type->id_type_contenu)>{{ $type->nom_contenu }}</option>@endforeach</select>@error('id_type_contenu')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-6"><label for="parent_id" class="form-label">Contenu d’origine <span class="text-muted fw-normal">(facultatif)</span></label><select id="parent_id" name="parent_id" class="form-select @error('parent_id') is-invalid @enderror"><option value="">Aucun lien</option>@foreach($parents as $p)<option value="{{ $p->id_contenu }}" @selected(old('parent_id') == $p->id_contenu)>{{ $p->titre }}</option>@endforeach</select>@error('parent_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-4"><label for="id_region" class="form-label">Région <span class="text-danger">*</span></label><select id="id_region" name="id_region" class="form-select @error('id_region') is-invalid @enderror" required><option value="">Sélectionner une région</option>@foreach($regions as $region)<option value="{{ $region->id_region }}" @selected(old('id_region') == $region->id_region)>{{ $region->nom_region }}</option>@endforeach</select>@error('id_region')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-4"><label for="id_langue" class="form-label">Langue <span class="text-danger">*</span></label><select id="id_langue" name="id_langue" class="form-select @error('id_langue') is-invalid @enderror" required><option value="">Sélectionner une langue</option>@foreach($langues as $langue)<option value="{{ $langue->id_langue }}" @selected(old('id_langue') == $langue->id_langue)>{{ $langue->nom_langue }}</option>@endforeach</select>@error('id_langue')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-4"><label for="id_auteur" class="form-label">Auteur ou autrice <span class="text-danger">*</span></label><select id="id_auteur" name="id_auteur" class="form-select @error('id_auteur') is-invalid @enderror" required><option value="">Attribuer un auteur</option>@foreach($utilisateurs as $u)<option value="{{ $u->id_utilisateur }}" @selected(old('id_auteur') == $u->id_utilisateur)>{{ trim(($u->prenom ?? '') . ' ' . ($u->nom ?? '')) ?: $u->nom }}</option>@endforeach</select>@error('id_auteur')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+            </div></section>
+            <section class="culture-form-section" aria-labelledby="admin-story-review"><h2 class="culture-form-section__title" id="admin-story-review"><span>03</span> Publication et accès</h2><div class="row g-3">
+                <div class="col-md-6"><label for="statutSelect" class="form-label">Statut éditorial <span class="text-danger">*</span></label><select id="statutSelect" name="statut" class="form-select @error('statut') is-invalid @enderror" required><option value="En attente" @selected(old('statut', 'En attente') === 'En attente')>En attente de relecture</option><option value="Bon" @selected(old('statut') === 'Bon')>Validé et publiable</option><option value="Médiocre" @selected(old('statut') === 'Médiocre')>À retravailler</option></select>@error('statut')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-md-6" id="moderateurBox" @if(old('statut', 'En attente') === 'En attente') hidden @endif><label for="id_moderateur" class="form-label">Modérateur <span class="text-danger">*</span></label><select id="id_moderateur" name="id_moderateur" class="form-select @error('id_moderateur') is-invalid @enderror"><option value="">Attribuer un modérateur</option>@foreach($utilisateurs as $u)<option value="{{ $u->id_utilisateur }}" @selected(old('id_moderateur') == $u->id_utilisateur)>{{ trim(($u->prenom ?? '') . ' ' . ($u->nom ?? '')) ?: $u->nom }}</option>@endforeach</select>@error('id_moderateur')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                <div class="col-12"><input type="hidden" name="premium" value="0"><div class="form-check form-switch"><input id="premiumToggle" type="checkbox" name="premium" class="form-check-input" value="1" @checked(old('premium'))><label for="premiumToggle" class="form-check-label fw-bold">Accès premium</label></div><div class="form-text">Désactivé : le contenu est ouvert à tous les lecteurs.</div></div>
+                <div class="col-md-6" id="prixField" @if(!old('premium')) hidden @endif><label for="prixInput" class="form-label">Prix (FCFA) <span class="text-danger">*</span></label><div class="input-group"><input id="prixInput" type="number" min="50" name="prix" class="form-control @error('prix') is-invalid @enderror" value="{{ old('prix') }}" placeholder="Ex. 500"><span class="input-group-text">FCFA</span></div>@error('prix')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror</div>
+            </div></section>
+            <div class="culture-form-actions"><a href="{{ route('admin.contenus.index') }}" class="btn btn-outline-secondary"><i class="bi bi-x-lg" aria-hidden="true"></i> Annuler</a><button type="submit" class="btn btn-primary"><i class="bi bi-journal-check" aria-hidden="true"></i> Enregistrer le contenu</button></div>
+        </form></div>
+    </section>
 </div>
-
 @endsection
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const premium=document.getElementById('premiumToggle'),priceBox=document.getElementById('prixField'),price=document.getElementById('prixInput');
+ const status=document.getElementById('statutSelect'),moderatorBox=document.getElementById('moderateurBox'),moderator=document.getElementById('id_moderateur');
+ const sync=()=>{const active=premium.checked;priceBox.hidden=!active;price.required=active;if(!active)price.value='';};
+ const syncModerator=()=>{const pending=status.value==='En attente';moderatorBox.hidden=pending;moderator.required=!pending;if(pending)moderator.value='';};
+ premium.addEventListener('change',sync);status.addEventListener('change',syncModerator);sync();syncModerator();
+});
+</script>
+@endpush
