@@ -40,6 +40,7 @@
             ['label' => 'Régions', 'route' => 'admin.regions.index', 'active' => 'admin.regions.*', 'icon' => 'bi-geo-alt'],
             ['label' => 'Langues', 'route' => 'admin.langues.index', 'active' => 'admin.langues.*', 'icon' => 'bi-translate'],
             ['label' => 'Parlers', 'route' => 'admin.parlers.index', 'active' => 'admin.parlers.*', 'icon' => 'bi-chat-dots'],
+            ['label' => 'Proverbes', 'route' => 'admin.proverbes.index', 'active' => 'admin.proverbes.*', 'icon' => 'bi-chat-quote'],
             ['group' => 'Référentiels'],
             ['label' => 'Types de contenus', 'route' => 'admin.type_contenus.index', 'active' => 'admin.type_contenus.*', 'icon' => 'bi-bookmarks'],
             ['label' => 'Types de médias', 'route' => 'admin.type_medias.index', 'active' => 'admin.type_medias.*', 'icon' => 'bi-collection-play'],
@@ -50,7 +51,7 @@
     <aside class="admin-sidebar" id="admin-sidebar" aria-label="Navigation d’administration">
         <a class="admin-brand" href="{{ route('admin.dashboard') }}">
             <span class="admin-brand__mark" aria-hidden="true"><i class="bi bi-sun"></i></span>
-            <span class="admin-brand__name">Culture<span>Bénin</span></span>
+            <span class="admin-brand__name">Dan<span>xomè</span></span>
         </a>
         <div class="admin-brand__caption">Patrimoine vivant · espace de gestion</div>
 

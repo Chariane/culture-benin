@@ -98,7 +98,7 @@
     <link rel="stylesheet" href="{{ asset('css/culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
     @else
-    <link rel="stylesheet" href="{{ asset('css/public-experience.css') }}?v=20261127e">
+    <link rel="stylesheet" href="{{ asset('css/public-experience.css') }}?v=20261202b">
     @endif
 
     <!-- Alpine.js -->

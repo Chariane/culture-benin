@@ -48,7 +48,7 @@
                             <div class="md:w-1/3">
                                 @if($contenu->medias->first())
                                 <div class="relative h-48 md:h-40 rounded-xl overflow-hidden">
-                                    <img src="{{ Storage::url($contenu->medias->first()->chemin) }}" 
+                                    <img src="{{ $contenu->medias->first()->url }}"
                                          alt="{{ $contenu->titre }}"
                                          class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-300">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
@@ -68,7 +68,7 @@
                                 <h3 class="text-2xl font-cinzel font-bold text-gray-900 dark:text-white mb-3">
                                     {{ $contenu->titre }}
                                 </h3>
-                                
+
                                 <p class="text-gray-600 dark:text-gray-300 mb-4">
                                     {{ Str::limit(strip_tags($contenu->texte), 200) }}
                                 </p>
@@ -81,7 +81,7 @@
                                     </div>
                                     <div class="flex items-center text-gray-500 dark:text-gray-400">
                                         <i class="fas fa-calendar-alt mr-3 text-cultural-600"></i>
-                                        <span>Publié le {{ $contenu->date_creation->format('d F Y') }}</span>
+                                        <span>Publié le {{ $contenu->date_creation?->format('d F Y') ?? 'Date non renseignée' }}</span>
                                     </div>
                                     <div class="flex items-center text-gray-500 dark:text-gray-400">
                                         <i class="fas fa-eye mr-3 text-cultural-600"></i>
@@ -201,7 +201,7 @@
                                     </div>
 
                                     <!-- Bouton de paiement -->
-                                    <button type="submit" 
+                                    <button type="submit"
                                             id="pay-button"
                                             class="group w-full btn btn-benin py-4 text-lg font-semibold shadow-lg transform hover:scale-[1.02] transition-all duration-300">
                                         <div class="flex items-center justify-center">
@@ -246,8 +246,8 @@
                                     Paiement sécurisé par
                                 </p>
                                 <div class="flex items-center justify-center space-x-4">
-                                    <img src="https://fedapay.com/images/logo.png" 
-                                         alt="FedaPay" 
+                                    <img src="https://fedapay.com/images/logo.png"
+                                         alt="FedaPay"
                                          class="h-8 opacity-80 hover:opacity-100 transition-opacity">
                                     <div class="flex space-x-2">
                                         <div class="w-10 h-6 bg-gradient-to-r from-green-500 to-blue-500 rounded"></div>
@@ -264,7 +264,7 @@
 
         <!-- Retour au contenu -->
         <div class="text-center mt-8">
-            <a href="{{ route('contenus.show', $contenu) }}" 
+            <a href="{{ route('contenus.show', $contenu) }}"
                class="inline-flex items-center text-cultural-600 hover:text-cultural-700 dark:text-cultural-400 dark:hover:text-cultural-300 font-medium">
                 <i class="fas fa-arrow-left mr-2"></i>
                 Retour au contenu
@@ -279,67 +279,67 @@
     .payment-option {
         transition: all 0.3s ease;
     }
-    
+
     .payment-option.selected {
         border-color: #16a34a;
         background-color: rgba(22, 163, 74, 0.05);
     }
-    
+
     .payment-option:hover:not(.selected) {
         border-color: rgba(22, 163, 74, 0.3);
     }
-    
+
     .payment-option input:checked + div .checkmark {
         opacity: 1;
     }
-    
+
     .payment-option .checkmark {
         opacity: 0;
         transition: opacity 0.3s ease;
     }
-    
+
     .gradient-overlay {
         background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
     }
-    
+
     .dark .gradient-overlay {
         background: linear-gradient(135deg, #1a2e1c 0%, #0f2012 100%);
     }
-    
+
     .btn-benin {
         background: linear-gradient(135deg, #16a34a 0%, #22c55e 50%, #4ade80 100%);
         color: white;
         border: none;
         box-shadow: 0 4px 15px rgba(22, 163, 74, 0.3);
     }
-    
+
     .btn-benin:hover {
         box-shadow: 0 6px 20px rgba(22, 163, 74, 0.4);
         transform: translateY(-2px);
     }
-    
+
     .btn-yellow {
         background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
         color: white;
         border: none;
     }
-    
+
     .badge-premium {
         background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
         color: white;
     }
-    
+
     .badge-cultural {
         background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
         color: white;
     }
-    
+
     .alert-danger {
         background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
         border: 1px solid #ef4444;
         color: #991b1b;
     }
-    
+
     .dark .alert-danger {
         background: linear-gradient(135deg, rgba(220, 38, 38, 0.2) 0%, rgba(185, 28, 28, 0.3) 100%);
         border-color: #dc2626;
@@ -357,31 +357,31 @@ document.addEventListener('DOMContentLoaded', function() {
     const errorDiv = document.getElementById('error-message');
     const paymentFormDiv = document.getElementById('payment-form');
     const paymentOptions = document.querySelectorAll('.payment-option');
-    
+
     // Gestion de la sélection des options de paiement
     paymentOptions.forEach(option => {
         option.addEventListener('click', function() {
             if (option.classList.contains('opacity-50')) return;
-            
+
             // Désélectionner toutes les options
             paymentOptions.forEach(opt => {
                 opt.classList.remove('selected');
                 const input = opt.querySelector('input');
                 if (input) input.checked = false;
             });
-            
+
             // Sélectionner l'option cliquée
             this.classList.add('selected');
             const input = this.querySelector('input');
             if (input) input.checked = true;
         });
     });
-    
+
     // Soumission du formulaire
     if (form) {
         form.addEventListener('submit', function(e) {
             e.preventDefault();
-            
+
             // Désactiver le bouton et montrer le chargement
             payButton.disabled = true;
             payButton.innerHTML = `
@@ -390,11 +390,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     <span>Préparation du paiement...</span>
                 </div>
             `;
-            
+
             loadingDiv.style.display = 'block';
             paymentFormDiv.style.display = 'none';
             errorDiv.style.display = 'none';
-            
+
             // Animation de chargement
             setTimeout(() => {
                 // Soumettre le formulaire de manière classique
@@ -402,46 +402,34 @@ document.addEventListener('DOMContentLoaded', function() {
                 hiddenForm.method = 'POST';
                 hiddenForm.action = form.action;
                 hiddenForm.style.display = 'none';
-                
+
                 // Ajouter les champs
                 const csrfToken = document.createElement('input');
                 csrfToken.type = 'hidden';
                 csrfToken.name = '_token';
                 csrfToken.value = document.querySelector('meta[name="csrf-token"]').content;
                 hiddenForm.appendChild(csrfToken);
-                
+
                 const contentId = document.createElement('input');
                 contentId.type = 'hidden';
                 contentId.name = 'id_contenu';
                 contentId.value = '{{ $contenu->id_contenu }}';
                 hiddenForm.appendChild(contentId);
-                
+
                 const paymentMethod = document.createElement('input');
                 paymentMethod.type = 'hidden';
                 paymentMethod.name = 'payment_method';
                 paymentMethod.value = document.querySelector('input[name="payment_method"]:checked').value;
                 hiddenForm.appendChild(paymentMethod);
-                
+
                 // Soumettre
                 document.body.appendChild(hiddenForm);
                 hiddenForm.submit();
             }, 500);
         });
     }
-    
+
     // Gestion des erreurs
-    @if(session('error'))
-    errorDiv.style.display = 'block';
-    errorDiv.innerHTML = `
-        <div class="flex items-center">
-            <i class="fas fa-exclamation-triangle mr-3 text-xl"></i>
-            <div>
-                <strong>Erreur :</strong> {{ session('error') }}
-            </div>
-        </div>
-    `;
-    @endif
-    
     @if(session('success'))
     // Animation de succès (optionnelle)
     const successDiv = document.createElement('div');
@@ -455,7 +443,7 @@ document.addEventListener('DOMContentLoaded', function() {
         </div>
     `;
     document.body.appendChild(successDiv);
-    
+
     setTimeout(() => {
         successDiv.remove();
     }, 5000);

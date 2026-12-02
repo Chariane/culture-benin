@@ -25,6 +25,8 @@ class DatabaseSeeder extends Seeder
             UtilisateurSeeder::class,   // 6. Utilisateurs (dépend des Rôles)
             ContenuSeeder::class,       // 7. Contenus (dépend de tout ce qui précède)
             MediaSeeder::class,         // 8. Médias (dépend de Contenu et TypeMedia)
+            ProverbeSeeder::class,      // 9. Proverbes publiés sur l'accueil
+            CultureEditorialSeeder::class, // 10. Profils et publications éditoriales détaillés
         ]);
     }
 }

@@ -12,14 +12,17 @@ class View extends Model
     protected $fillable = [
         'id_utilisateur',
         'id_contenu', 
-        'date'
+        'date',
+        'progression',
+        'termine',
+        'derniere_lecture',
     ];
 
-    public $timestamps = false;
-
-    // Casts
     protected $casts = [
         'date' => 'datetime',
+        'derniere_lecture' => 'datetime',
+        'progression' => 'integer',
+        'termine' => 'boolean',
     ];
 
     // Relations

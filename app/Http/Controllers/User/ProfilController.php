@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
-use App\Models\Utilisateur;
 use App\Models\Langue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,78 +23,13 @@ class ProfilController extends Controller
         // Récupérer toutes les langues pour le formulaire
         $langues = Langue::all();
         
-        // Statistiques
-        $stats = [
-            'contenus_lus' => \App\Models\View::where('id_utilisateur', $user->id_utilisateur)->count(),
-            'commentaires' => \App\Models\Commentaire::where('id_utilisateur', $user->id_utilisateur)->count(),
-            'likes' => \App\Models\Like::where('id_utilisateur', $user->id_utilisateur)->count(),
-            'achats' => \App\Models\Paiement::where('id_lecteur', $user->id_utilisateur)->count(),
-        ];
-        
-        // Dernières activités
-        $activites = collect();
-        
-        $views = \App\Models\View::where('id_utilisateur', $user->id_utilisateur)
-            ->with('contenu')
-            ->with('contenu')
-            ->orderBy('created_at', 'desc')
-            ->take(5)
-            ->get()
-            ->map(function($view) {
-                $view->type = 'view';
-                return $view;
-            });
-            
-        $likes = \App\Models\Like::where('id_utilisateur', $user->id_utilisateur)
-            ->with('contenu')
-            ->with('contenu')
-            ->orderBy('created_at', 'desc')
-            ->take(5)
-            ->get()
-            ->map(function($like) {
-                $like->type = 'like';
-                return $like;
-            });
-            
-        $comments = \App\Models\Commentaire::where('id_utilisateur', $user->id_utilisateur)
-            ->with('contenu')
-            ->with('contenu')
-            ->orderBy('created_at', 'desc')
-            ->take(5)
-            ->get()
-            ->map(function($comment) {
-                $comment->type = 'comment';
-                return $comment;
-            });
-        
-        $activites = $views->merge($likes)->merge($comments)
-            ->sortByDesc('created_at')
-            ->take(5);
-        
-        return view('user.profil.show', compact('user', 'photoUrl', 'stats', 'activites', 'langues'));
+        return view('user.profil.show', compact('user', 'photoUrl', 'langues'));
     }
     
     // Dans ProfilController.php
 private function getUserPhotoUrl($user)
 {
-    // Vérifier si l'utilisateur a une photo personnelle
-    if ($user->photo) {
-        $photoPath = 'public/' . $user->photo;
-        // Vérifier si le fichier existe vraiment
-        if (Storage::exists($photoPath)) {
-            return Storage::url($user->photo);
-        }
-    }
-    
-    // Photo par défaut selon le sexe
-    if ($user->sexe == 'Femme') {
-        return asset('female.jpg');
-    } elseif ($user->sexe == 'Homme') {
-        return asset('male.jpg');
-    } else {
-        // Photo neutre par défaut
-        return asset('images/default-avatar.jpg');
-    }
+    return $user->photo_url;
 }
     
     public function update(Request $request)
@@ -106,10 +40,9 @@ private function getUserPhotoUrl($user)
             'nom' => 'required|string|max:255',
             'prenom' => 'required|string|max:255',
             'email' => 'required|email|unique:utilisateurs,email,' . $user->id_utilisateur . ',id_utilisateur',
-            'sexe' => 'sometimes|in:Homme,Femme,Autre',
+            'sexe' => 'nullable|in:Homme,Femme,Autre',
             'date_naissance' => 'sometimes|date|nullable',
             'id_langue' => 'sometimes|exists:langues,id_langue|nullable',
-            'bio' => 'nullable|string|max:500',
         ]);
         
         if ($validator->fails()) {
@@ -120,7 +53,7 @@ private function getUserPhotoUrl($user)
         
         // Mettre à jour les informations de base
         $user->update($request->only([
-            'nom', 'prenom', 'email', 'sexe', 'date_naissance', 'id_langue', 'bio'
+            'nom', 'prenom', 'email', 'sexe', 'date_naissance', 'id_langue'
         ]));
         
         return redirect()->route('profil.show')
@@ -225,13 +158,6 @@ private function getUserPhotoUrl($user)
     
     public function notifications()
     {
-        $user = Auth::user();
-        $photoUrl = $this->getUserPhotoUrl($user);
-        
-        $notifications = $user->notifications()
-            ->orderBy('created_at', 'desc')
-            ->paginate(20);
-            
-        return view('user.profil.notifications', compact('user', 'photoUrl', 'notifications'));
+        return redirect()->route('notifications.index');
     }
 }

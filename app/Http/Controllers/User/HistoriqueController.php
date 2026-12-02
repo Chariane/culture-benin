@@ -3,15 +3,126 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\Contenu;
 use App\Models\View;
 use App\Models\Like;
 use App\Models\Commentaire;
+use App\Models\Paiement;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 
 class HistoriqueController extends Controller
 {
+    public function index(Request $request)
+    {
+        $user = Auth::user();
+        $relationWithViews = fn ($query) => $query->withCount('views');
+
+        $views = View::where('id_utilisateur', $user->id_utilisateur)
+            ->with(['contenu' => $relationWithViews, 'contenu.region', 'contenu.auteur'])
+            ->latest('date')
+            ->limit(100)
+            ->get()
+            ->map(fn ($item) => (object) [
+                'type' => 'view',
+                'contenu' => $item->contenu,
+                'date' => $item->date ?? $item->updated_at ?? $item->created_at,
+            ]);
+
+        $likes = Like::where('id_utilisateur', $user->id_utilisateur)
+            ->with(['contenu' => $relationWithViews, 'contenu.region', 'contenu.auteur'])
+            ->latest('created_at')
+            ->limit(100)
+            ->get()
+            ->map(fn ($item) => (object) [
+                'type' => 'like',
+                'contenu' => $item->contenu,
+                'date' => $item->created_at ?? $item->date,
+            ]);
+
+        $comments = Commentaire::where('id_utilisateur', $user->id_utilisateur)
+            ->with(['contenu' => $relationWithViews, 'contenu.region', 'contenu.auteur'])
+            ->latest('created_at')
+            ->limit(100)
+            ->get()
+            ->map(fn ($item) => (object) [
+                'type' => 'comment',
+                'contenu' => $item->contenu,
+                'date' => $item->created_at ?? $item->date,
+            ]);
+
+        $purchases = Paiement::where('id_lecteur', $user->id_utilisateur)
+            ->where('statut', 'success')
+            ->with(['contenu' => $relationWithViews, 'contenu.region', 'contenu.auteur'])
+            ->latest('date_paiement')
+            ->limit(100)
+            ->get()
+            ->map(fn ($item) => (object) [
+                'type' => 'purchase',
+                'contenu' => $item->contenu,
+                'date' => $item->date_paiement,
+            ]);
+
+        $allActivities = $views->concat($likes)->concat($comments)->concat($purchases)
+            ->filter(fn ($activity) => $activity->contenu)
+            ->values();
+
+        $periodStart = match ($request->query('period')) {
+            'today' => now()->startOfDay(),
+            'week' => now()->startOfWeek(),
+            'month' => now()->startOfMonth(),
+            'year' => now()->startOfYear(),
+            default => null,
+        };
+
+        $activities = $allActivities
+            ->when($periodStart, fn ($items) => $items->filter(
+                fn ($activity) => $activity->date && Carbon::parse($activity->date)->gte($periodStart)
+            ))
+            ->when($request->filled('type') && $request->query('type') !== 'all', fn ($items) =>
+                $items->where('type', $request->query('type'))
+            );
+
+        $activities = match ($request->query('sort')) {
+            'date_asc' => $activities->sortBy('date'),
+            'popularity' => $activities->sortByDesc(fn ($activity) => $activity->contenu->views_count ?? 0),
+            default => $activities->sortByDesc('date'),
+        };
+
+        $perPage = 20;
+        $page = LengthAwarePaginator::resolveCurrentPage();
+        $activities = new LengthAwarePaginator(
+            $activities->forPage($page, $perPage)->values(),
+            $activities->count(),
+            $perPage,
+            $page,
+            ['path' => $request->url(), 'query' => $request->query()]
+        );
+
+        $viewQuery = View::where('id_utilisateur', $user->id_utilisateur);
+        $stats = [
+            'total_views' => (clone $viewQuery)->count(),
+            'total_likes' => Like::where('id_utilisateur', $user->id_utilisateur)->count(),
+            'total_comments' => Commentaire::where('id_utilisateur', $user->id_utilisateur)->count(),
+            'reading_time' => $this->calculateReadingTime($user),
+        ];
+
+        $readIds = (clone $viewQuery)->pluck('id_contenu');
+        $regions = Contenu::whereIn('id_contenu', $readIds)->pluck('id_region')->filter()->unique();
+        $recommendations = Contenu::where('statut', 'Bon')
+            ->whereNotIn('id_contenu', $readIds)
+            ->when($regions->isNotEmpty(), fn ($query) => $query->whereIn('id_region', $regions))
+            ->with(['auteur', 'type', 'region', 'medias.typeMedia'])
+            ->withCount('views')
+            ->orderByDesc('views_count')
+            ->limit(3)
+            ->get();
+
+        return view('user.historique.index', compact('stats', 'activities', 'recommendations'));
+    }
+
     public function readingHistory(Request $request)
     {
         $user = Auth::user();
@@ -57,7 +168,7 @@ class HistoriqueController extends Controller
         // Récupérer toutes les activités
         $views = View::where('id_utilisateur', $user->id_utilisateur)
             ->with('contenu')
-            ->selectRaw("'view' as type, id_contenu, date, id")
+            ->selectRaw("'view' as type, id_contenu, date, id_view as id")
             ->limit(50);
             
         $likes = Like::where('id_utilisateur', $user->id_utilisateur)
@@ -91,9 +202,9 @@ class HistoriqueController extends Controller
         }
         
         return response()->json([
-            'progress' => $view->progress ?? 0,
-            'last_read_at' => $view->last_read_at,
-            'completed' => $view->completed ?? false,
+            'progress' => $view->progression ?? 0,
+            'last_read_at' => $view->derniere_lecture,
+            'completed' => $view->termine ?? false,
         ]);
     }
     
@@ -111,8 +222,9 @@ class HistoriqueController extends Controller
                 'id_contenu' => $contenuId,
             ],
             [
-                'progress' => $request->progress,
-                'last_read_at' => now(),
+                'progression' => $request->progress,
+                'termine' => $request->progress >= 100,
+                'derniere_lecture' => now(),
                 'date' => now(),
             ]
         );
@@ -216,15 +328,12 @@ class HistoriqueController extends Controller
     
     private function calculateReadingTime($user)
     {
-        // Estimation : 200 mots par minute
-        $totalWords = \App\Models\Contenu::whereIn('id_contenu', function($query) use ($user) {
-                $query->select('id_contenu')
-                    ->from('views')
-                    ->where('id_utilisateur', $user->id_utilisateur);
-            })
-            ->sum(DB::raw('LENGTH(texte) - LENGTH(REPLACE(texte, " ", "")) + 1'));
-            
-        $minutes = ceil($totalWords / 200);
+        $totalWords = Contenu::whereIn('id_contenu', View::where('id_utilisateur', $user->id_utilisateur)
+                ->select('id_contenu'))
+            ->pluck('texte')
+            ->sum(fn ($text) => preg_match_all('/[\p{L}\p{N}]+/u', strip_tags($text ?? '')));
+
+        $minutes = (int) ceil($totalWords / 200);
         
         return [
             'minutes' => $minutes,

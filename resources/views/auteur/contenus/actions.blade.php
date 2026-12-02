@@ -1,23 +1,21 @@
-<?php
-
-?>
-<a href="{{ route('auteur.contenus.show', $contenu->id_contenu) }}"
-   class="btn btn-outline-info btn-sm action-icon" title="Voir">
-    <i class="bi bi-eye"></i>
-</a>
-
-<a href="{{ route('auteur.contenus.edit', $contenu->id_contenu) }}"
-   class="btn btn-outline-warning btn-sm action-icon" title="Modifier">
-    <i class="bi bi-pencil-square"></i>
-</a>
-
-<form action="{{ route('auteur.contenus.destroy', $contenu->id_contenu) }}"
-      method="POST" style="display:inline-block;">
-    @csrf
-    @method('DELETE')
-    <button class="btn btn-outline-danger btn-sm action-icon"
-            onclick="return confirm('Supprimer ?')"
-            title="Supprimer">
-        <i class="bi bi-trash"></i>
-    </button>
-</form>
+<div class="btn-group btn-group-sm" role="group" aria-label="Actions sur le récit">
+    <a href="{{ route('auteur.contenus.show', $contenu->id_contenu) }}"
+       class="btn btn-info" title="Voir le récit" aria-label="Voir le récit">
+        <i class="bi bi-eye" aria-hidden="true"></i>
+        <span class="visually-hidden">Voir</span>
+    </a>
+    <a href="{{ route('auteur.contenus.edit', $contenu->id_contenu) }}"
+       class="btn btn-warning" title="Modifier le récit" aria-label="Modifier le récit">
+        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+        <span class="visually-hidden">Modifier</span>
+    </a>
+    <form action="{{ route('auteur.contenus.destroy', $contenu->id_contenu) }}" method="POST"
+          onsubmit="return confirm('Supprimer ce récit ?')" class="d-inline">
+        @csrf
+        @method('DELETE')
+        <button type="submit" class="btn btn-danger" title="Supprimer le récit" aria-label="Supprimer le récit">
+            <i class="bi bi-trash" aria-hidden="true"></i>
+            <span class="visually-hidden">Supprimer</span>
+        </button>
+    </form>
+</div>

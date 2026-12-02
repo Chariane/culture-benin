@@ -81,8 +81,8 @@
                             <div class="flex items-center">
                                 @if($paiement->contenu->medias->first())
                                 <div class="flex-shrink-0 h-10 w-10 mr-3">
-                                    <img class="h-10 w-10 rounded-lg object-cover" 
-                                         src="{{ Storage::url($paiement->contenu->medias->first()->chemin) }}" 
+                                    <img class="h-10 w-10 rounded-lg object-cover"
+                                         src="{{ $paiement->contenu->medias->first()->url }}"
                                          alt="{{ $paiement->contenu->titre }}">
                                 </div>
                                 @endif
@@ -93,7 +93,7 @@
                                         </a>
                                     </div>
                                     <div class="text-sm text-gray-500">
-                                        {{ $paiement->contenu->type->nom_contenu ?? 'Article' }}
+                                        {{ $paiement->contenu->type->nom_contenu ?? 'Format non renseigné' }}
                                     </div>
                                 </div>
                             </div>
@@ -127,7 +127,7 @@
                             </span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            <a href="{{ route('contenus.show', $paiement->contenu) }}" 
+                            <a href="{{ route('contenus.show', $paiement->contenu) }}"
                                class="text-primary-600 hover:text-primary-900 mr-4">
                                 Voir le contenu
                             </a>
@@ -137,14 +137,14 @@
                 </tbody>
             </table>
         </div>
-        
+
         <!-- Pagination -->
         @if($purchases->hasPages())
         <div class="px-6 py-4 border-t border-gray-200">
-            {{ $purchases->links('vendor.pagination.custom') }}
+            {{ $purchases->links() }}
         </div>
         @endif
-        
+
         @else
         <!-- État vide -->
         <div class="text-center py-12">
@@ -159,7 +159,7 @@
             <p class="text-gray-500 mb-6">
                 Vous n'avez encore effectué aucun achat de contenu premium
             </p>
-            <a href="{{ route('contenus.index') }}" 
+            <a href="{{ route('contenus.index') }}"
                class="inline-flex items-center px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />

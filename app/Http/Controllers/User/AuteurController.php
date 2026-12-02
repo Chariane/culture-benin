@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Utilisateur;
 use App\Models\TypeContenu;
 use App\Models\Contenu;
+use App\Models\Media;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -47,10 +48,16 @@ class AuteurController extends Controller
         }
 
         // Compter les contenus et paginer
-        $auteurs = $query->withCount('contenus')
+        $auteurs = $query->withCount(['contenus' => fn ($query) => $query->where('statut', 'Bon')])
                          ->with('langue')
                          ->orderBy('created_at', 'desc')
                          ->paginate(12);
+
+        $heroMedia = Media::whereHas('typeMedia', fn ($query) => $query->where('nom_media', 'Image'))
+            ->whereHas('contenu', fn ($query) => $query->where('statut', 'Bon'))
+            ->with('typeMedia')
+            ->orderByDesc('id_media')
+            ->first();
 
         // Récupérer les langues disponibles pour le filtre
         $languesDisponibles = Utilisateur::whereHas('role', function ($query) {
@@ -67,16 +74,17 @@ class AuteurController extends Controller
             'total_auteurs' => Utilisateur::whereHas('role', function ($query) {
                 $query->where('nom', 'Auteur');
             })->count(),
-            'total_contenus' => Contenu::count(),
+            'total_contenus' => Contenu::where('statut', 'Bon')->count(),
             'auteurs_actifs' => Utilisateur::whereHas('role', function ($query) {
                 $query->where('nom', 'Auteur');
-            })->whereHas('contenus')->count(),
+            })->whereHas('contenus', fn ($query) => $query->where('statut', 'Bon'))->count(),
         ];
 
         return view('user.auteurs.index', compact(
             'auteurs', 
             'typesContenus', 
             'languesDisponibles',
+            'heroMedia',
             'stats'
         ));
     }
@@ -98,7 +106,7 @@ class AuteurController extends Controller
         $typesContenus = TypeContenu::orderBy('nom_contenu')->get();
 
         // Requête pour les contenus de l'auteur
-        $query = $auteur->contenus()->with(['type', 'region']);
+        $query = $auteur->contenus()->where('statut', 'Bon')->with(['type', 'region', 'medias.typeMedia']);
 
         // Filtrer par type de contenu
         if ($request->has('type') && !empty($request->type)) {
@@ -126,23 +134,23 @@ class AuteurController extends Controller
 
         // Statistiques détaillées de l'auteur
         $stats = [
-            'total_contenus' => $auteur->contenus()->count(),
-            'articles' => $auteur->contenus()->where('id_type_contenu', 1)->count(),
-            'photos' => $auteur->contenus()->where('id_type_contenu', 2)->count(),
-            'videos' => $auteur->contenus()->where('id_type_contenu', 3)->count(),
-            'regions_couvertes' => $auteur->contenus()->distinct('id_region')->count('id_region'),
-            'dernier_contenu' => $auteur->contenus()->latest()->first(),
+            'total_contenus' => $auteur->contenus()->where('statut', 'Bon')->count(),
+            'articles' => $auteur->contenus()->where('statut', 'Bon')->whereHas('type', fn ($query) => $query->where('nom_contenu', 'Article'))->count(),
+            'photos' => $auteur->contenus()->where('statut', 'Bon')->whereHas('medias.typeMedia', fn ($query) => $query->where('nom_media', 'Image'))->count(),
+            'videos' => $auteur->contenus()->where('statut', 'Bon')->whereHas('medias.typeMedia', fn ($query) => $query->where('nom_media', 'Vidéo'))->count(),
+            'regions_couvertes' => $auteur->contenus()->where('statut', 'Bon')->whereNotNull('id_region')->distinct('id_region')->count('id_region'),
+            'dernier_contenu' => $auteur->contenus()->where('statut', 'Bon')->latest()->first(),
         ];
 
         // Récupérer les types de contenu de l'auteur pour les filtres
-        $typesAuteur = $auteur->contenus()
+        $typesAuteur = $auteur->contenus()->where('statut', 'Bon')
             ->with('type')
             ->get()
             ->pluck('type.nom_contenu', 'type.id_type_contenu')
             ->unique();
 
         // Récupérer les régions couvertes par l'auteur
-        $regionsAuteur = $auteur->contenus()
+        $regionsAuteur = $auteur->contenus()->where('statut', 'Bon')
             ->with('region')
             ->whereNotNull('id_region')
             ->get()
@@ -152,12 +160,14 @@ class AuteurController extends Controller
         // Contenus les plus populaires (par likes)
         try {
             $contenusPopulaires = $auteur->contenus()
+                ->where('statut', 'Bon')
                 ->withCount(['likes as total_likes'])
                 ->orderBy('total_likes', 'desc')
                 ->take(3)
                 ->get();
         } catch (\Exception $e) {
             $contenusPopulaires = $auteur->contenus()
+                ->where('statut', 'Bon')
                 ->latest()
                 ->take(3)
                 ->get();

@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="{{ asset('css/form-design-culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
     <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261120">
+    <link rel="stylesheet" href="{{ asset('css/author-interface.css') }}?v=20261202-5">
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
@@ -27,9 +28,12 @@
     @php
         $user = auth()->user();
         $authorName = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? '')) ?: ($user->nom ?? 'Auteur');
-        $authorPhoto = $user->photo ? asset('storage/' . $user->photo) : (($user->sexe ?? '') === 'F' ? asset('female.jpg') : asset('male.jpg'));
+        $authorPhoto = $user->photo
+            ? asset('storage/' . $user->photo)
+            : (str_starts_with(mb_strtolower($user->sexe ?? ''), 'f') ? asset('female.jpg') : asset('male.jpg'));
         $authorPage = match (true) {
             request()->routeIs('auteur.dashboard') => 'Votre atelier éditorial',
+            request()->routeIs('auteur.profil.*') => 'Mon profil auteur',
             request()->routeIs('auteur.contenus.*') => 'Mes récits',
             request()->routeIs('auteur.medias.*') => 'Médiathèque',
             request()->routeIs('auteur.type_contenus.*') => 'Genres de récits',
@@ -53,6 +57,7 @@
         <div class="role-nav-label">MON ESPACE</div>
         <nav class="role-nav">
             <a href="{{ route('auteur.dashboard') }}" class="{{ request()->routeIs('auteur.dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i><span>Vue d’ensemble</span></a>
+            <a href="{{ route('auteur.profil.edit') }}" class="{{ request()->routeIs('auteur.profil.*') ? 'active' : '' }}"><i class="bi bi-person-badge"></i><span>Mon profil auteur</span></a>
             <a href="{{ route('auteur.contenus.index') }}" class="{{ request()->routeIs('auteur.contenus.*') ? 'active' : '' }}"><i class="bi bi-journal-richtext"></i><span>Mes récits</span></a>
             <a href="{{ route('auteur.medias.index') }}" class="{{ request()->routeIs('auteur.medias.*') ? 'active' : '' }}"><i class="bi bi-images"></i><span>Médiathèque</span></a>
         </nav>

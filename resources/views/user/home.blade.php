@@ -5,154 +5,85 @@
 @section('content')
 <div class="culture-home">
     @php
-        // Données éditoriales statiques de démonstration (utilisées si la base est vide ou partielle)
-        $staticStories = collect([
-            (object)[
-                'is_static' => true,
-                'titre' => 'Les Palais royaux d’Abomey : mémoire sculptée des rois du Danxomè',
-                'type_nom' => 'Patrimoine',
-                'region_nom' => 'Zou · Abomey',
-                'date_str' => '24 Nov 2026',
-                'vues' => 1840,
-                'auteur_nom' => 'Sènakpon Houngbédji',
-                'image' => asset('images/culture/abomey.jpg'),
-                'excerpt' => 'Bas-reliefs en terre polychrome, trônes sculptés et récits dynastiques : plongée au cœur de l’ancienne capitale royale classée à l’UNESCO.',
-                'url' => route('showcase.recit', 'palais-royaux-abomey'),
-            ],
-            (object)[
-                'is_static' => true,
-                'titre' => 'Ganvié sur le lac Nokoué : l’architecture lacustre des Tofinu',
-                'type_nom' => 'Reportage',
-                'region_nom' => 'Atlantique · Ganvié',
-                'date_str' => '21 Nov 2026',
-                'vues' => 1420,
-                'auteur_nom' => 'Mahugnon Dossou',
-                'image' => asset('images/culture/ganvie.jpg'),
-                'excerpt' => 'Comment tout un peuple a inventé sur pilotis une cité flottante rythmée par les pirogues et les marchés sur l’eau.',
-                'url' => route('showcase.recit', 'ganvie-architecture-lacustre'),
-            ],
-            (object)[
-                'is_static' => true,
-                'titre' => 'Ouidah, cité spirituelle : de la Route des Esclaves au Vodoun contemporain',
-                'type_nom' => 'Histoire',
-                'region_nom' => 'Littoral · Ouidah',
-                'date_str' => '18 Nov 2026',
-                'vues' => 2190,
-                'premium' => true,
-                'auteur_nom' => 'Afiavi Glèlè',
-                'image' => asset('images/culture/ouidah.jpg'),
-                'excerpt' => 'Entre recueillement historique face à l’Atlantique et ferveur des couvents, Ouidah demeure le carrefour spirituel du Bénin.',
-                'url' => route('showcase.recit', 'ouidah-cite-spirituelle'),
-            ],
-            (object)[
-                'is_static' => true,
-                'titre' => 'Les Tata Somba de l’Atacora : forteresses de terre et cosmogonie',
-                'type_nom' => 'Architecture',
-                'region_nom' => 'Atacora · Natitingou',
-                'date_str' => '15 Nov 2026',
-                'vues' => 980,
-                'auteur_nom' => 'Kouagou N’Tcha',
-                'image' => asset('images/culture/pendjari.jpg'),
-                'excerpt' => 'Dans les montagnes du nord-ouest, chaque tourelle d’argile raconte l’équilibre entre la famille, la terre et les ancêtres.',
-                'url' => route('showcase.recit', 'tata-somba-atacora'),
-            ],
-        ]);
-
-        // Normalisation des contenus récents réels + complétion statique jusqu'à 4 éléments
+        // Les cartes, régions et statistiques sont alimentées par les enregistrements publiés.
         $realRecent = $recentContents->map(function ($item) {
             $img = $item->medias->first(fn ($m) => strtolower($m->typeMedia->nom_media ?? '') === 'image');
-            return (object)[
-                'is_static' => false,
+
+            return (object) [
                 'titre' => $item->titre,
-                'type_nom' => $item->type->nom_contenu ?? 'Récit',
-                'region_nom' => $item->region->nom_region ?? 'Bénin',
+                'type_nom' => $item->type->nom_contenu ?? 'Format non renseigné',
+                'region_nom' => $item->region->nom_region ?? 'Territoire non renseigné',
                 'date_str' => $item->date_creation ? $item->date_creation->format('d M Y') : '',
-                'vues' => $item->nombre_vues ?? 0,
-                'auteur_nom' => trim(($item->auteur->prenom ?? '') . ' ' . ($item->auteur->nom ?? '')) ?: 'Danxomè',
-                'image' => $img ? Storage::url($img->chemin) : asset('images/culture/abomey.jpg'),
+                'vues' => $item->views_count ?? 0,
+                'auteur_nom' => trim(($item->auteur->prenom ?? '') . ' ' . ($item->auteur->nom ?? '')) ?: 'Auteur non renseigné',
+                'image' => $img?->url ?? asset('images/culture-beninoise.jpg'),
                 'excerpt' => Str::limit(strip_tags($item->texte), 175),
                 'url' => route('contenus.show', $item),
                 'premium' => (bool) ($item->premium ?? false),
             ];
         });
 
-        $mergedRecent = $realRecent->concat($staticStories)->take(4);
-        $lead = $mergedRecent->first();
-        $feedContents = $mergedRecent->skip(1)->take(3);
+        $lead = $realRecent->first();
+        $feedContents = $realRecent->skip(1)->take(3);
 
-        // Normalisation des contenus populaires + complétion statique jusqu'à 3 éléments
-        $staticPopular = collect([
-            (object)[
-                'titre' => 'Les rythmes Sakpata et Zangbeto : gardiens nocturnes de Porto-Novo',
-                'type_nom' => 'Musique & Rites',
-                'vues' => 3420,
-                'premium' => true,
-                'auteur_nom' => 'Adjovi Akplogan',
-                'image' => asset('images/culture-beninoise.jpg'),
-                'excerpt' => 'Au cœur des quartiers historiques d’Adjatchè, les tambours parlent encore la langue des anciens rois.',
-                'url' => route('showcase.recit', 'rythmes-sakpata-zangbeto'),
-            ],
-            (object)[
-                'titre' => 'L’art de l’igname pilée et des sauces royales du Sud-Bénin',
-                'type_nom' => 'Gastronomie',
-                'vues' => 2870,
-                'auteur_nom' => 'Bénédicte Sodjinou',
-                'image' => asset('images/connexion-culture-beninoise.jpg'),
-                'excerpt' => 'De la récolte célébrée à Savalou aux tables familiales de Cotonou, voyage culinaire au pays du goût.',
-                'url' => route('showcase.recit', 'igname-pilee-sauces-royales'),
-            ],
-            (object)[
-                'titre' => 'Parler Fon, Yoruba, Bariba et Ditammari : le Bénin des 50 langues',
-                'type_nom' => 'Langues',
-                'vues' => 2510,
-                'auteur_nom' => 'Tunde Adéwalé',
-                'image' => asset('images/culture/ouidah.jpg'),
-                'excerpt' => 'Comment les proverbes et chants oraux préservent la sagesse et l’humour de chaque communauté.',
-                'url' => route('showcase.recit', 'benin-50-langues'),
-            ],
-        ]);
-
-        $realPopular = ($contenusPopulaires ?? collect())->map(function ($item) {
+        $displayPopular = ($contenusPopulaires ?? collect())->map(function ($item) {
             $img = $item->medias->first(fn ($m) => strtolower($m->typeMedia->nom_media ?? '') === 'image');
-            return (object)[
+
+            return (object) [
                 'titre' => $item->titre,
-                'type_nom' => $item->type->nom_contenu ?? 'Récit',
-                'vues' => $item->views_count ?? $item->nombre_vues ?? 0,
-                'auteur_nom' => trim(($item->auteur->prenom ?? '') . ' ' . ($item->auteur->nom ?? '')) ?: 'Danxomè',
-                'image' => $img ? Storage::url($img->chemin) : asset('images/culture-beninoise.jpg'),
+                'type_nom' => $item->type->nom_contenu ?? 'Format non renseigné',
+                'vues' => $item->views_count ?? 0,
+                'auteur_nom' => trim(($item->auteur->prenom ?? '') . ' ' . ($item->auteur->nom ?? '')) ?: 'Auteur non renseigné',
+                'image' => $img?->url ?? asset('images/culture-beninoise.jpg'),
                 'excerpt' => Str::limit(strip_tags($item->texte), 100),
                 'url' => route('contenus.show', $item),
+                'premium' => (bool) ($item->premium ?? false),
             ];
         });
-        $displayPopular = $realPopular->concat($staticPopular)->take(3);
 
-        // Régions populaires + complétion statique
-        $staticRegions = collect([
-            (object)['nom' => 'Zou · Abomey', 'count' => 24, 'url' => route('showcase.territoire', 'zou-abomey')],
-            (object)['nom' => 'Atlantique · Ganvié & Allada', 'count' => 19, 'url' => route('showcase.territoire', 'atlantique-ganvie-allada')],
-            (object)['nom' => 'Littoral · Ouidah & Cotonou', 'count' => 31, 'url' => route('showcase.territoire', 'littoral-cotonou-ouidah')],
-            (object)['nom' => 'Atacora · Natitingou & Pendjari', 'count' => 15, 'url' => route('showcase.territoire', 'atacora-natitingou')],
-            (object)['nom' => 'Ouémé · Porto-Novo', 'count' => 22, 'url' => route('showcase.territoire', 'oueme-porto-novo')],
-            (object)['nom' => 'Borgou · Parakou & Nikki', 'count' => 14, 'url' => route('showcase.territoire', 'borgou-parakou-nikki')],
+        $displayRegions = ($popularRegions ?? collect())->map(fn ($region) => (object) [
+            'nom' => $region->nom_region,
+            'count' => $region->contenus_count ?? 0,
+            'url' => route('regions.show', $region),
         ]);
+        $homeVisuals = $realRecent->take(4);
 
-        $realRegions = ($popularRegions ?? collect())->map(fn ($r) => (object)[
-            'nom' => $r->nom_region,
-            'count' => $r->contenus_count ?? 0,
-            'url' => route('regions.show', $r),
-        ]);
-        $displayRegions = $realRegions->concat($staticRegions)->take(6);
-
-        $statContenus = max((int)($stats['contenus'] ?? 0), 48);
-        $statRegions = max((int)($stats['regions'] ?? 0), 12);
-        $statAuteurs = max((int)($stats['auteurs'] ?? 0), 18);
+        $statContenus = (int) ($stats['contenus'] ?? 0);
+        $statRegions = (int) ($stats['regions'] ?? 0);
+        $statAuteurs = (int) ($stats['auteurs'] ?? 0);
     @endphp
 
     {{-- 1. COUVERTURE ÉDITORIALE PLEIN ÉCRAN --}}
     <section class="cb-cover">
-        <video class="cb-cover__video" autoplay muted loop playsinline preload="metadata" poster="{{ asset('images/culture/ouidah.jpg') }}" aria-hidden="true" tabindex="-1">
-            <source src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Vaudou_%C3%A0_Ouidah_%283%29.webm" type="video/webm">
-        </video>
+        @if($heroVideo)
+            @php
+                $posterMedia = $heroVideo->contenu->medias->first(fn ($media) => strtolower($media->typeMedia->nom_media ?? '') === 'image');
+                $posterUrl = $posterMedia?->url ?? asset('images/culture-beninoise.jpg');
+            @endphp
+            @if($heroVideo->youtube_embed_url)
+                @php
+                    $youtubePlayerParams = http_build_query([
+                        'autoplay' => 1,
+                        'mute' => 1,
+                        'controls' => 0,
+                        'disablekb' => 1,
+                        'fs' => 0,
+                        'iv_load_policy' => 3,
+                        'playsinline' => 1,
+                        'rel' => 0,
+                        'enablejsapi' => 1,
+                        'origin' => request()->getSchemeAndHttpHost(),
+                        'autohide' => 1,
+                        'showinfo' => 0,
+                    ]);
+                @endphp
+                <iframe id="home-cover-youtube" class="cb-cover__video" src="{{ $heroVideo->youtube_embed_url }}?{{ $youtubePlayerParams }}" title="{{ $heroVideo->description ?? 'Vidéo du patrimoine béninois' }}" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media" aria-hidden="true" tabindex="-1"></iframe>
+            @else
+                <video class="cb-cover__video" autoplay muted loop playsinline preload="metadata" poster="{{ $posterUrl }}" aria-hidden="true" tabindex="-1">
+                    <source src="{{ $heroVideo->url }}">
+                </video>
+            @endif
+        @endif
         <div class="cb-cover__scrim" aria-hidden="true"></div>
 
         <div class="cb-container">
@@ -180,7 +111,7 @@
                     <div class="flex flex-wrap items-center gap-7 sm:gap-10 mt-10 pt-7 border-t border-white/15">
                         <div>
                             <div class="cb-serif text-3xl sm:text-4xl text-[#E5BA4E] leading-none tabular-nums">{{ $statContenus }}</div>
-                            <div class="text-[11px] uppercase tracking-[0.14em] text-white/70 mt-1.5">Récits publiés</div>
+                            <div class="text-[11px] uppercase tracking-[0.14em] text-white/70 mt-1.5">Publications</div>
                         </div>
                         <span class="h-8 w-px bg-white/15 hidden sm:block" aria-hidden="true"></span>
                         <div>
@@ -229,16 +160,14 @@
                         </div>
                     </article>
 
-                    {{-- Accès rapides repères --}}
+                    {{-- Accès rapides vers les territoires renseignés en base --}}
                     <div class="grid grid-cols-2 gap-3 mt-3">
-                        <a href="{{ route('showcase.territoire', 'zou-abomey') }}" class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md text-xs font-semibold text-white transition">
-                            <span>Abomey · UNESCO</span>
-                            <i class="fas fa-arrow-right text-[10px] text-[#E5BA4E]" aria-hidden="true"></i>
-                        </a>
-                        <a href="{{ route('showcase.recit', 'ouidah-cite-spirituelle') }}" class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md text-xs font-semibold text-white transition">
-                            <span>Ouidah · Mémoire</span>
-                            <i class="fas fa-arrow-right text-[10px] text-[#E5BA4E]" aria-hidden="true"></i>
-                        </a>
+                        @foreach($displayRegions->take(2) as $region)
+                            <a href="{{ $region->url }}" class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 backdrop-blur-md text-xs font-semibold text-white transition">
+                                <span>{{ $region->nom }}</span>
+                                <i class="fas fa-arrow-right text-[10px] text-[#E5BA4E]" aria-hidden="true"></i>
+                            </a>
+                        @endforeach
                     </div>
                 </div>
                 @endif
@@ -258,11 +187,7 @@
                         {{ $type->nom_contenu }}
                     </a>
                 @empty
-                    <a class="cb-pill" href="{{ route('contenus.index') }}">Patrimoine</a>
-                    <a class="cb-pill" href="{{ route('contenus.index') }}">Histoire &amp; Royaumes</a>
-                    <a class="cb-pill" href="{{ route('contenus.index') }}">Arts &amp; Musique</a>
-                    <a class="cb-pill" href="{{ route('contenus.index') }}">Langues nationales</a>
-                    <a class="cb-pill" href="{{ route('contenus.index') }}">Gastronomie</a>
+                    <span class="cb-pill">Aucun format renseigné</span>
                 @endforelse
                 <a class="cb-pill" href="{{ route('regions.index') }}">
                     <i class="fas fa-map-marker-alt text-[11px]" aria-hidden="true"></i> Par territoire
@@ -286,6 +211,7 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
                 {{-- Grand dossier à la une (7 colonnes) --}}
+                @if($lead)
                 <article class="lg:col-span-7 cb-card">
                     <a href="{{ $lead->url }}" class="cb-card__media block !aspect-[16/10]">
                         <img src="{{ $lead->image }}" alt="{{ $lead->titre }}">
@@ -313,6 +239,9 @@
                         </div>
                     </div>
                 </article>
+                @else
+                    <p class="lg:col-span-7 text-sm text-[var(--cb-muted)]">Aucun récit n’est encore publié.</p>
+                @endif
 
                 {{-- Liste éditoriale compacte (5 colonnes) --}}
                 <div class="lg:col-span-5 divide-y divide-[var(--cb-line)]">
@@ -354,6 +283,7 @@
                 </a>
             </div>
 
+            @if($displayPopular->isNotEmpty())
             <div class="grid grid-cols-1 md:grid-cols-3 gap-7">
                 @foreach($displayPopular as $index => $pop)
                     <article class="cb-card">
@@ -383,6 +313,9 @@
                     </article>
                 @endforeach
             </div>
+            @else
+                <p class="text-sm text-[var(--cb-muted)]">Les récits les plus lus apparaîtront après les premières lectures.</p>
+            @endif
         </div>
     </section>
 
@@ -395,39 +328,20 @@
                     <h2>Un patrimoine <em>pluriel et vivant.</em></h2>
                 </div>
                 <p class="text-sm text-[var(--cb-muted)] max-w-sm">
-                    Des palais royaux d’Abomey aux cités lacustres du Nokoué, chaque région préserve une mémoire singulière.
+                    Parcourez les publications et les territoires renseignés par leurs contributeurs.
                 </p>
             </div>
 
             <div class="cb-mosaic">
-                <a href="{{ route('regions.index') }}" class="cb-mosaic__tile cb-mosaic__tile--tall group">
-                    <img src="{{ asset('images/culture/abomey.jpg') }}" alt="Palais royaux d’Abomey" loading="lazy">
-                    <div class="cb-mosaic__caption">
-                        <span>Zou · Patrimoine UNESCO</span>
-                        <strong>Palais royaux d’Abomey</strong>
-                    </div>
-                </a>
-                <a href="{{ route('regions.index') }}" class="cb-mosaic__tile group">
-                    <img src="{{ asset('images/culture/ganvie.jpg') }}" alt="Ganvié sur le lac Nokoué" loading="lazy">
-                    <div class="cb-mosaic__caption">
-                        <span>Atlantique</span>
-                        <strong>Cité de Ganvié</strong>
-                    </div>
-                </a>
-                <a href="{{ route('regions.index') }}" class="cb-mosaic__tile group">
-                    <img src="{{ asset('images/culture/ouidah.jpg') }}" alt="Porte du non-retour à Ouidah" loading="lazy">
-                    <div class="cb-mosaic__caption">
-                        <span>Littoral</span>
-                        <strong>Mémoire de Ouidah</strong>
-                    </div>
-                </a>
-                <a href="{{ route('regions.index') }}" class="cb-mosaic__tile cb-mosaic__tile--wide group">
-                    <img src="{{ asset('images/culture/pendjari.jpg') }}" alt="Parc national de la Pendjari" loading="lazy">
-                    <div class="cb-mosaic__caption">
-                        <span>Atacora · Nature &amp; Savanes</span>
-                        <strong>Parc national de la Pendjari</strong>
-                    </div>
-                </a>
+                @foreach($homeVisuals as $index => $visual)
+                    <a href="{{ $visual->url }}" class="cb-mosaic__tile {{ $index === 0 ? 'cb-mosaic__tile--tall' : ($index === 3 ? 'cb-mosaic__tile--wide' : '') }} group">
+                        <img src="{{ $visual->image }}" alt="{{ $visual->titre }}" loading="lazy">
+                        <div class="cb-mosaic__caption">
+                            <span>{{ $visual->region_nom }} · {{ $visual->type_nom }}</span>
+                            <strong>{{ $visual->titre }}</strong>
+                        </div>
+                    </a>
+                @endforeach
             </div>
         </div>
     </section>
@@ -441,41 +355,35 @@
                     <h2>Langues, proverbes <em>et repères.</em></h2>
                 </div>
                 <p class="text-sm text-[var(--cb-muted)] max-w-sm">
-                    Plus de 50 langues vivantes portent l’histoire, la poésie et les savoirs du pays.
+                    Les langues vivantes portent l’histoire, la poésie et les savoirs du pays.
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-7 shadow-[var(--cb-shadow-sm)]">
-                    <span class="text-xs font-extrabold uppercase tracking-widest text-[var(--cb-clay)] dark:text-[#E5BA4E]">Fongbé · Sud-Bénin</span>
-                    <blockquote class="cb-serif text-2xl leading-snug text-[var(--cb-ink)] my-4">
-                        « Alɔ ɖokpó nɔ́n gán xwé á. »
-                    </blockquote>
-                    <p class="text-sm text-[var(--cb-muted)] leading-relaxed">
-                        Une seule main ne peut pas couvrir le toit de la maison — la force d’une communauté naît de l’entraide.
-                    </p>
+            @if($proverbes->isNotEmpty())
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    @foreach($proverbes as $proverbe)
+                        <article class="rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-7 shadow-[var(--cb-shadow-sm)]">
+                            <span class="text-xs font-extrabold uppercase tracking-widest text-[var(--cb-clay)] dark:text-[#E5BA4E]">
+                                {{ $proverbe->langue->nom_langue }}
+                                @if($proverbe->region)
+                                    · {{ $proverbe->region->nom_region }}
+                                @endif
+                            </span>
+                            <blockquote class="cb-serif text-2xl leading-snug text-[var(--cb-ink)] my-4">
+                                « {{ $proverbe->texte }} »
+                            </blockquote>
+                            <p class="text-sm text-[var(--cb-muted)] leading-relaxed">
+                                {{ $proverbe->traduction }}
+                                @if($proverbe->explication)
+                                    — {{ $proverbe->explication }}
+                                @endif
+                            </p>
+                        </article>
+                    @endforeach
                 </div>
-
-                <div class="rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-7 shadow-[var(--cb-shadow-sm)]">
-                    <span class="text-xs font-extrabold uppercase tracking-widest text-[var(--cb-clay)] dark:text-[#E5BA4E]">Yorùbá · Plateau &amp; Ouémé</span>
-                    <blockquote class="cb-serif text-2xl leading-snug text-[var(--cb-ink)] my-4">
-                        « Ọ̀rọ̀ kì í tán lẹ́nu àgbà. »
-                    </blockquote>
-                    <p class="text-sm text-[var(--cb-muted)] leading-relaxed">
-                        La parole sage ne s’épuise jamais dans la bouche des anciens — la mémoire orale reste notre première bibliothèque.
-                    </p>
-                </div>
-
-                <div class="rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-7 shadow-[var(--cb-shadow-sm)]">
-                    <span class="text-xs font-extrabold uppercase tracking-widest text-[var(--cb-clay)] dark:text-[#E5BA4E]">Baatonum · Borgou</span>
-                    <blockquote class="cb-serif text-2xl leading-snug text-[var(--cb-ink)] my-4">
-                        « Gàbà gèé n’yɛ̀ tɔ́nɔ́. »
-                    </blockquote>
-                    <p class="text-sm text-[var(--cb-muted)] leading-relaxed">
-                        Celui qui écoute la rivière connaît la saison des pluies — observer la nature guide chaque geste du quotidien.
-                    </p>
-                </div>
-            </div>
+            @else
+                <p class="text-sm text-[var(--cb-muted)]">Les proverbes publiés apparaîtront ici.</p>
+            @endif
         </div>
     </section>
 
@@ -498,11 +406,12 @@
                     </div>
                     <div class="flex items-center gap-4 pt-6 border-t border-[var(--cb-line)]">
                         <span class="cb-serif text-5xl text-[var(--cb-clay)] dark:text-[#E5BA4E] leading-none">{{ $statRegions }}</span>
-                        <span class="text-xs uppercase tracking-widest text-[var(--cb-muted)] leading-snug">territoires<br>documentés</span>
+                        <span class="text-xs uppercase tracking-widest text-[var(--cb-muted)] leading-snug">territoires<br>répertoriés</span>
                     </div>
                 </div>
 
-                <div class="lg:col-span-7">
+            <div class="lg:col-span-7">
+                @if($displayRegions->isNotEmpty())
                     @foreach($displayRegions as $index => $region)
                         <a href="{{ $region->url }}" class="cb-territory-row">
                             <span class="cb-territory-row__num">{{ sprintf('%02d', $index + 1) }}</span>
@@ -511,6 +420,9 @@
                             <i class="fas fa-arrow-right text-xs opacity-60" aria-hidden="true"></i>
                         </a>
                     @endforeach
+                @else
+                    <p class="text-sm text-[var(--cb-muted)]">Les territoires apparaîtront ici dès qu’ils seront renseignés.</p>
+                @endif
                 </div>
             </div>
         </div>
@@ -546,3 +458,41 @@
     </section>
 </div>
 @endsection
+
+@if($heroVideo && $heroVideo->youtube_embed_url)
+@push('scripts')
+<script>
+(() => {
+    const startBackgroundPlayer = () => {
+        const iframe = document.getElementById('home-cover-youtube');
+        if (!iframe || !window.YT?.Player) return;
+
+        new window.YT.Player(iframe, {
+            events: {
+                onReady: event => {
+                    event.target.mute();
+                    event.target.playVideo();
+                },
+                onStateChange: event => {
+                    if (event.data === window.YT.PlayerState.ENDED) {
+                        event.target.seekTo(0);
+                        event.target.playVideo();
+                    }
+                }
+            }
+        });
+    };
+
+    if (window.YT?.Player) {
+        startBackgroundPlayer();
+    } else {
+        window.onYouTubeIframeAPIReady = startBackgroundPlayer;
+        const apiScript = document.createElement('script');
+        apiScript.src = 'https://www.youtube.com/iframe_api';
+        apiScript.async = true;
+        document.head.append(apiScript);
+    }
+})();
+</script>
+@endpush
+@endif

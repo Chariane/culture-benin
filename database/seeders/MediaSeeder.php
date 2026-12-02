@@ -28,12 +28,15 @@ class MediaSeeder extends Seeder
         $idLangue = $langue ? $langue->id_langue : 1;
 
         foreach ($contenus as $contenu) {
-            Media::create([
+            Media::firstOrCreate([
+                'id_contenu' => $contenu->id_contenu,
                 'id_type_media' => $idTypeImage,
+                'id_langue' => $idLangue,
+            ], [
                 // 'nom_fichier' n'existe pas dans la base
                 'chemin' => 'images/culture-beninoise.jpg', // Renommé 'chemin_fichier' -> 'chemin'
                 'id_contenu' => $contenu->id_contenu,
-                'id_langue' => $idLangue
+                'id_langue' => $idLangue,
             ]);
         }
     }

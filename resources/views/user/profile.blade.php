@@ -21,7 +21,7 @@
                     <div class="relative mx-auto w-48 h-48 mb-6">
                         <div class="w-full h-full rounded-2xl overflow-hidden border-4 border-white shadow-lg">
                             @if($user->photo)
-                                <img src="{{ Storage::url($user->photo) }}" 
+                                <img src="{{ $user->photo_url }}"
                                      alt="{{ $user->nom }} {{ $user->prenom }}"
                                      class="w-full h-full object-cover"
                                      onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjNGY0NmU1Ii8+CjxwYXRoIGQ9Ik0xMDAgMTEwQzExMi42NTQgMTEwIDEyMiAxMDAuNjU0IDEyMiA4OEMxMjIgNzUuMzQ1OCAxMTIuNjU0IDY2IDEwMCA2NkM4Ny4zNDU4IDY2IDc4IDc1LjM0NTggNzggODhDNzggMTAwLjY1NCA4Ny4zNDU4IDExMCAxMDAgMTEwWiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTEwMCAxMjVDNzguODc1IDEyNSA2MiAxMzkuNDQ4IDYyIDE1N0gxMDBIMTM4QzEzOCAxMzkuNDQ4IDEyMS4xMjUgMTI1IDEwMCAxMjVaIiBmaWxsPSJ3aGl0ZSIvPgo8L3N2Zz4K'">
@@ -33,7 +33,7 @@
                                 </div>
                             @endif
                         </div>
-                        
+
                         <!-- Badge de statut -->
                         <div class="absolute -bottom-2 -right-2 w-16 h-16 rounded-full bg-gradient-to-r from-green-400 to-green-500 flex items-center justify-center border-4 border-white shadow-lg">
                             <i class="fas fa-user-check text-white text-xl"></i>
@@ -46,7 +46,7 @@
                             {{ $user->prenom }} {{ $user->nom }}
                         </h2>
                         <p class="text-gray-600 mb-3">{{ $user->email }}</p>
-                        
+
                         @if($user->role)
                         <span class="inline-block bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium">
                             <i class="fas fa-user-tag mr-1"></i>
@@ -139,9 +139,9 @@
                                     <i class="fas fa-user mr-2 text-primary"></i>
                                     Nom
                                 </label>
-                                <input type="text" 
-                                       id="nom" 
-                                       name="nom" 
+                                <input type="text"
+                                       id="nom"
+                                       name="nom"
                                        value="{{ old('nom', $user->nom) }}"
                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
                                        required>
@@ -153,9 +153,9 @@
                                     <i class="fas fa-user mr-2 text-primary"></i>
                                     Prénom
                                 </label>
-                                <input type="text" 
-                                       id="prenom" 
-                                       name="prenom" 
+                                <input type="text"
+                                       id="prenom"
+                                       name="prenom"
                                        value="{{ old('prenom', $user->prenom) }}"
                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
                                        required>
@@ -167,9 +167,9 @@
                                     <i class="fas fa-envelope mr-2 text-primary"></i>
                                     Adresse email
                                 </label>
-                                <input type="email" 
-                                       id="email" 
-                                       name="email" 
+                                <input type="email"
+                                       id="email"
+                                       name="email"
                                        value="{{ old('email', $user->email) }}"
                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors"
                                        required>
@@ -181,9 +181,9 @@
                                     <i class="fas fa-birthday-cake mr-2 text-primary"></i>
                                     Date de naissance
                                 </label>
-                                <input type="date" 
-                                       id="date_naissance" 
-                                       name="date_naissance" 
+                                <input type="date"
+                                       id="date_naissance"
+                                       name="date_naissance"
                                        value="{{ old('date_naissance', $user->date_naissance ? \Carbon\Carbon::parse($user->date_naissance)->format('Y-m-d') : '') }}"
                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors">
                             </div>
@@ -194,8 +194,8 @@
                                     <i class="fas fa-venus-mars mr-2 text-primary"></i>
                                     Sexe
                                 </label>
-                                <select id="sexe" 
-                                        name="sexe" 
+                                <select id="sexe"
+                                        name="sexe"
                                         class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors">
                                     <option value="">Sélectionner...</option>
                                     <option value="M" {{ old('sexe', $user->sexe) == 'M' ? 'selected' : '' }}>Masculin</option>
@@ -209,12 +209,12 @@
                                     <i class="fas fa-language mr-2 text-primary"></i>
                                     Langue préférée
                                 </label>
-                                <select id="id_langue" 
-                                        name="id_langue" 
+                                <select id="id_langue"
+                                        name="id_langue"
                                         class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary/30 focus:border-primary transition-colors">
                                     <option value="">Sélectionner une langue...</option>
                                     @foreach($langues as $langue)
-                                    <option value="{{ $langue->id_langue }}" 
+                                    <option value="{{ $langue->id_langue }}"
                                             {{ old('id_langue', $user->id_langue) == $langue->id_langue ? 'selected' : '' }}>
                                         {{ $langue->nom_langue }}
                                     </option>
@@ -228,13 +228,13 @@
                                     <i class="fas fa-camera mr-2 text-primary"></i>
                                     Photo de profil
                                 </label>
-                                
+
                                 <div class="flex flex-col md:flex-row items-start md:items-center gap-6">
                                     <!-- Aperçu actuel -->
                                     <div class="flex-shrink-0">
                                         <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-gray-300">
                                             @if($user->photo)
-                                                <img src="{{ Storage::url($user->photo) }}" 
+                                                <img src="{{ $user->photo_url }}"
                                                      alt="Photo actuelle"
                                                      class="w-full h-full object-cover">
                                             @else
@@ -258,20 +258,20 @@
                                                     </p>
                                                     <p class="text-xs text-gray-500">PNG, JPG, WEBP (MAX. 2MB)</p>
                                                 </div>
-                                                <input id="photo" 
-                                                       name="photo" 
-                                                       type="file" 
-                                                       class="hidden" 
+                                                <input id="photo"
+                                                       name="photo"
+                                                       type="file"
+                                                       class="hidden"
                                                        accept="image/*">
                                             </label>
                                         </div>
-                                        
+
                                         <!-- Aperçu de la nouvelle image -->
                                         <div id="photo-preview" class="mt-3 hidden">
                                             <p class="text-sm text-gray-600 mb-2">Nouvelle photo :</p>
                                             <div class="w-24 h-24 rounded-full overflow-hidden border-2 border-primary">
-                                                <img id="photo-preview-image" 
-                                                     class="w-full h-full object-cover" 
+                                                <img id="photo-preview-image"
+                                                     class="w-full h-full object-cover"
                                                      alt="Aperçu">
                                             </div>
                                         </div>
@@ -286,15 +286,15 @@
                                 <i class="fas fa-info-circle mr-2"></i>
                                 Tous les champs marqués d'un <span class="text-red-500">*</span> sont obligatoires
                             </div>
-                            
+
                             <div class="flex gap-4">
-                                <a href="{{ route('home') }}" 
+                                <a href="{{ route('home') }}"
                                    class="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors">
                                     <i class="fas fa-times mr-2"></i>
                                     Annuler
                                 </a>
-                                
-                                <button type="submit" 
+
+                                <button type="submit"
                                         class="px-6 py-3 bg-gradient-to-r from-primary to-secondary text-white rounded-lg font-medium hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5">
                                     <i class="fas fa-save mr-2"></i>
                                     Enregistrer les modifications
@@ -312,7 +312,7 @@
                             Zone dangereuse
                         </h3>
                     </div>
-                    
+
                     <div class="p-6">
                         <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                             <div>
@@ -322,8 +322,8 @@
                                     Cette action est irréversible. Veuillez être certain avant de continuer.
                                 </p>
                             </div>
-                            
-                            <button type="button" 
+
+                            <button type="button"
                                     onclick="confirmDelete()"
                                     class="px-6 py-3 bg-red-500 text-white rounded-lg font-medium hover:bg-red-600 transition-colors whitespace-nowrap">
                                 <i class="fas fa-trash-alt mr-2"></i>
@@ -349,30 +349,30 @@
                 Cette action est définitive. Toutes vos données seront perdues.
             </p>
         </div>
-        
+
         <form method="POST" action="{{ route('profile.destroy') }}" id="deleteForm">
             @csrf
             @method('DELETE')
-            
+
             <div class="mb-6">
                 <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
                     Confirmez votre mot de passe pour continuer
                 </label>
-                <input type="password" 
-                       id="password" 
-                       name="password" 
+                <input type="password"
+                       id="password"
+                       name="password"
                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-300 focus:border-red-500"
                        placeholder="Votre mot de passe actuel"
                        required>
             </div>
-            
+
             <div class="flex gap-3">
-                <button type="button" 
+                <button type="button"
                         onclick="closeDeleteModal()"
                         class="flex-1 px-4 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors">
                     Annuler
                 </button>
-                <button type="submit" 
+                <button type="submit"
                         class="flex-1 px-4 py-3 bg-red-500 text-white rounded-lg font-medium hover:bg-red-600 transition-colors">
                     Supprimer définitivement
                 </button>
@@ -389,7 +389,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const photoInput = document.getElementById('photo');
     const photoPreview = document.getElementById('photo-preview');
     const photoPreviewImage = document.getElementById('photo-preview-image');
-    
+
     if (photoInput) {
         photoInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
@@ -403,7 +403,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-    
+
     // Validation du formulaire
     const form = document.querySelector('form');
     if (form) {

@@ -45,7 +45,9 @@ class LectureController extends Controller
             ],
             [
                 'date' => now(),
-                'completed' => true,
+                'progression' => 100,
+                'termine' => true,
+                'derniere_lecture' => now(),
             ]
         );
         
@@ -69,9 +71,10 @@ class LectureController extends Controller
         $user = Auth::user();
         
         $inProgress = View::where('id_utilisateur', $user->id_utilisateur)
-            ->where('completed', false)
+            ->where('termine', false)
+            ->where('progression', '>', 0)
             ->with('contenu')
-            ->orderBy('date', 'desc')
+            ->orderByDesc('derniere_lecture')
             ->take(5)
             ->get();
             
@@ -84,6 +87,7 @@ class LectureController extends Controller
         
         return \App\Models\Paiement::where('id_contenu', $contenuId)
             ->where('id_lecteur', $user->id_utilisateur)
+            ->where('statut', 'success')
             ->exists();
     }
     
@@ -98,7 +102,7 @@ class LectureController extends Controller
             ],
             [
                 'date' => now(),
-                'last_read_at' => now(),
+                'derniere_lecture' => now(),
             ]
         );
     }
@@ -109,7 +113,7 @@ class LectureController extends Controller
         foreach ($medias as $media) {
             $urls[] = [
                 'type' => $media->typeMedia->nom_media ?? 'unknown',
-                'url' => asset('storage/' . $media->chemin),
+                'url' => $media->url,
                 'id' => $media->id_media,
             ];
         }
@@ -124,6 +128,6 @@ class LectureController extends Controller
             ->where('id_contenu', $contenuId)
             ->first();
             
-        return $view ? ($view->progress ?? 0) : 0;
+        return $view ? ($view->progression ?? 0) : 0;
     }
 }

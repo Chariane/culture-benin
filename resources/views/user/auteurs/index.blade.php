@@ -3,42 +3,9 @@
 @section('title', 'Nos Auteurs — Danxomè')
 
 @section('content')
-@php
-    $staticAuteurs = collect([
-        (object)['nom_complet' => 'Sènakpon Houngbédji', 'langue' => 'Fongbé', 'count' => 14, 'since' => '03/2025', 'photo' => asset('male.jpg'), 'url' => route('showcase.auteur', 'senakpon-houngbedji')],
-        (object)['nom_complet' => 'Afiavi Glèlè', 'langue' => 'Fongbé · Goun', 'count' => 11, 'since' => '05/2025', 'photo' => asset('female.jpg'), 'url' => route('showcase.auteur', 'afiavi-glele')],
-        (object)['nom_complet' => 'Kouagou N’Tcha', 'langue' => 'Ditammari', 'count' => 9, 'since' => '07/2025', 'photo' => asset('male.jpg'), 'url' => route('showcase.auteur', 'kouagou-ntcha')],
-        (object)['nom_complet' => 'Bénédicte Sodjinou', 'langue' => 'Yorùbá', 'count' => 16, 'since' => '02/2025', 'photo' => asset('female.jpg'), 'url' => route('showcase.auteur', 'benedicte-sodjinou')],
-    ]);
-
-    $realAuteurs = $auteurs->map(function ($auteur) {
-        $photoUrl = null;
-        if ($auteur->photo && file_exists(public_path('storage/photos/' . basename($auteur->photo)))) {
-            $photoUrl = asset('storage/photos/' . basename($auteur->photo));
-        } elseif ($auteur->sexe === 'Homme') {
-            $photoUrl = asset('male.jpg');
-        } elseif ($auteur->sexe === 'Femme') {
-            $photoUrl = asset('female.jpg');
-        } else {
-            $photoUrl = asset('images/default-avatar.png');
-        }
-
-        return (object)[
-            'nom_complet' => $auteur->prenom . ' ' . $auteur->nom,
-            'langue' => $auteur->langue->nom_langue ?? 'Français · Bénin',
-            'count' => $auteur->contenus_count ?? 0,
-            'since' => $auteur->created_at ? $auteur->created_at->format('m/Y') : '2026',
-            'photo' => $photoUrl,
-            'url' => route('auteurs.show', $auteur),
-        ];
-    });
-
-    $displayAuteurs = $realAuteurs->isNotEmpty() ? $realAuteurs : $staticAuteurs;
-@endphp
-
 {{-- Hero Auteurs --}}
 <section class="cb-page-hero">
-    <img src="{{ asset('images/culture/pendjari.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
+    <img src="{{ $heroMedia?->url ?? asset('images/culture-beninoise.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
     <div class="cb-page-hero__scrim" aria-hidden="true"></div>
     <div class="cb-container">
         <nav class="flex items-center gap-2 text-xs font-medium text-white/75 mb-6" aria-label="Fil d’Ariane">
@@ -57,15 +24,15 @@
             </div>
             <div class="lg:col-span-5 grid grid-cols-3 gap-3">
                 <div class="cb-page-hero__stat">
-                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ max($stats['total_auteurs'] ?? 0, 18) }}</div>
+                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ $stats['total_auteurs'] ?? 0 }}</div>
                     <div class="text-[11px] uppercase tracking-wider text-white/80 mt-1">Inscrits</div>
                 </div>
                 <div class="cb-page-hero__stat">
-                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ max($stats['total_contenus'] ?? 0, 48) }}</div>
+                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ $stats['total_contenus'] ?? 0 }}</div>
                     <div class="text-[11px] uppercase tracking-wider text-white/80 mt-1">Récits</div>
                 </div>
                 <div class="cb-page-hero__stat">
-                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ max($stats['auteurs_actifs'] ?? 0, 12) }}</div>
+                    <div class="cb-serif text-3xl text-[#E5BA4E] tabular-nums">{{ $stats['auteurs_actifs'] ?? 0 }}</div>
                     <div class="text-[11px] uppercase tracking-wider text-white/80 mt-1">Actifs</div>
                 </div>
             </div>
@@ -115,10 +82,10 @@
 
         {{-- Grille des auteurs --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            @foreach($displayAuteurs as $auteur)
+            @foreach($auteurs as $auteur)
                 <article class="cb-card text-center">
                     <div class="pt-7 pb-2 px-5 flex justify-center">
-                        <img src="{{ $auteur->photo }}"
+                        <img src="{{ $auteur->photo_url }}"
                              alt="{{ $auteur->nom_complet }}"
                              class="w-24 h-24 rounded-full object-cover border-2 border-[var(--cb-gold)] shadow-sm">
                     </div>
@@ -129,23 +96,26 @@
                                 {{ $auteur->nom_complet }}
                             </h3>
                             <p class="text-xs font-medium text-[var(--cb-muted)] mt-1">
-                                <i class="fas fa-language mr-1 text-[var(--cb-gold)]"></i>{{ $auteur->langue }}
+                                <i class="fas fa-language mr-1 text-[var(--cb-gold)]"></i>{{ $auteur->langue->nom_langue ?? '—' }}
                             </p>
+                            @if($auteur->biographie)
+                                <p class="text-sm text-[var(--cb-muted)] mt-3">{{ Str::limit($auteur->biographie, 115) }}</p>
+                            @endif
 
                             <div class="flex items-center justify-center gap-6 my-5 py-3 border-y border-[var(--cb-line)]">
                                 <div>
-                                    <div class="cb-serif text-2xl text-[var(--cb-forest)] dark:text-[#E5BA4E]">{{ $auteur->count }}</div>
+                                    <div class="cb-serif text-2xl text-[var(--cb-forest)] dark:text-[#E5BA4E]">{{ $auteur->contenus_count }}</div>
                                     <div class="text-[11px] uppercase tracking-wider text-[var(--cb-muted)]">Récits</div>
                                 </div>
                                 <div class="h-7 w-px bg-[var(--cb-line)]"></div>
                                 <div>
-                                    <div class="text-xs font-semibold text-[var(--cb-ink-soft)]">{{ $auteur->since }}</div>
+                                    <div class="text-xs font-semibold text-[var(--cb-ink-soft)]">{{ $auteur->created_at?->format('m/Y') ?? '—' }}</div>
                                     <div class="text-[11px] uppercase tracking-wider text-[var(--cb-muted)]">Membre</div>
                                 </div>
                             </div>
                         </div>
 
-                        <a href="{{ $auteur->url }}" class="cb-btn cb-btn--sm cb-btn--ghost w-full">
+                        <a href="{{ route('auteurs.show', $auteur) }}" class="cb-btn cb-btn--sm cb-btn--ghost w-full">
                             Voir le profil <i class="fas fa-arrow-right text-[11px]"></i>
                         </a>
                     </div>
@@ -155,7 +125,7 @@
 
         @if($auteurs->hasPages())
             <div class="pt-4">
-                {{ $auteurs->links('vendor.pagination.custom') }}
+                {{ $auteurs->links() }}
             </div>
         @endif
     </div>

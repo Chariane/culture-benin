@@ -49,6 +49,7 @@ class UtilisateurController extends Controller
 
     // 📌 Date d'inscription auto
     $validated['date_inscription'] = now();
+    $validated['slug'] = Utilisateur::slugForName(trim($validated['prenom'] . ' ' . $validated['nom']));
 
     // 📌 Création
     Utilisateur::create($validated);
@@ -106,6 +107,7 @@ class UtilisateurController extends Controller
         $validated['photo'] = $request->file('photo')->store('photos', 'public');
     }
 
+    $validated['slug'] = Utilisateur::slugForName(trim($validated['prenom'] . ' ' . $validated['nom']), $utilisateur->id_utilisateur);
     $utilisateur->update($validated);
 
     return redirect()->route('admin.utilisateurs.index')

@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\TypeContenuController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\ParlerController;
 use App\Http\Controllers\Admin\AvisController;
+use App\Http\Controllers\Admin\ProverbeController;
 
 Route::prefix('admin')->name('admin.')
 ->middleware([
@@ -55,12 +56,12 @@ Route::prefix('admin')->name('admin.')
     Route::resource('roles', RoleController::class);
     Route::resource('type_contenus', TypeContenuController::class);
     Route::resource('type_medias', TypeMediaController::class);
-    Route::delete('/utilisateurs/{id}/delete-photo', 
+    Route::delete('/utilisateurs/{id}/delete-photo',
         [UtilisateurController::class, 'deletePhoto']
     )->name('utilisateurs.deletePhoto');
     Route::resource('utilisateurs', UtilisateurController::class);
 
-    
+
 
     /*
     |--------------------------------------------------------------------------
@@ -90,5 +91,7 @@ Route::prefix('admin')->name('admin.')
         Route::get('/', [AvisController::class, 'index'])->name('index');
         Route::delete('/{id}', [AvisController::class, 'destroy'])->name('destroy');
     });
+
+    Route::resource('proverbes', ProverbeController::class)->except(['show']);
 
 });

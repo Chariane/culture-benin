@@ -246,7 +246,7 @@
             
             <!-- Pagination -->
             <div class="mt-8">
-                {{ $favoris->links('vendor.pagination.tailwind') }}
+                {{ $favoris->links() }}
             </div>
         @else
             <div class="text-center py-12">

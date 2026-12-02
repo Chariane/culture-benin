@@ -12,7 +12,7 @@ class RegionController extends Controller
 {
     public function index()
     {
-        $regions = Region::withCount('contenus')
+        $regions = Region::withCount(['contenus' => fn ($query) => $query->where('statut', 'Bon')])
             ->orderBy('nom_region')
             ->paginate(12);
 
@@ -25,14 +25,17 @@ class RegionController extends Controller
 
     public function show($id)
     {
-        $region = Region::with(['langues', 'contenus.auteur'])
-            ->withCount('contenus')
+        $region = Region::with([
+            'langues',
+            'contenus' => fn ($query) => $query->where('statut', 'Bon')->with('auteur'),
+        ])
+            ->withCount(['contenus' => fn ($query) => $query->where('statut', 'Bon')])
             ->findOrFail($id);
 
         // Récupérer les contenus populaires de cette région
         $popularContents = Contenu::where('id_region', $id)
             ->where('statut', 'Bon')
-            ->with(['auteur', 'type', 'medias'])
+            ->with(['auteur', 'type', 'medias.typeMedia'])
             ->withCount(['views', 'likes', 'commentaires'])
             ->orderBy('views_count', 'desc')
             ->take(6)
@@ -41,23 +44,29 @@ class RegionController extends Controller
         // Récupérer les contenus récents
         $recentContents = Contenu::where('id_region', $id)
             ->where('statut', 'Bon')
-            ->with(['auteur', 'type', 'medias'])
+            ->with(['auteur', 'type', 'medias.typeMedia'])
             ->orderBy('date_creation', 'desc')
             ->take(12)
             ->get();
 
+        $heroImage = $recentContents
+            ->flatMap(fn ($content) => $content->medias)
+            ->first(fn ($media) => strtolower($media->typeMedia->nom_media ?? '') === 'image');
+
         // Statistiques
+        $publishedContents = $region->contenus->where('statut', 'Bon');
         $stats = [
             'total_contents' => $region->contenus_count,
             'languages' => $region->langues->count(),
-            'authors' => $region->contenus->pluck('id_auteur')->unique()->count(),
-            'premium_contents' => $region->contenus->where('premium', true)->count(),
+            'authors' => $publishedContents->pluck('id_auteur')->unique()->count(),
+            'premium_contents' => $publishedContents->where('premium', true)->count(),
         ];
 
         return view('user.regions.show', [
             'region' => $region,
             'popularContents' => $popularContents,
             'recentContents' => $recentContents,
+            'heroImage' => $heroImage,
             'stats' => $stats,
             'similarRegions' => $this->getSimilarRegions($region),
         ]);
@@ -69,7 +78,7 @@ class RegionController extends Controller
 
         $contents = Contenu::where('id_region', $id)
             ->where('statut', 'Bon')
-            ->with(['auteur', 'type', 'medias'])
+            ->with(['auteur', 'type', 'medias.typeMedia'])
             ->orderBy('date_creation', 'desc')
             ->paginate(20);
 

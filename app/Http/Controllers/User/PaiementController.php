@@ -6,6 +6,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\Contenu;
 use App\Models\Paiement;
+use Illuminate\Http\Client\Response as HttpResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -120,30 +121,33 @@ class PaiementController extends Controller
                 ];
             }
             
-            Log::info('Données transaction FedaPay', $transactionData);
+            Log::info('Création transaction FedaPay', [
+                'id_contenu' => $contenu->id_contenu,
+                'id_lecteur' => $user->id_utilisateur,
+                'montant' => $transactionData['amount'],
+            ]);
             
             // 1. Créer la transaction sur FedaPay
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $secretKey,
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
-            ])->withoutVerifying()
-              ->timeout(30)
+            ])->timeout(30)
               ->post($apiUrl . '/transactions', $transactionData);
             
             $status = $response->status();
             $body = $response->body();
             
-            Log::info('Réponse FedaPay brute', ['body' => $body]);
+            Log::info('Réponse FedaPay reçue', ['status' => $status]);
             
             if (!$response->successful()) {
-                throw new \Exception('Erreur FedaPay (HTTP ' . $status . '): ' . $body);
+                throw new \Exception($this->fedapayFailureMessage($response, 'Création de transaction refusée'));
             }
             
             $jsonResponse = $response->json();
             
             if (!isset($jsonResponse['v1/transaction']['id'])) {
-                Log::error('Structure de réponse FedaPay invalide', $jsonResponse);
+                Log::error('Structure de réponse FedaPay invalide', ['response_keys' => array_keys($jsonResponse)]);
                 throw new \Exception('Réponse FedaPay invalide: Structure de transaction manquante');
             }
             
@@ -156,11 +160,10 @@ class PaiementController extends Controller
             $tokenResponse = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $secretKey,
                 'Content-Type' => 'application/json',
-            ])->withoutVerifying()
-              ->post($apiUrl . '/transactions/' . $transactionId . '/token');
+            ])->post($apiUrl . '/transactions/' . $transactionId . '/token');
             
             if (!$tokenResponse->successful()) {
-                throw new \Exception('Erreur génération token: ' . $tokenResponse->body());
+                throw new \Exception($this->fedapayFailureMessage($tokenResponse, 'Génération du lien de paiement refusée'));
             }
             
             $tokenJson = $tokenResponse->json();
@@ -188,9 +191,7 @@ class PaiementController extends Controller
                     Log::info("Test de l'URL: {$type} - {$url}");
                     
                     // Test HEAD request rapide
-                    $testResponse = Http::timeout(5)
-                        ->withoutVerifying()
-                        ->head($url);
+                    $testResponse = Http::timeout(5)->head($url);
                     
                     $statusCode = $testResponse->status();
                     Log::info("Statut HTTP pour {$type}: {$statusCode}");
@@ -214,10 +215,8 @@ class PaiementController extends Controller
             }
             
             Log::info('URL de checkout sélectionnée', [
-                'checkout_url' => $checkoutUrl,
                 'type' => $workingUrlType,
                 'transaction_id' => $transactionId,
-                'token_preview' => substr($token, 0, 20) . '...'
             ]);
             
             // 4. Créer l'enregistrement du paiement
@@ -247,7 +246,6 @@ class PaiementController extends Controller
             
             Log::info('Transaction créée avec succès', [
                 'transaction_id' => $transactionId,
-                'checkout_url' => $checkoutUrl,
                 'url_type' => $workingUrlType,
             ]);
             
@@ -348,7 +346,7 @@ class PaiementController extends Controller
               ->post($apiUrl . '/transactions', $transactionData);
             
             if (!$response->successful()) {
-                throw new \Exception('Erreur création transaction: ' . $response->body());
+                throw new \Exception($this->fedapayFailureMessage($response, 'Création de transaction refusée'));
             }
             
             $transaction = $response->json()['v1/transaction'];
@@ -361,7 +359,7 @@ class PaiementController extends Controller
               ->post($apiUrl . '/transactions/' . $transactionId . '/token');
             
             if (!$tokenResponse->successful()) {
-                throw new \Exception('Erreur génération token: ' . $tokenResponse->body());
+                throw new \Exception($this->fedapayFailureMessage($tokenResponse, 'Génération du lien de paiement refusée'));
             }
             
             $token = $tokenResponse->json()['token'];
@@ -370,7 +368,6 @@ class PaiementController extends Controller
             $checkoutUrl = 'https://sandbox-process.fedapay.com/' . $token;
             
             Log::info('Paiement direct - URL utilisée', [
-                'checkout_url' => $checkoutUrl,
                 'transaction_id' => $transactionId
             ]);
             
@@ -456,8 +453,7 @@ public function callback(Request $request)
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $secretKey,
             'Accept' => 'application/json',
-        ])->withoutVerifying()
-        ->get($apiUrl . '/transactions/' . $transactionId);
+        ])->get($apiUrl . '/transactions/' . $transactionId);
 
         if (!$response->successful()) {
             Log::error('Erreur vérification FedaPay', [
@@ -644,8 +640,7 @@ public function callback(Request $request)
                 $response = Http::withHeaders([
                     'Authorization' => 'Bearer ' . $secretKey,
                     'Accept' => 'application/json',
-                ])->withoutVerifying()
-                ->get($apiUrl . '/transactions/' . $transactionId);
+                ])->get($apiUrl . '/transactions/' . $transactionId);
                 
                 if ($response->successful()) {
                     $transaction = $response->json();
@@ -742,6 +737,19 @@ public function callback(Request $request)
         return response()->json(['status' => 'received']);
     }
     
+    private function fedapayFailureMessage(HttpResponse $response, string $action): string
+    {
+        if ($response->status() === 401) {
+            return 'FedaPay refuse la clé API utilisée. Vérifiez dans le tableau de bord que la clé secrète sandbox est active et correspond à FEDAPAY_ENVIRONMENT=sandbox.';
+        }
+
+        $providerMessage = $response->json('message');
+
+        return $action . ($providerMessage
+            ? ': ' . $providerMessage
+            : ' (HTTP ' . $response->status() . ').');
+    }
+
     // Historique des achats
     public function purchaseHistory()
     {

@@ -217,7 +217,7 @@
                                     Vous avez acheté "{{ $activity->contenu->titre ?? 'un contenu' }}"
                                     @endif
                                 </div>
-                                <div class="text-sm text-gray-500">{{ $activity->date->diffForHumans() }}</div>
+                                <div class="text-sm text-gray-500">{{ $activity->date?->diffForHumans() ?? 'Date non renseignée' }}</div>
                             </div>
                         </div>
                         

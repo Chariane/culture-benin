@@ -47,7 +47,9 @@
 
     <section class="role-panel role-feedback-panel">
         <div class="role-panel__heading"><div><span class="role-eyebrow">ÉCHANGES AVEC VOS LECTEURS</span><h3>Les derniers commentaires</h3></div><span class="role-panel__symbol"><i class="bi bi-chat-heart"></i></span></div>
-        @php($recentFeedback = $commentairesContenus->concat($commentairesMedias)->sortByDesc('created_at')->take(6))
+        @php
+            $recentFeedback = $commentairesContenus->concat($commentairesMedias)->sortByDesc('created_at')->take(6);
+        @endphp
         @if($recentFeedback->isNotEmpty())
             <div class="role-feedback-list">
                 @foreach($recentFeedback as $commentaire)

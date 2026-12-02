@@ -56,6 +56,7 @@ class ContenuController extends Controller
 
         // Date création
         $validated['date_creation'] = now();
+        $validated['slug'] = Contenu::slugForTitle($validated['titre']);
 
         // Date validation uniquement pour Bon ou Médiocre
         $validated['date_validation'] =
@@ -117,6 +118,7 @@ class ContenuController extends Controller
     ];
 
     $validated = $request->validate($rules);
+    $validated['slug'] = Contenu::slugForTitle($validated['titre'], $contenu->id_contenu);
 
     // Si statut En attente → pas de modérateur
     if ($validated['statut'] === 'En attente') {

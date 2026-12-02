@@ -13,6 +13,7 @@ class RegionSeeder extends Seeder
     public function run(): void
     {
         $regions = [
+            ['nom_region' => 'Atacora'],
             [
                 'nom_region' => 'Atlantique',
                 'description' => 'Région côtière comprenant plusieurs communes importantes.',
@@ -48,6 +49,12 @@ class RegionSeeder extends Seeder
                 'superficie' => 1605.0,
                 'localisation' => 'Sud-Ouest'
             ],
+            ['nom_region' => 'Collines'],
+            ['nom_region' => 'Couffo'],
+            ['nom_region' => 'Donga'],
+            ['nom_region' => 'Ouémé'],
+            ['nom_region' => 'Plateau'],
+            ['nom_region' => 'Zou'],
         ];
 
         foreach ($regions as $region) {

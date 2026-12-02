@@ -3,22 +3,9 @@
 @section('title', $auteur->prenom . ' ' . $auteur->nom . ' — Danxomè')
 
 @section('content')
-@php
-    $photoUrl = null;
-    if ($auteur->photo && file_exists(public_path('storage/photos/' . basename($auteur->photo)))) {
-        $photoUrl = asset('storage/photos/' . basename($auteur->photo));
-    } elseif ($auteur->sexe === 'Homme') {
-        $photoUrl = asset('male.jpg');
-    } elseif ($auteur->sexe === 'Femme') {
-        $photoUrl = asset('female.jpg');
-    } else {
-        $photoUrl = asset('images/default-avatar.png');
-    }
-@endphp
-
 {{-- Bannière Auteur --}}
 <section class="cb-page-hero pb-14">
-    <img src="{{ asset('images/culture/abomey.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
+    <img src="{{ $contenus->first()?->medias->first()?->url ?? asset('images/culture-beninoise.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
     <div class="cb-page-hero__scrim" aria-hidden="true"></div>
     <div class="cb-container">
         <nav class="flex items-center gap-2 text-xs font-medium text-white/70 mb-8" aria-label="Fil d’Ariane">
@@ -31,7 +18,7 @@
 
         <div class="flex flex-col md:flex-row items-center md:items-end gap-8">
             <div class="relative shrink-0">
-                <img src="{{ $photoUrl }}"
+                <img src="{{ $auteur->photo_url }}"
                      alt="{{ $auteur->prenom }} {{ $auteur->nom }}"
                      class="w-36 h-36 md:w-44 md:h-44 rounded-3xl object-cover border-4 border-[#D4A338] shadow-2xl">
                 <span class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-[#D4A338] text-[#141E18] text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap shadow">
@@ -49,11 +36,15 @@
                         </span>
                     @endif
                     <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15">
-                        <i class="fas fa-calendar-alt mr-1.5 text-[#D4A338]"></i>Membre depuis {{ $auteur->created_at->format('d/m/Y') }}
+                        <i class="fas fa-calendar-alt mr-1.5 text-[#D4A338]"></i>Membre depuis {{ $auteur->created_at?->format('d/m/Y') ?? 'Date non renseignée' }}
                     </span>
                 </div>
                 <p class="cb-page-hero__desc mx-auto md:mx-0">
-                    Passionné(e) de culture béninoise, {{ $auteur->prenom }} partage son regard à travers {{ $stats['total_contenus'] }} publication{{ $stats['total_contenus'] > 1 ? 's' : '' }}.
+                    @if($auteur->biographie)
+                        {{ $auteur->biographie }}
+                    @else
+                        {{ $stats['total_contenus'] }} publication{{ $stats['total_contenus'] > 1 ? 's' : '' }} publiée{{ $stats['total_contenus'] > 1 ? 's' : '' }} par {{ $auteur->prenom }} {{ $auteur->nom }}.
+                    @endif
                 </p>
             </div>
         </div>
@@ -127,25 +118,28 @@
             @if($contenus->count() > 0)
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                     @foreach($contenus as $contenu)
+                        @php
+                            $firstImage = $contenu->medias->first(fn ($media) => strtolower($media->typeMedia->nom_media ?? '') === 'image');
+                        @endphp
                         <article class="cb-card">
                             <a href="{{ route('contenus.show', $contenu) }}" class="cb-card__media block">
-                                @if($contenu->type_contenu_id == 2 && $contenu->chemin)
-                                    <img src="{{ asset('storage/' . $contenu->chemin) }}" alt="{{ $contenu->titre }}" loading="lazy">
+                                @if($firstImage)
+                                    <img src="{{ $firstImage->url }}" alt="{{ $contenu->titre }}" loading="lazy">
                                 @else
                                     <img src="{{ asset('images/connexion-culture-beninoise.jpg') }}" alt="{{ $contenu->titre }}" loading="lazy">
                                 @endif
-                                <span class="cb-card__tag">{{ $contenu->typeContenu->nom_contenu ?? 'Publication' }}</span>
+                                <span class="cb-card__tag">{{ $contenu->type->nom_contenu ?? 'Publication' }}</span>
                             </a>
                             <div class="cb-card__body">
                                 <div class="cb-card__meta">
-                                    <span>{{ $contenu->region->nom_region ?? 'Bénin' }}</span>
-                                    <span>{{ $contenu->created_at->format('d/m/Y') }}</span>
+                                    <span>{{ $contenu->region->nom_region ?? 'Territoire non renseigné' }}</span>
+                                    <span>{{ $contenu->date_creation?->format('d/m/Y') ?? 'Date non renseignée' }}</span>
                                 </div>
                                 <h3 class="cb-card__title">
                                     <a href="{{ route('contenus.show', $contenu) }}">{{ $contenu->titre }}</a>
                                 </h3>
                                 <p class="cb-card__excerpt">
-                                    {{ $contenu->description ? Str::limit(strip_tags($contenu->description), 100) : 'Découvrez cette publication culturelle.' }}
+                                    {{ Str::limit(strip_tags($contenu->texte), 100) }}
                                 </p>
                                 <div class="cb-card__footer">
                                     <span class="text-xs text-[var(--cb-muted)]">Par {{ $auteur->prenom }}</span>
@@ -160,7 +154,7 @@
 
                 @if($contenus->hasPages())
                     <div class="mt-10">
-                        {{ $contenus->links('vendor.pagination.tailwind') }}
+                        {{ $contenus->links() }}
                     </div>
                 @endif
             @else

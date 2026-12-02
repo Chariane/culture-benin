@@ -21,5 +21,6 @@ class LangueSeeder extends Seeder
         Langue::firstOrCreate(['code_langue'=>'MN'], ['nom_langue'=>'Mina']);
         Langue::firstOrCreate(['code_langue'=>'TR'], ['nom_langue'=>'Tori']);
         Langue::firstOrCreate(['code_langue'=>'NT'], ['nom_langue'=>'Natimba']);
+        Langue::firstOrCreate(['code_langue'=>'BA'], ['nom_langue'=>'Baatonum']);
     }
 }

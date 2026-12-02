@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Schema; // Ajoutez cette ligne
 use App\Models\TypeContenu;
+use App\Models\Contenu;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -40,6 +41,17 @@ class AppServiceProvider extends ServiceProvider
             View::composer('*', function ($view) {
                 $typesContenus = TypeContenu::all();
                 $view->with('typesContenus', $typesContenus);
+            });
+
+            View::composer('components.cultural-carousel', function ($view) {
+                $slides = Contenu::where('statut', 'Bon')
+                    ->whereHas('medias.typeMedia', fn ($query) => $query->where('nom_media', 'Image'))
+                    ->with(['region', 'medias.typeMedia'])
+                    ->orderByDesc('date_creation')
+                    ->limit(5)
+                    ->get();
+
+                $view->with('slides', $slides);
             });
         }
         

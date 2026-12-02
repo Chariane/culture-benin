@@ -1,37 +1,50 @@
 @extends('auteur.layout')
 
+@section('title', 'Mes récits — Danxomè')
+
 @section('Content')
-<div class="container-fluid"> {{-- élargi au maximum --}}
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="fw-bold">Mes Contenus</h2>
-        <a href="{{ route('auteur.contenus.create') }}" class="btn btn-primary">
-            <i class="bi bi-plus-lg me-1"></i> Nouveau Contenu
-        </a>
+<div class="author-page">
+    <header class="author-page-heading">
+        <div class="author-page-heading__copy">
+            <span class="role-eyebrow"><i class="bi bi-journal-richtext" aria-hidden="true"></i> ATELIER D’AUTEUR · COLLECTION</span>
+            <h1>Mes récits</h1>
+            <p>Retrouvez vos contributions, suivez leur relecture et faites évoluer les histoires que vous transmettez.</p>
+        </div>
+        <div class="author-page-heading__actions">
+            <a href="{{ route('auteur.contenus.create') }}" class="btn role-button role-button--author"><i class="bi bi-feather" aria-hidden="true"></i> Écrire un récit</a>
+            <a href="{{ route('auteur.medias.create') }}" class="btn btn-outline-success"><i class="bi bi-images" aria-hidden="true"></i> Ajouter un média</a>
+        </div>
+    </header>
+
+    <div class="author-page-heading__note" role="note">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <span>Après envoi, chaque récit passe en relecture. Son statut est indiqué dans le tableau ci-dessous.</span>
     </div>
 
-    <div class="card shadow-sm">
-        <div class="card-body">
-
-            <table id="contenusTable" class="table table-striped table-bordered w-100" style="width: 100% !important; table-layout: auto;">
+    <section class="author-table-panel" aria-labelledby="author-stories-title">
+        <div class="author-table-panel__top">
+            <div><i class="bi bi-archive" aria-hidden="true"></i><strong id="author-stories-title">Votre collection éditoriale</strong></div>
+            <div><i class="bi bi-search" aria-hidden="true"></i><span>Recherchez un titre, un territoire ou une langue.</span></div>
+        </div>
+        <div class="author-table-panel__body">
+            <table id="contenusTable" class="table author-data-table w-100">
                 <thead>
                     <tr>
-                        <th style="min-width: 150px">Titre</th>
-                        <th style="min-width: 250px">Extrait</th>
-                        <th style="min-width: 150px">Contenu origine</th>
-                        <th style="min-width: 150px">Région</th>
-                        <th style="min-width: 150px">Langue</th>
-
-                        <th style="min-width: 120px">Premium ?</th>
-                        <th style="min-width: 120px">Prix</th>
-
-                        <th style="min-width: 160px">Date création</th>
-                        <th style="min-width: 150px" class="text-center">Actions</th>
+                        <th>Titre</th>
+                        <th>Extrait</th>
+                        <th>Origine</th>
+                        <th>Région</th>
+                        <th>Langue</th>
+                        <th>Statut</th>
+                        <th>Accès</th>
+                        <th>Prix</th>
+                        <th>Date de création</th>
+                        <th class="text-center">Actions</th>
                     </tr>
                 </thead>
             </table>
-
         </div>
-    </div>
+    </section>
 </div>
 @endsection
 
@@ -41,9 +54,9 @@ $(function() {
     $('#contenusTable').DataTable({
         processing: true,
         serverSide: true,
-        responsive: true,
-        scrollX: true, // 🔥 permet l’extension horizontale
-        autoWidth: false, // ne réduit pas automatiquement
+        responsive: false,
+        scrollX: true,
+        autoWidth: false,
         ajax: "{{ route('auteur.contenus.datatable') }}",
         columns: [
             { data: 'titre', name: 'titre' },
@@ -51,17 +64,15 @@ $(function() {
             { data: 'origine', name: 'parent.titre', orderable: false, searchable: false },
             { data: 'region', name: 'region.nom_region' },
             { data: 'langue', name: 'langue.nom_langue' },
-
-            { data: 'premium', name: 'premium' },
-            { data: 'prix', name: 'prix' },
-
+            { data: 'statut', name: 'statut', searchable: false },
+            { data: 'premium', name: 'premium', searchable: false },
+            { data: 'prix', name: 'prix', searchable: false },
             { data: 'date_creation', name: 'date_creation' },
             { data: 'actions', name: 'actions', orderable: false, searchable: false, className: 'text-center' }
         ],
-        language: { 
-            url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/fr-FR.json" 
-        },
-        pageLength: 10
+        language: { url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/fr-FR.json" },
+        pageLength: 10,
+        order: [[8, 'desc']]
     });
 });
 </script>

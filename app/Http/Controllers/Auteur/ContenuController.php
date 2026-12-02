@@ -31,13 +31,25 @@ class ContenuController extends Controller
             ->addColumn('origine', fn ($contenu) => $contenu->parent->titre ?? '—')
             ->addColumn('region', fn ($contenu) => $contenu->region->nom_region ?? '—')
             ->addColumn('langue', fn ($contenu) => $contenu->langue->nom_langue ?? '—')
-            ->addColumn('premium', fn ($contenu) => $contenu->premium ? 'Oui' : 'Non')
+            ->addColumn('premium', fn ($contenu) => $contenu->premium
+                ? '<span class="author-status author-status--pending">Premium</span>'
+                : '<span class="author-status author-status--published">Libre</span>'
+            )
             ->addColumn('prix', fn ($contenu) => $contenu->premium ? ($contenu->prix . " F") : '—')
+            ->addColumn('statut', function ($contenu) {
+                [$class, $label] = match ($contenu->statut) {
+                    'Bon' => ['published', 'Publié'],
+                    'Médiocre' => ['revision', 'À reprendre'],
+                    default => ['pending', 'En relecture'],
+                };
+
+                return '<span class="author-status author-status--' . $class . '">' . e($label) . '</span>';
+            })
             ->addColumn('date_creation', fn ($contenu) => $contenu->date_creation)
             ->addColumn('actions', fn ($contenu) =>
                 view('auteur.contenus.actions', compact('contenu'))->render()
             )
-            ->rawColumns(['actions'])
+            ->rawColumns(['actions', 'statut', 'premium'])
             ->make(true);
     }
 
@@ -68,6 +80,7 @@ class ContenuController extends Controller
 
         Contenu::create([
             'titre' => $request->titre,
+            'slug' => Contenu::slugForTitle($request->titre),
             'texte' => $request->texte,
             'statut' => 'En attente',
             'id_type_contenu' => $request->id_type_contenu,
@@ -127,6 +140,7 @@ class ContenuController extends Controller
 
         $contenu->update([
             'titre' => $request->titre,
+            'slug' => Contenu::slugForTitle($request->titre, $contenu->id_contenu),
             'texte' => $request->texte,
             'id_type_contenu' => $request->id_type_contenu,
             'id_region' => $request->id_region,

@@ -10,6 +10,8 @@ use App\Models\Region;
 use App\Models\TypeContenu;
 use App\Models\Utilisateur;
 use App\Models\View;
+use App\Models\Proverbe;
+use App\Models\Media;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -19,14 +21,15 @@ class HomeController extends Controller
     {
         // Récupérer les types de contenu pour le layout
         $typesContenus = TypeContenu::orderBy('nom_contenu')->get();
-        
+
         // Contenus récents
         $recentContents = Contenu::where('statut', 'Bon')
             ->with(['auteur', 'type', 'region', 'medias.typeMedia'])
+            ->withCount('views')
             ->orderBy('date_creation', 'desc')
             ->limit(6)
             ->get();
-            
+
         // Contenus populaires (par vues)
         $contenusPopulaires = Contenu::where('statut', 'Bon')
             ->with(['auteur', 'type', 'medias'])
@@ -34,22 +37,34 @@ class HomeController extends Controller
             ->orderBy('views_count', 'desc')
             ->limit(3)
             ->get();
-        
+
         // Régions populaires - SOLUTION CORRIGÉE
-        $popularRegions = Region::withCount('contenus')
-            ->whereHas('contenus')  // Utiliser whereHas au lieu de having
+        $popularRegions = Region::withCount(['contenus' => fn ($query) => $query->where('statut', 'Bon')])
+            ->whereHas('contenus', fn ($query) => $query->where('statut', 'Bon'))
             ->orderBy('contenus_count', 'desc')
             ->limit(6)
             ->get();
-        
+
+        $proverbes = Proverbe::with(['langue', 'region'])
+            ->where('publie', true)
+            ->orderBy('ordre')
+            ->limit(3)
+            ->get();
+
+        $heroVideo = Media::whereHas('typeMedia', fn ($query) => $query->where('nom_media', 'Vidéo'))
+            ->whereHas('contenu', fn ($query) => $query->where('statut', 'Bon'))
+            ->with(['contenu.medias.typeMedia'])
+            ->orderByDesc('id_media')
+            ->first();
+
         // Statistiques
         $stats = [
             'contenus' => Contenu::where('statut', 'Bon')->count(),
-            'regions' => Region::has('contenus')->count(),
-            'auteurs' => Utilisateur::whereHas('contenus')->count(),
+            'regions' => Region::count(),
+            'auteurs' => Utilisateur::whereHas('role', fn ($query) => $query->where('nom', 'Auteur'))->count(),
             'utilisateurs' => Utilisateur::count(),
         ];
-        
+
         // Si l'utilisateur est connecté, récupérer ses favoris
         $favorisIds = [];
         if (Auth::check()) {
@@ -57,12 +72,12 @@ class HomeController extends Controller
             $favorisIds = \App\Models\Favori::where('id_utilisateur', $user->id_utilisateur)
                 ->pluck('id_contenu')
                 ->toArray();
-            
+
             // Ajouter la propriété is_favorite aux contenus récents
             $recentContents->each(function ($contenu) use ($favorisIds) {
                 $contenu->is_favorite = in_array($contenu->id_contenu, $favorisIds);
             });
-            
+
             // Ajouter la propriété is_favorite aux contenus populaires
             $contenusPopulaires->each(function ($contenu) use ($favorisIds) {
                 $contenu->is_favorite = in_array($contenu->id_contenu, $favorisIds);
@@ -72,17 +87,19 @@ class HomeController extends Controller
             $recentContents->each(function ($contenu) {
                 $contenu->is_favorite = false;
             });
-            
+
             $contenusPopulaires->each(function ($contenu) {
                 $contenu->is_favorite = false;
             });
         }
-        
+
         return view('user.home', compact(
-            'typesContenus', 
-            'recentContents', 
+            'typesContenus',
+            'recentContents',
             'contenusPopulaires',
             'popularRegions',
+            'proverbes',
+            'heroVideo',
             'stats'
         ));
     }

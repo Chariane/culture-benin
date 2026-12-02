@@ -31,6 +31,7 @@ class RegionController extends Controller
             'localisation'=>'nullable|string'
         ]);
 
+        $validated['slug'] = Region::slugForName($validated['nom_region']);
         Region::create($validated);
 
         return redirect()->route('admin.regions.index')->with('success','Région créée.');
@@ -56,6 +57,7 @@ class RegionController extends Controller
             'localisation'=>'nullable|string'
         ]);
 
+        $validated['slug'] = Region::slugForName($validated['nom_region'], $region->id_region);
         $region->update($validated);
 
         return redirect()->route('admin.regions.index')->with('success','Région mise à jour.');

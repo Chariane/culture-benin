@@ -314,13 +314,13 @@ use Carbon\Carbon;
                                         <div class="d-flex align-items-center">
                                             <div class="flex-shrink-0">
                                                 @if($auteur->photo)
-                                                    <img src="{{ Storage::url($auteur->photo) }}" 
-                                                         alt="{{ $auteur->prenom }}" 
-                                                         class="rounded-circle" 
-                                                         width="40" 
+                                                    <img src="{{ $auteur->photo_url }}"
+                                                         alt="{{ $auteur->prenom }}"
+                                                         class="rounded-circle"
+                                                         width="40"
                                                          height="40">
                                                 @else
-                                                    <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center" 
+                                                    <div class="rounded-circle bg-info text-white d-flex align-items-center justify-content-center"
                                                          style="width: 40px; height: 40px;">
                                                         {{ strtoupper(substr($auteur->prenom, 0, 1)) }}
                                                     </div>
@@ -358,18 +358,18 @@ use Carbon\Carbon;
                                     </td>
                                     <td class="text-center">
                                         <div class="btn-group" role="group">
-                                            <a href="#" 
-                                               class="btn btn-sm btn-outline-primary" 
+                                            <a href="#"
+                                               class="btn btn-sm btn-outline-primary"
                                                title="Voir le profil">
                                                 <i class="fas fa-eye"></i>
                                             </a>
-                                            <a href="#" 
-                                               class="btn btn-sm btn-outline-info" 
+                                            <a href="#"
+                                               class="btn btn-sm btn-outline-info"
                                                title="Voir ses contenus">
                                                 <i class="fas fa-file-alt"></i>
                                             </a>
-                                            <a href="mailto:{{ $auteur->email }}" 
-                                               class="btn btn-sm btn-outline-success" 
+                                            <a href="mailto:{{ $auteur->email }}"
+                                               class="btn btn-sm btn-outline-success"
                                                title="Envoyer un email">
                                                 <i class="fas fa-envelope"></i>
                                             </a>
@@ -447,13 +447,13 @@ use Carbon\Carbon;
                                     <div class="d-flex align-items-center">
                                         <div class="flex-shrink-0">
                                             @if($moderateur->photo)
-                                                <img src="{{ Storage::url($moderateur->photo) }}" 
-                                                     alt="{{ $moderateur->prenom }}" 
-                                                     class="rounded-circle" 
-                                                     width="40" 
+                                                <img src="{{ $moderateur->photo_url }}"
+                                                     alt="{{ $moderateur->prenom }}"
+                                                     class="rounded-circle"
+                                                     width="40"
                                                      height="40">
                                             @else
-                                                <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center" 
+                                                <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center"
                                                      style="width: 40px; height: 40px;">
                                                     {{ strtoupper(substr($moderateur->prenom, 0, 1)) }}
                                                 </div>
@@ -486,15 +486,15 @@ use Carbon\Carbon;
                                     <div class="d-flex align-items-center">
                                         <div class="flex-grow-1 me-3">
                                             <div class="progress" style="height: 8px;">
-                                                <div class="progress-bar 
+                                                <div class="progress-bar
                                                     @if($moderateur->performance >= 80) bg-success
                                                     @elseif($moderateur->performance >= 50) bg-warning
                                                     @else bg-danger
-                                                    @endif" 
-                                                    role="progressbar" 
-                                                    style="width: {{ $moderateur->performance }}%;" 
-                                                    aria-valuenow="{{ $moderateur->performance }}" 
-                                                    aria-valuemin="0" 
+                                                    @endif"
+                                                    role="progressbar"
+                                                    style="width: {{ $moderateur->performance }}%;"
+                                                    aria-valuenow="{{ $moderateur->performance }}"
+                                                    aria-valuemin="0"
                                                     aria-valuemax="100">
                                                 </div>
                                             </div>
@@ -511,18 +511,18 @@ use Carbon\Carbon;
                                 </td>
                                 <td class="text-center">
                                     <div class="btn-group" role="group">
-                                        <a href="{{ route('admin.utilisateurs.show', $moderateur->id_utilisateur) }}" 
-                                           class="btn btn-sm btn-outline-primary" 
+                                        <a href="{{ route('admin.utilisateurs.show', $moderateur->id_utilisateur) }}"
+                                           class="btn btn-sm btn-outline-primary"
                                            title="Voir le profil">
                                             <i class="fas fa-eye"></i>
                                         </a>
-                                        <a href="{{ route('admin.contenus.index', ['moderateur' => $moderateur->id_utilisateur]) }}" 
-                                           class="btn btn-sm btn-outline-warning" 
+                                        <a href="{{ route('admin.contenus.index', ['moderateur' => $moderateur->id_utilisateur]) }}"
+                                           class="btn btn-sm btn-outline-warning"
                                            title="Contenus modérés">
                                             <i class="fas fa-tasks"></i>
                                         </a>
-                                        <a href="mailto:{{ $moderateur->email }}" 
-                                           class="btn btn-sm btn-outline-success" 
+                                        <a href="mailto:{{ $moderateur->email }}"
+                                           class="btn btn-sm btn-outline-success"
                                            title="Envoyer un email">
                                             <i class="fas fa-envelope"></i>
                                         </a>
@@ -554,7 +554,7 @@ use Carbon\Carbon;
                     <div class="col-md-6 text-end">
                         <small class="text-muted">
                             <i class="fas fa-chart-line me-1"></i>
-                            Performance moyenne : 
+                            Performance moyenne :
                             <strong>{{ $performanceMoyenne }}%</strong>
                         </small>
                     </div>
@@ -593,13 +593,13 @@ use Carbon\Carbon;
                                     <div class="d-flex align-items-center">
                                         <div class="flex-shrink-0">
                                             @if($avis->utilisateur && $avis->utilisateur->photo)
-                                                <img src="{{ Storage::url($avis->utilisateur->photo) }}" 
-                                                     alt="{{ $avis->utilisateur->prenom }}" 
-                                                     class="rounded-circle" 
-                                                     width="40" 
+                                                <img src="{{ $avis->utilisateur->photo_url }}"
+                                                     alt="{{ $avis->utilisateur->prenom }}"
+                                                     class="rounded-circle"
+                                                     width="40"
                                                      height="40">
                                             @else
-                                                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center" 
+                                                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center"
                                                      style="width: 40px; height: 40px;">
                                                     <i class="fas fa-user"></i>
                                                 </div>
@@ -642,14 +642,14 @@ use Carbon\Carbon;
                                 </td>
                                 <td class="text-center">
                                     <div class="btn-group" role="group">
-                                        <form action="{{ route('admin.avis.destroy', $avis->id_avis) }}" 
-                                              method="POST" 
+                                        <form action="{{ route('admin.avis.destroy', $avis->id_avis) }}"
+                                              method="POST"
                                               class="d-inline"
                                               onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet avis ?');">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" 
-                                                    class="btn btn-sm btn-outline-danger" 
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger"
                                                     title="Supprimer l'avis">
                                                 <i class="fas fa-trash"></i>
                                             </button>

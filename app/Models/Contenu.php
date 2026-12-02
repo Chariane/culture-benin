@@ -4,13 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Str;
 
 class Contenu extends Model
 {
     protected $primaryKey = 'id_contenu';
     protected $fillable = [
         'titre','texte','date_creation','statut','parent_id','date_validation','premium', 'prix',
-        'id_region','id_langue','id_moderateur','id_type_contenu','id_auteur',
+        'id_region','id_langue','id_moderateur','id_type_contenu','id_auteur','slug',
     ];
 
     // Casts
@@ -20,6 +21,30 @@ class Contenu extends Model
         'premium' => 'boolean',
         'prix' => 'decimal:2',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Contenu $contenu) {
+            if (blank($contenu->slug)) {
+                $contenu->slug = static::slugForTitle($contenu->titre);
+            }
+        });
+    }
+
+    public static function slugForTitle(string $title, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($title) ?: 'recit';
+        $slug = $base;
+        $suffix = 2;
+
+        while (static::where('slug', $slug)
+            ->when($ignoreId, fn ($query) => $query->where('id_contenu', '!=', $ignoreId))
+            ->exists()) {
+            $slug = $base . '-' . $suffix++;
+        }
+
+        return $slug;
+    }
 
     // Relations existantes
     public function region()
@@ -85,15 +110,18 @@ class Contenu extends Model
     public function favorisPar()
     {
         return $this->belongsToMany(Utilisateur::class, 'favoris', 'id_contenu', 'id_utilisateur')
-            ->withTimestamps()
             ->withPivot('note', 'date_ajout');
+    }
+
+    public function favoris()
+    {
+        return $this->hasMany(Favori::class, 'id_contenu', 'id_contenu');
     }
 
     // Collections
     public function dansCollections()
     {
         return $this->belongsToMany(Collection::class, 'collection_contenu', 'id_contenu', 'id_collection')
-            ->withTimestamps()
             ->withPivot('ordre', 'note', 'date_ajout');
     }
 

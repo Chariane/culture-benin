@@ -9,12 +9,12 @@
         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
         gap: 1.5rem;
     }
-    
+
     .activity-timeline {
         position: relative;
         padding-left: 2rem;
     }
-    
+
     .activity-timeline::before {
         content: '';
         position: absolute;
@@ -24,12 +24,12 @@
         width: 2px;
         background: #e5e7eb;
     }
-    
+
     .timeline-item {
         position: relative;
         margin-bottom: 1.5rem;
     }
-    
+
     .timeline-dot {
         position: absolute;
         left: -1.75rem;
@@ -41,21 +41,21 @@
         border: 3px solid #f59e0b;
         z-index: 10;
     }
-    
+
     .quick-action-card {
         transition: all 0.3s ease;
         border: 2px solid transparent;
     }
-    
+
     .quick-action-card:hover {
         border-color: #f59e0b;
         transform: translateY(-2px);
     }
-    
+
     .progress-ring {
         transform: rotate(-90deg);
     }
-    
+
     .progress-ring-circle {
         stroke-linecap: round;
         transition: stroke-dashoffset 0.3s;
@@ -147,7 +147,7 @@
                         </div>
                         <div class="font-medium text-gray-900">Explorer</div>
                     </a>
-                    
+
                     <a href="{{ route('bibliotheque.index') }}" class="quick-action-card bg-white rounded-xl shadow-soft p-6 text-center">
                         <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-cultural-100 flex items-center justify-center">
                             <svg class="w-6 h-6 text-cultural-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -156,7 +156,7 @@
                         </div>
                         <div class="font-medium text-gray-900">Bibliothèque</div>
                     </a>
-                    
+
                     <a href="{{ route('historique.index') }}" class="quick-action-card bg-white rounded-xl shadow-soft p-6 text-center">
                         <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-green-100 flex items-center justify-center">
                             <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -165,7 +165,7 @@
                         </div>
                         <div class="font-medium text-gray-900">Historique</div>
                     </a>
-                    
+
                     <a href="{{ route('profil.show') }}" class="quick-action-card bg-white rounded-xl shadow-soft p-6 text-center">
                         <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-purple-100 flex items-center justify-center">
                             <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -185,7 +185,7 @@
                         Voir tout
                     </a>
                 </div>
-                
+
                 <div class="bg-white rounded-xl shadow-soft p-6">
                     <div class="activity-timeline">
                         @forelse($recentActivities as $activity)
@@ -194,29 +194,29 @@
                             <div class="bg-gray-50 rounded-lg p-4">
                                 <div class="flex items-start justify-between">
                                     <div class="flex items-center">
-                                        <div class="p-2 rounded-lg mr-3 
-                                            {{ $activity->type == 'view' ? 'bg-blue-100' : 
-                                               ($activity->type == 'like' ? 'bg-red-100' : 
+                                        <div class="p-2 rounded-lg mr-3
+                                            {{ $activity->type == 'view' ? 'bg-blue-100' :
+                                               ($activity->type == 'like' ? 'bg-red-100' :
                                                ($activity->type == 'comment' ? 'bg-green-100' : 'bg-purple-100')) }}">
                                             @if($activity->type == 'view')
-                                            <svg class="w-5 h-5 {{ $activity->type == 'view' ? 'text-blue-600' : 
-                                                ($activity->type == 'like' ? 'text-red-600' : 
-                                                ($activity->type == 'comment' ? 'text-green-600' : 'text-purple-600')) }}" 
+                                            <svg class="w-5 h-5 {{ $activity->type == 'view' ? 'text-blue-600' :
+                                                ($activity->type == 'like' ? 'text-red-600' :
+                                                ($activity->type == 'comment' ? 'text-green-600' : 'text-purple-600')) }}"
                                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                                             </svg>
                                             @elseif($activity->type == 'like')
-                                            <svg class="w-5 h-5 {{ $activity->type == 'view' ? 'text-blue-600' : 
-                                                ($activity->type == 'like' ? 'text-red-600' : 
-                                                ($activity->type == 'comment' ? 'text-green-600' : 'text-purple-600')) }}" 
+                                            <svg class="w-5 h-5 {{ $activity->type == 'view' ? 'text-blue-600' :
+                                                ($activity->type == 'like' ? 'text-red-600' :
+                                                ($activity->type == 'comment' ? 'text-green-600' : 'text-purple-600')) }}"
                                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905a3.61 3.61 0 01-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
                                             </svg>
                                             @elseif($activity->type == 'comment')
-                                            <svg class="w-5 h-5 {{ $activity->type == 'view' ? 'text-blue-600' : 
-                                                ($activity->type == 'like' ? 'text-red-600' : 
-                                                ($activity->type == 'comment' ? 'text-green-600' : 'text-purple-600')) }}" 
+                                            <svg class="w-5 h-5 {{ $activity->type == 'view' ? 'text-blue-600' :
+                                                ($activity->type == 'like' ? 'text-red-600' :
+                                                ($activity->type == 'comment' ? 'text-green-600' : 'text-purple-600')) }}"
                                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
                                             </svg>
@@ -236,7 +236,7 @@
                                         </div>
                                     </div>
                                     @if($activity->contenu)
-                                    <a href="{{ route('contenus.show', $activity->contenu) }}" 
+                                    <a href="{{ route('contenus.show', $activity->contenu) }}"
                                        class="text-cultural-600 hover:text-cultural-700 text-sm font-medium">
                                         Voir
                                     </a>
@@ -264,7 +264,7 @@
                             <div class="flex items-start">
                                 <div class="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden mr-4">
                                     @if($reading->contenu->medias->first())
-                                    <img src="{{ Storage::url($reading->contenu->medias->first()->chemin) }}" 
+                                    <img src="{{ $reading->contenu->medias->first()->url }}"
                                          alt="{{ $reading->contenu->titre }}"
                                          class="w-full h-full object-cover">
                                     @else
@@ -290,18 +290,18 @@
                                             <div class="text-xs text-gray-500">Progression</div>
                                         </div>
                                     </div>
-                                    
+
                                     <div class="mt-4">
                                         <div class="w-full bg-gray-200 rounded-full h-2">
                                             <div class="bg-cultural-500 h-2 rounded-full" style="width: {{ $reading->progression ?? 0 }}%"></div>
                                         </div>
                                     </div>
-                                    
+
                                     <div class="flex items-center justify-between mt-4">
                                         <div class="text-sm text-gray-500">
                                             Dernière lecture : {{ $reading->derniere_lecture->diffForHumans() }}
                                         </div>
-                                        <a href="{{ route('lecture.read', $reading->contenu) }}" 
+                                        <a href="{{ route('lecture.read', $reading->contenu) }}"
                                            class="px-4 py-2 bg-cultural-500 text-white rounded-lg hover:bg-cultural-600 transition-colors text-sm font-medium">
                                             Continuer
                                         </a>
@@ -321,32 +321,32 @@
             <!-- Reading Goals -->
             <div class="bg-white rounded-xl shadow-soft p-6 mb-8">
                 <h3 class="text-lg font-semibold text-gray-900 mb-4">Objectifs de lecture</h3>
-                
+
                 <div class="space-y-6">
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <div class="text-sm font-medium text-gray-700">Contenus ce mois</div>
-                            <div class="text-sm text-gray-500">{{ $goals['current_month'] ?? 0 }}/{{ $goals['monthly_goal'] ?? 10 }}</div>
+                            <div class="text-sm text-gray-500">{{ $goals['current_month'] }}/{{ $goals['monthly_goal'] }}</div>
                         </div>
                         <div class="w-full bg-gray-200 rounded-full h-2">
-                            <div class="bg-cultural-500 h-2 rounded-full" 
-                                 style="width: {{ min(100, (($goals['current_month'] ?? 0) / ($goals['monthly_goal'] ?? 10)) * 100) }}%"></div>
+                            <div class="bg-cultural-500 h-2 rounded-full"
+                                 style="width: {{ min(100, ($goals['current_month'] / $goals['monthly_goal']) * 100) }}%"></div>
                         </div>
                     </div>
-                    
+
                     <div>
                         <div class="flex items-center justify-between mb-2">
-                            <div class="text-sm font-medium text-gray-700">Minutes cette semaine</div>
-                            <div class="text-sm text-gray-500">{{ $goals['weekly_minutes'] ?? 0 }}/{{ $goals['weekly_goal'] ?? 180 }} min</div>
+                            <div class="text-sm font-medium text-gray-700">Lectures cette semaine</div>
+                            <div class="text-sm text-gray-500">{{ $goals['current_week'] }}/{{ $goals['weekly_goal'] }}</div>
                         </div>
                         <div class="w-full bg-gray-200 rounded-full h-2">
-                            <div class="bg-blue-500 h-2 rounded-full" 
-                                 style="width: {{ min(100, (($goals['weekly_minutes'] ?? 0) / ($goals['weekly_goal'] ?? 180)) * 100) }}%"></div>
+                            <div class="bg-blue-500 h-2 rounded-full"
+                                 style="width: {{ min(100, ($goals['current_week'] / $goals['weekly_goal']) * 100) }}%"></div>
                         </div>
                     </div>
                 </div>
-                
-                <button onclick="setReadingGoals()" 
+
+                <button onclick="setReadingGoals()"
                         class="w-full mt-6 px-4 py-2 border border-cultural-500 text-cultural-500 rounded-lg hover:bg-cultural-50 transition-colors text-sm font-medium">
                     Définir des objectifs
                 </button>
@@ -355,14 +355,14 @@
             <!-- Recommendations -->
             <div class="bg-white rounded-xl shadow-soft p-6 mb-8">
                 <h3 class="text-lg font-semibold text-gray-900 mb-4">Recommandations</h3>
-                
+
                 <div class="space-y-4">
                     @foreach($recommendations as $content)
                     <a href="{{ route('contenus.show', $content) }}" class="block group">
                         <div class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
                             <div class="flex-shrink-0 w-12 h-12 rounded-lg overflow-hidden">
                                 @if($content->medias->first())
-                                <img src="{{ Storage::url($content->medias->first()->chemin) }}" 
+                                <img src="{{ $content->medias->first()->url }}"
                                      alt="{{ $content->titre }}"
                                      class="w-full h-full object-cover group-hover:scale-105 transition-transform">
                                 @else
@@ -379,8 +379,8 @@
                     </a>
                     @endforeach
                 </div>
-                
-                <a href="{{ route('contenus.index') }}" 
+
+                <a href="{{ route('contenus.index') }}"
                    class="block w-full text-center mt-4 px-4 py-2 text-cultural-600 hover:text-cultural-700 text-sm font-medium">
                     Voir plus de recommandations
                 </a>
@@ -394,7 +394,7 @@
                         Voir tout
                     </a>
                 </div>
-                
+
                 <div class="space-y-3">
                     @foreach($notifications as $notification)
                     <div class="p-3 rounded-lg {{ !$notification->est_lue ? 'bg-blue-50' : 'bg-gray-50' }}">
@@ -419,7 +419,7 @@
                         </div>
                     </div>
                     @endforeach
-                    
+
                     @if($notifications->isEmpty())
                     <div class="text-center py-4">
                         <p class="text-gray-500 text-sm">Aucune notification</p>
@@ -435,15 +435,16 @@
 <script>
     // Set reading goals
     function setReadingGoals() {
-        const monthlyGoal = prompt('Objectif mensuel (nombre de contenus) :', '{{ $goals["monthly_goal"] ?? 10 }}');
-        const weeklyGoal = prompt('Objectif hebdomadaire (minutes) :', '{{ $goals["weekly_goal"] ?? 180 }}');
-        
+        const monthlyGoal = prompt('Objectif mensuel (nombre de contenus) :', '{{ $goals["monthly_goal"] }}');
+        const weeklyGoal = prompt('Objectif hebdomadaire (nombre de lectures) :', '{{ $goals["weekly_goal"] }}');
+
         if (monthlyGoal && weeklyGoal) {
-            fetch('/api/dashboard/goals', {
+            fetch('{{ route("bibliotheque.goals.update") }}', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Accept': 'application/json'
                 },
                 body: JSON.stringify({
                     monthly_goal: parseInt(monthlyGoal),
@@ -458,7 +459,7 @@
             });
         }
     }
-    
+
     // Mark notification as read
     function markNotificationAsRead(notificationId) {
         fetch(`/api/notifications/${notificationId}/read`, {
@@ -468,12 +469,12 @@
             }
         });
     }
-    
+
     // Initialize charts
     document.addEventListener('DOMContentLoaded', function() {
         // You can add Chart.js here for visualizations
         console.log('Dashboard loaded');
-        
+
         // Mark notifications as read when viewed
         document.querySelectorAll('.bg-blue-50').forEach(notification => {
             // This would require notification IDs in the HTML

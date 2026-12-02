@@ -5,7 +5,7 @@
 @section('content')
 {{-- Hero Éditorial --}}
 <section class="cb-page-hero">
-    <img src="{{ asset('images/culture/ouidah.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
+    <img src="{{ $contenus->first()?->medias->first()?->url ?? asset('images/culture-beninoise.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
     <div class="cb-page-hero__scrim" aria-hidden="true"></div>
     <div class="cb-container">
         <nav class="flex items-center gap-2 text-xs font-medium text-white/75 mb-6" aria-label="Fil d’Ariane">
@@ -181,13 +181,13 @@
                         <article class="cb-card">
                             <a href="{{ route('contenus.show', $content) }}" class="cb-card__media block">
                                 @if($firstImage)
-                                    <img src="{{ Storage::url($firstImage->chemin) }}" alt="{{ $content->titre }}" loading="lazy">
+                                    <img src="{{ $firstImage->url }}" alt="{{ $content->titre }}" loading="lazy">
                                 @else
                                     <img src="{{ asset('images/connexion-culture-beninoise.jpg') }}" alt="{{ $content->titre }}" loading="lazy">
                                 @endif
                                 <span class="cb-card__tag">
-                                    <i class="{{ getTypeIcon($content->type->nom_contenu ?? 'Article') }} mr-1"></i>
-                                    {{ $content->type->nom_contenu ?? 'Article' }}
+                                    <i class="{{ getTypeIcon($content->type->nom_contenu ?? '') }} mr-1"></i>
+                                    {{ $content->type->nom_contenu ?? 'Format non renseigné' }}
                                 </span>
                                 @if($content->premium)
                                     <span class="cb-card__premium"><i class="fas fa-crown mr-1"></i>Premium</span>
@@ -196,7 +196,7 @@
 
                             <div class="cb-card__body">
                                 <div class="cb-card__meta">
-                                    <span>{{ $content->region->nom_region ?? 'Bénin' }} · {{ $content->date_creation->format('d M Y') }}</span>
+                                    <span>{{ $content->region->nom_region ?? 'Territoire non renseigné' }} · {{ $content->date_creation?->format('d M Y') ?? 'Date non renseignée' }}</span>
                                     <span><i class="far fa-eye mr-1"></i>{{ $content->nombre_vues ?? 0 }}</span>
                                 </div>
 
@@ -209,7 +209,7 @@
                                 <div class="cb-card__footer">
                                     <div class="flex items-center gap-2.5 min-w-0">
                                         @if($content->auteur->photo)
-                                            <img src="{{ Storage::url($content->auteur->photo) }}" alt="{{ $content->auteur->prenom }}" class="w-7 h-7 rounded-full object-cover">
+                                            <img src="{{ $content->auteur->photo_url }}" alt="{{ $content->auteur->prenom }}" class="w-7 h-7 rounded-full object-cover">
                                         @else
                                             <div class="w-7 h-7 rounded-full bg-[var(--cb-forest)] text-white flex items-center justify-center text-xs font-bold shrink-0">
                                                 {{ strtoupper(substr($content->auteur->prenom, 0, 1)) }}
@@ -248,7 +248,7 @@
                         <article class="flex flex-col sm:flex-row gap-6 p-5 rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] shadow-[var(--cb-shadow-sm)] hover:shadow-[var(--cb-shadow-md)] transition">
                             <a href="{{ route('contenus.show', $content) }}" class="sm:w-56 aspect-[16/10] sm:aspect-[4/3] rounded-xl overflow-hidden shrink-0 bg-[var(--cb-surface-alt)]">
                                 @if($firstImage)
-                                    <img src="{{ Storage::url($firstImage->chemin) }}" alt="{{ $content->titre }}" class="w-full h-full object-cover" loading="lazy">
+                                    <img src="{{ $firstImage->url }}" alt="{{ $content->titre }}" class="w-full h-full object-cover" loading="lazy">
                                 @else
                                     <img src="{{ asset('images/connexion-culture-beninoise.jpg') }}" alt="{{ $content->titre }}" class="w-full h-full object-cover" loading="lazy">
                                 @endif
@@ -257,7 +257,7 @@
                                 <div>
                                     <div class="flex flex-wrap items-center gap-2 mb-2">
                                         <span class="px-2.5 py-0.5 rounded-full bg-[var(--cb-surface-alt)] text-xs font-bold text-[var(--cb-forest)] dark:text-[#D4A338]">
-                                            {{ $content->type->nom_contenu ?? 'Article' }}
+                                            {{ $content->type->nom_contenu ?? 'Format non renseigné' }}
                                         </span>
                                         @if($content->premium)
                                             <span class="px-2.5 py-0.5 rounded-full bg-[#D4A338] text-[#141E18] text-xs font-bold">
@@ -265,7 +265,7 @@
                                             </span>
                                         @endif
                                         <span class="text-xs text-[var(--cb-muted)]">
-                                            {{ $content->region->nom_region ?? 'Bénin' }} · {{ $content->date_creation->format('d M Y') }}
+                                            {{ $content->region->nom_region ?? 'Territoire non renseigné' }} · {{ $content->date_creation?->format('d M Y') ?? 'Date non renseignée' }}
                                         </span>
                                     </div>
                                     <h3 class="cb-serif text-2xl font-semibold text-[var(--cb-ink)] mb-2">
@@ -289,65 +289,18 @@
                 {{-- Pagination --}}
                 @if($contenus->hasPages())
                     <div class="pt-6">
-                        {{ $contenus->withQueryString()->links('vendor.pagination.custom') }}
+                        {{ $contenus->withQueryString()->links() }}
                     </div>
                 @endif
             @else
-                @if(!request()->hasAny(['search', 'type', 'region', 'langue', 'premium']))
-                    @php
-                        $staticJournal = collect([
-                            (object)['slug' => 'palais-royaux-abomey', 'titre' => 'Les Palais royaux d’Abomey : mémoire sculptée du Danxomè', 'type' => 'Patrimoine', 'region' => 'Zou · Abomey', 'date' => '24 Nov 2026', 'vues' => 1840, 'auteur' => 'Sènakpon Houngbédji', 'image' => asset('images/culture/abomey.jpg'), 'excerpt' => 'Bas-reliefs en terre polychrome, trônes sculptés et récits dynastiques au cœur de l’ancienne capitale royale.'],
-                            (object)['slug' => 'ganvie-architecture-lacustre', 'titre' => 'Ganvié sur le lac Nokoué : l’architecture lacustre des Tofinu', 'type' => 'Reportage', 'region' => 'Atlantique · Ganvié', 'date' => '21 Nov 2026', 'vues' => 1420, 'auteur' => 'Mahugnon Dossou', 'image' => asset('images/culture/ganvie.jpg'), 'excerpt' => 'Comment tout un peuple a inventé sur pilotis une cité flottante rythmée par les pirogues et les marchés sur l’eau.'],
-                            (object)['slug' => 'ouidah-cite-spirituelle', 'premium' => true, 'titre' => 'Ouidah, cité spirituelle : de la Route des Esclaves au Vodoun', 'type' => 'Histoire', 'region' => 'Littoral · Ouidah', 'date' => '18 Nov 2026', 'vues' => 2190, 'auteur' => 'Afiavi Glèlè', 'image' => asset('images/culture/ouidah.jpg'), 'excerpt' => 'Entre recueillement historique face à l’Atlantique et ferveur des couvents, Ouidah demeure le carrefour spirituel du Bénin.'],
-                            (object)['slug' => 'tata-somba-atacora', 'premium' => false, 'titre' => 'Les Tata Somba de l’Atacora : forteresses de terre et cosmogonie', 'type' => 'Architecture', 'region' => 'Atacora · Natitingou', 'date' => '15 Nov 2026', 'vues' => 980, 'auteur' => 'Kouagou N’Tcha', 'image' => asset('images/culture/pendjari.jpg'), 'excerpt' => 'Dans les montagnes du nord-ouest, chaque tourelle d’argile raconte l’équilibre entre la famille et les ancêtres.'],
-                            (object)['slug' => 'rythmes-sakpata-zangbeto', 'premium' => true, 'titre' => 'Les rythmes Sakpata et Zangbeto : gardiens nocturnes de Porto-Novo', 'type' => 'Musique & Rites', 'region' => 'Ouémé · Porto-Novo', 'date' => '12 Nov 2026', 'vues' => 1650, 'auteur' => 'Adjovi Akplogan', 'image' => asset('images/culture-beninoise.jpg'), 'excerpt' => 'Au cœur des quartiers historiques d’Adjatchè, les tambours parlent encore la langue des anciens rois.'],
-                            (object)['slug' => 'igname-pilee-sauces-royales', 'titre' => 'L’art de l’igname pilée et des sauces royales du Sud-Bénin', 'type' => 'Gastronomie', 'region' => 'Collines · Savalou', 'date' => '09 Nov 2026', 'vues' => 1310, 'auteur' => 'Bénédicte Sodjinou', 'image' => asset('images/connexion-culture-beninoise.jpg'), 'excerpt' => 'De la fête de l’igname à Savalou aux tables familiales, voyage culinaire au pays du goût.'],
-                        ]);
-                    @endphp
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-                        @foreach($staticJournal as $item)
-                            <article class="cb-card">
-                                <a href="{{ route('showcase.recit', $item->slug) }}" class="cb-card__media block">
-                                    <img src="{{ $item->image }}" alt="{{ $item->titre }}" loading="lazy">
-                                    <span class="cb-card__tag">{{ $item->type }}</span>
-                                    @if(!empty($item->premium))
-                                        <span class="cb-card__premium"><i class="fas fa-crown mr-1"></i>Premium</span>
-                                    @endif
-                                </a>
-                                <div class="cb-card__body">
-                                    <div class="cb-card__meta">
-                                        <span>{{ $item->region }} · {{ $item->date }}</span>
-                                        <span><i class="far fa-eye mr-1"></i>{{ number_format($item->vues, 0, ',', ' ') }}</span>
-                                    </div>
-                                    <h3 class="cb-card__title">
-                                        <a href="{{ route('showcase.recit', $item->slug) }}">{{ $item->titre }}</a>
-                                    </h3>
-                                    <p class="cb-card__excerpt">{{ $item->excerpt }}</p>
-                                    <div class="cb-card__footer">
-                                        <span class="text-xs font-semibold text-[var(--cb-muted)]">Par {{ $item->auteur }}</span>
-                                        <a href="{{ route('showcase.recit', $item->slug) }}" class="cb-read-link">
-                                            Lire <i class="fas fa-arrow-right text-[11px]"></i>
-                                        </a>
-                                    </div>
-                                </div>
-                            </article>
-                        @endforeach
-                    </div>
-                @else
                 <div class="rounded-3xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-12 text-center max-w-2xl mx-auto">
                     <div class="w-14 h-14 rounded-full bg-[var(--cb-surface-alt)] text-[var(--cb-forest)] dark:text-[#D4A338] flex items-center justify-center mx-auto mb-5">
                         <i class="fas fa-feather-pointed text-xl"></i>
                     </div>
                     <h3 class="cb-serif text-3xl font-semibold mb-2">Aucune publication trouvée</h3>
-                    <p class="text-sm text-[var(--cb-muted)] mb-6">
-                        Essayez une autre recherche ou réinitialisez les filtres pour retrouver les récits du pays.
-                    </p>
-                    <div class="flex flex-wrap justify-center gap-3">
-                        <button type="button" onclick="resetFilters()" class="cb-btn cb-btn--primary">Effacer les filtres</button>
-                        <a href="{{ route('home') }}" class="cb-btn cb-btn--ghost">Revenir à l’accueil</a>
-                    </div>
+                    <p class="text-sm text-[var(--cb-muted)] mb-6">Les contenus publiés apparaîtront ici.</p>
+                    <a href="{{ route('home') }}" class="cb-btn cb-btn--ghost">Revenir à l’accueil</a>
                 </div>
-                @endif
             @endif
         </div>
     </div>
@@ -366,25 +319,14 @@
         </div>
 
         @php
-            $fallbackCounts = [24, 18, 12, 9, 14, 11];
-            $staticFormats = collect([
-                (object)['nom' => 'Articles & Récits', 'icon' => 'fas fa-feather-alt', 'count' => 24, 'desc' => 'Histoires, essais et portraits', 'url' => route('contenus.index')],
-                (object)['nom' => 'Photographies', 'icon' => 'fas fa-images', 'count' => 18, 'desc' => 'Patrimoine en images', 'url' => route('contenus.index')],
-                (object)['nom' => 'Vidéos', 'icon' => 'fas fa-video', 'count' => 12, 'desc' => 'Rites, danses et reportages', 'url' => route('contenus.index')],
-                (object)['nom' => 'Archives Audio', 'icon' => 'fas fa-music', 'count' => 9, 'desc' => 'Contes et chants oraux', 'url' => route('contenus.index')],
+            $displayFormats = $types->map(fn ($type) => (object) [
+                'nom' => $type->nom_contenu,
+                'icon' => getTypeIcon($type->nom_contenu),
+                'count' => $type->contenus_count,
+                'desc' => 'Explorer ce format',
+                'url' => route('contenus.by-type', $type->id_type_contenu),
             ]);
-
-            $displayFormats = $types->isNotEmpty()
-                ? $types->values()->map(fn ($t, $i) => (object)[
-                    'nom' => $t->nom_contenu,
-                    'icon' => getTypeIcon($t->nom_contenu),
-                    'count' => ($t->contenus_count ?? 0) > 0 ? $t->contenus_count : ($fallbackCounts[$i % count($fallbackCounts)]),
-                    'desc' => 'Explorer ce format',
-                    'url' => route('contenus.by-type', $t->id_type_contenu),
-                ])
-                : $staticFormats;
         @endphp
-
         <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
             @foreach($displayFormats as $format)
                 <a href="{{ $format->url }}" class="group rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-6 text-center hover:border-[var(--cb-forest)] hover:-translate-y-1 transition shadow-[var(--cb-shadow-sm)]">

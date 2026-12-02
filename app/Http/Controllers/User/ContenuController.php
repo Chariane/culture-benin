@@ -46,10 +46,15 @@ class ContenuController extends Controller
         // Trier
         $sort = $request->get('sort', 'date_creation');
         $order = $request->get('order', 'desc');
-        $query->orderBy($sort, $order);
+        if ($sort === 'popularite') {
+            $query->withCount('views')->orderByDesc('views_count');
+        } else {
+            $allowedSorts = ['date_creation', 'titre'];
+            $query->orderBy(in_array($sort, $allowedSorts, true) ? $sort : 'date_creation', $order === 'asc' ? 'asc' : 'desc');
+        }
         
         // Pagination
-        $perPage = $request->get('per_page', 12);
+        $perPage = min(48, max(1, (int) $request->get('per_page', 12)));
         $contenus = $query->paginate($perPage);
         
         // Récupérer les IDs des contenus favoris si l'utilisateur est connecté
@@ -69,7 +74,9 @@ class ContenuController extends Controller
         });
         
         // Données pour les filtres
-        $types = TypeContenu::all();
+        $types = TypeContenu::withCount(['contenus' => fn ($query) => $query->where('statut', 'Bon')])
+            ->orderBy('nom_contenu')
+            ->get();
         $regions = Region::all();
         $langues = Langue::all();
         
@@ -78,7 +85,7 @@ class ContenuController extends Controller
         
         // Statistiques
         $stats = [
-            'auteurs' => \App\Models\Utilisateur::whereHas('contenus')->count(),
+            'auteurs' => \App\Models\Utilisateur::whereHas('contenus', fn ($query) => $query->where('statut', 'Bon'))->count(),
             'contenus' => Contenu::where('statut', 'Bon')->count(),
         ];
         
@@ -154,6 +161,7 @@ class ContenuController extends Controller
                         ],
                         [
                             'date' => now(),
+                            'derniere_lecture' => now(),
                         ]
                     );
                 }
@@ -183,6 +191,7 @@ class ContenuController extends Controller
                             ],
                             [
                                 'date' => now(),
+                                'derniere_lecture' => now(),
                             ]
                         );
                     }
@@ -246,7 +255,9 @@ class ContenuController extends Controller
             ->paginate(12);
 
         $type = TypeContenu::findOrFail($typeId);
-        $types = TypeContenu::all();
+        $types = TypeContenu::withCount(['contenus' => fn ($query) => $query->where('statut', 'Bon')])
+            ->orderBy('nom_contenu')
+            ->get();
         $regions = Region::all();
         $langues = Langue::all();
         $typesContenus = $types;

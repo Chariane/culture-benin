@@ -4,7 +4,7 @@
 
 @section('content')
 <section class="cb-page-hero">
-    <img src="{{ asset('images/culture/abomey.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
+    <img src="{{ $contents->first()?->medias->first()?->url ?? asset('images/culture-beninoise.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
     <div class="cb-page-hero__scrim" aria-hidden="true"></div>
     <div class="cb-container">
         <nav class="flex items-center gap-2 text-xs font-medium text-white/75 mb-6" aria-label="Fil d’Ariane">
@@ -35,18 +35,18 @@
                 <article class="cb-card">
                     <a href="{{ route('contenus.show', $content) }}" class="cb-card__media block">
                         @if($firstImage)
-                            <img src="{{ Storage::url($firstImage->chemin) }}" alt="{{ $content->titre }}" loading="lazy">
+                            <img src="{{ $firstImage->url }}" alt="{{ $content->titre }}" loading="lazy">
                         @else
                             <img src="{{ asset('images/connexion-culture-beninoise.jpg') }}" alt="{{ $content->titre }}" loading="lazy">
                         @endif
-                        <span class="cb-card__tag">{{ $content->type->nom_contenu ?? 'Article' }}</span>
+                        <span class="cb-card__tag">{{ $content->type->nom_contenu ?? 'Format non renseigné' }}</span>
                         @if($content->premium)
                             <span class="cb-card__premium"><i class="fas fa-crown mr-1"></i>Premium</span>
                         @endif
                     </a>
                     <div class="cb-card__body">
                         <div class="cb-card__meta">
-                            <span>{{ $content->date_creation->format('d/m/Y') }}</span>
+                            <span>{{ $content->date_creation?->format('d/m/Y') ?? 'Date non renseignée' }}</span>
                             <span><i class="far fa-eye mr-1"></i>{{ $content->views_count ?? $content->nombre_vues ?? 0 }}</span>
                         </div>
                         <h3 class="cb-card__title">
@@ -75,7 +75,7 @@
 
         @if($contents->hasPages())
             <div class="mt-12">
-                {{ $contents->links('vendor.pagination.custom') }}
+                {{ $contents->links() }}
             </div>
         @endif
     </div>

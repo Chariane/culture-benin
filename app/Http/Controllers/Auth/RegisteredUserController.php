@@ -54,6 +54,7 @@ class RegisteredUserController extends Controller
         $utilisateur = Utilisateur::create([
             'nom' => $request->nom,
             'prenom' => $request->prenom,
+            'slug' => Utilisateur::slugForName(trim($request->prenom . ' ' . $request->nom)),
             'email' => $request->email,
             'mot_de_passe' => Hash::make($request->password),
 

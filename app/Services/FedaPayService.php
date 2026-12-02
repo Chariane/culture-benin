@@ -29,7 +29,6 @@ class FedaPayService
     {
         try {
             Log::info('Creating FedaPay transaction', [
-                'data' => $data,
                 'base_url' => $this->baseUrl,
             ]);
 
@@ -37,20 +36,17 @@ class FedaPayService
                 'Authorization' => 'Bearer ' . $this->secretKey,
                 'Content-Type' => 'application/json',
                 'Accept' => 'application/json',
-            ])->withoutVerifying() // Désactive SSL en local
-              ->post($this->baseUrl . '/transactions', $data);
+            ])->post($this->baseUrl . '/transactions', $data);
 
             Log::info('FedaPay API Response', [
                 'status' => $response->status(),
-                'body' => $response->json(),
             ]);
 
             if ($response->failed()) {
                 Log::error('FedaPay API Error', [
                     'status' => $response->status(),
-                    'body' => $response->body(),
                 ]);
-                throw new \Exception('FedaPay API Error: ' . $response->body());
+                throw new \Exception('FedaPay API Error (HTTP ' . $response->status() . ').');
             }
 
             return $response->json();
@@ -67,8 +63,7 @@ class FedaPayService
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $this->secretKey,
                 'Accept' => 'application/json',
-            ])->withoutVerifying()
-              ->get($this->baseUrl . '/transactions/' . $transactionId);
+            ])->get($this->baseUrl . '/transactions/' . $transactionId);
 
             return $response->json();
 
@@ -92,8 +87,7 @@ class FedaPayService
             $response = Http::withHeaders([
                 'Authorization' => 'Bearer ' . $this->secretKey,
                 'Content-Type' => 'application/json',
-            ])->withoutVerifying()
-              ->post($this->baseUrl . '/transactions/' . $transaction['id'] . '/token');
+            ])->post($this->baseUrl . '/transactions/' . $transaction['id'] . '/token');
 
             if ($response->failed()) {
                 throw new \Exception('Failed to generate token: ' . $response->body());

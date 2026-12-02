@@ -31,10 +31,10 @@
         <section class="reader-stats" aria-label="Mon activité">
             <a href="{{ route('favoris.index') }}" class="reader-stat reader-stat--green"><span><i class="fas fa-heart"></i></span><div><strong>{{ $stats['favoris'] }}</strong><small>Récits sauvegardés</small></div><i class="fas fa-external-link-alt reader-stat__arrow"></i></a>
             <a href="{{ route('historique.index') }}" class="reader-stat reader-stat--gold"><span><i class="fas fa-book-open"></i></span><div><strong>{{ $stats['lectures'] }}</strong><small>Récits consultés</small></div><i class="fas fa-external-link-alt reader-stat__arrow"></i></a>
-            <a href="{{ route('profil.show') }}" class="reader-stat reader-stat--clay"><span><i class="fas fa-comments"></i></span><div><strong>{{ $stats['commentaires'] }}</strong><small>Échanges partagés</small></div><i class="fas fa-external-link-alt reader-stat__arrow"></i></a>
+            <a href="{{ route('profil.activity') }}" class="reader-stat reader-stat--clay"><span><i class="fas fa-comments"></i></span><div><strong>{{ $stats['commentaires'] }}</strong><small>Échanges partagés</small></div><i class="fas fa-external-link-alt reader-stat__arrow"></i></a>
         </section>
 
-        <div class="reader-section-heading"><div><span class="reader-eyebrow">VOTRE PARCOURS</span><h2>Les dernières traces</h2></div><a href="{{ route('historique.index') }}">Tout mon historique <i class="fas fa-arrow-right"></i></a></div>
+        <div class="reader-section-heading"><div><span class="reader-eyebrow">VOTRE PARCOURS</span><h2>Les dernières traces</h2></div><a href="{{ route('profil.activity') }}">Toute mon activité <i class="fas fa-arrow-right"></i></a></div>
 
         <section class="reader-activity-panel">
             @if(count($recentActivity))
@@ -58,7 +58,7 @@
         </section>
 
         <section class="reader-shortcuts">
-            <a href="{{ route('favoris.index') }}"><span><i class="fas fa-bookmark"></i></span><div><strong>Ma bibliothèque</strong><small>Retrouver les récits sauvegardés</small></div><i class="fas fa-arrow-right"></i></a>
+            <a href="{{ route('bibliotheque.index') }}"><span><i class="fas fa-bookmark"></i></span><div><strong>Ma bibliothèque</strong><small>Organiser ma collection de lecture</small></div><i class="fas fa-arrow-right"></i></a>
             <a href="{{ route('profil.show') }}"><span><i class="fas fa-user-edit"></i></span><div><strong>Mon profil</strong><small>Gérer mes informations personnelles</small></div><i class="fas fa-arrow-right"></i></a>
             <a href="{{ route('recherche.index') }}"><span><i class="fas fa-search"></i></span><div><strong>Une nouvelle découverte</strong><small>Chercher par récit, auteur ou région</small></div><i class="fas fa-arrow-right"></i></a>
         </section>

@@ -31,9 +31,18 @@ class MediaController extends Controller
                 ->addColumn('chemin', function ($row) {
                     // Affiche un lien cliquable vers le fichier s'il existe
                     if ($row->chemin) {
-                        $url = Storage::disk('public')->url($row->chemin);
-                        return '<a href="' . e($url) . '" target="_blank" class="text-decoration-none">'
-                            . e(basename($row->chemin)) . '</a>';
+                        $url = $row->url;
+                        $extension = strtolower(pathinfo($row->chemin, PATHINFO_EXTENSION));
+                        $icon = match ($extension) {
+                            'jpg', 'jpeg', 'png', 'webp', 'gif' => 'bi-file-earmark-image',
+                            'mp4', 'mov', 'avi', 'mkv' => 'bi-file-earmark-play',
+                            'mp3', 'wav', 'ogg' => 'bi-file-earmark-music',
+                            'pdf' => 'bi-file-earmark-pdf',
+                            default => 'bi-file-earmark',
+                        };
+
+                        return '<a href="' . e($url) . '" target="_blank" rel="noopener" class="author-file-link" title="Ouvrir le fichier">'
+                            . '<i class="bi ' . $icon . '" aria-hidden="true"></i><span>' . e(basename($row->chemin)) . '</span></a>';
                     }
                     return '—';
                 })

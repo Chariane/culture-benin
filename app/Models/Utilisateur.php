@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Support\Str;
 
 class Utilisateur extends Authenticatable
 {
@@ -16,6 +17,31 @@ class Utilisateur extends Authenticatable
     protected $keyType = 'int';
 
     protected $with=['role'];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Utilisateur $utilisateur) {
+            if (blank($utilisateur->slug)) {
+                $name = trim(($utilisateur->prenom ?? '') . ' ' . ($utilisateur->nom ?? ''));
+                $utilisateur->slug = static::slugForName($name);
+            }
+        });
+    }
+
+    public static function slugForName(string $name, ?int $ignoreId = null): string
+    {
+        $base = Str::slug($name) ?: 'auteur';
+        $slug = $base;
+        $suffix = 2;
+
+        while (static::where('slug', $slug)
+            ->when($ignoreId, fn ($query) => $query->where('id_utilisateur', '!=', $ignoreId))
+            ->exists()) {
+            $slug = $base . '-' . $suffix++;
+        }
+
+        return $slug;
+    }
 
     public function getAuthIdentifierName()
     {
@@ -32,9 +58,11 @@ class Utilisateur extends Authenticatable
         'date_naissance',
         'statut',
         'photo',
+        'biographie',
         'id_role',
         'id_langue',
         'google2fa_secret',
+        'slug',
     ];
 
     // Pour que Laravel utilise mot_de_passe comme champ de mot de passe
@@ -103,7 +131,6 @@ class Utilisateur extends Authenticatable
     public function favoris()
     {
         return $this->belongsToMany(Contenu::class, 'favoris', 'id_utilisateur', 'id_contenu')
-            ->withTimestamps()
             ->withPivot('note', 'date_ajout');
     }
 
@@ -141,6 +168,11 @@ class Utilisateur extends Authenticatable
     public function views()
     {
         return $this->hasMany(View::class, 'id_utilisateur');
+    }
+
+    public function objectifLecture()
+    {
+        return $this->hasOne(ObjectifLecture::class, 'id_utilisateur');
     }
 
     // Commentaires laissés
@@ -197,9 +229,14 @@ class Utilisateur extends Authenticatable
     public function getPhotoUrlAttribute()
     {
         if ($this->photo) {
-            return asset('storage/' . $this->photo);
+            if (filter_var($this->photo, FILTER_VALIDATE_URL)) {
+                return $this->photo;
+            }
+
+            return asset('storage/' . ltrim($this->photo, '/'));
         }
-        return asset('images/default-avatar.png');
+
+        return asset($this->sexe === 'Femme' ? 'female.jpg' : 'male.jpg');
     }
 
     // Scope pour les auteurs

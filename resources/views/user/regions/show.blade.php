@@ -5,7 +5,7 @@
 @section('content')
 {{-- Hero Région --}}
 <section class="cb-page-hero">
-    <img src="{{ asset('images/culture/ganvie.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
+    <img src="{{ $heroImage?->url ?? asset('images/culture-beninoise.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
     <div class="cb-page-hero__scrim" aria-hidden="true"></div>
     <div class="cb-container">
         <nav class="flex items-center gap-2 text-xs font-medium text-white/75 mb-6" aria-label="Fil d’Ariane">
@@ -21,7 +21,7 @@
                 <p class="cb-eyebrow cb-eyebrow--light">Territoire du Bénin</p>
                 <h1>{{ $region->nom_region }}</h1>
                 <p class="cb-page-hero__desc">
-                    {{ $region->description ?: 'Découvrez l’histoire, les langues et les récits vivants de ce territoire.' }}
+                    {{ $region->description ?: 'Description de ce territoire à compléter.' }}
                 </p>
             </div>
 
@@ -90,15 +90,15 @@
                                 <article class="cb-card">
                                     <a href="{{ route('contenus.show', $content) }}" class="cb-card__media block">
                                         @if($firstImage)
-                                            <img src="{{ Storage::url($firstImage->chemin) }}" alt="{{ $content->titre }}" loading="lazy">
+                                            <img src="{{ $firstImage->url }}" alt="{{ $content->titre }}" loading="lazy">
                                         @else
                                             <img src="{{ asset('images/culture-beninoise.jpg') }}" alt="{{ $content->titre }}" loading="lazy">
                                         @endif
-                                        <span class="cb-card__tag">{{ $content->type->nom_contenu ?? 'Article' }}</span>
+                                        <span class="cb-card__tag">{{ $content->type->nom_contenu ?? 'Format non renseigné' }}</span>
                                     </a>
                                     <div class="cb-card__body">
                                         <div class="cb-card__meta">
-                                            <span>{{ $content->date_creation->format('d/m/Y') }}</span>
+                                            <span>{{ $content->date_creation?->format('d/m/Y') ?? 'Date non renseignée' }}</span>
                                             <span><i class="far fa-eye mr-1"></i>{{ $content->views_count ?? 0 }}</span>
                                         </div>
                                         <h3 class="cb-card__title">
@@ -128,9 +128,9 @@
                             <article class="rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-5 shadow-[var(--cb-shadow-sm)] hover:border-[var(--cb-line-strong)] transition">
                                 <div class="flex items-center justify-between mb-3">
                                     <span class="px-3 py-1 rounded-full bg-[var(--cb-surface-alt)] text-xs font-bold text-[var(--cb-forest)] dark:text-[#D4A338]">
-                                        {{ $content->type->nom_contenu ?? 'Article' }}
+                                        {{ $content->type->nom_contenu ?? 'Format non renseigné' }}
                                     </span>
-                                    <span class="text-xs text-[var(--cb-muted)]">{{ $content->date_creation->diffForHumans() }}</span>
+                                    <span class="text-xs text-[var(--cb-muted)]">{{ $content->date_creation?->diffForHumans() ?? 'Date non renseignée' }}</span>
                                 </div>
                                 <h3 class="cb-serif text-xl font-semibold mb-3">
                                     <a href="{{ route('contenus.show', $content) }}" class="hover:text-[var(--cb-forest)] dark:hover:text-[#D4A338]">

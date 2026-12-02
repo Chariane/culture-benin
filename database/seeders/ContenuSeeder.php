@@ -43,8 +43,9 @@ class ContenuSeeder extends Seeder
             return;
         }
 
-        Contenu::create([
-            'titre' => '100 marmites de 50 kg en 24h : le défi XXL de Eden Food',
+        Contenu::firstOrCreate(
+            ['titre' => '100 marmites de 50 kg en 24h : le défi XXL de Eden Food'],
+            [
             'texte' => 'Le second défi se joue sur un format plus court mais tout aussi spectaculaire. Love Anick Ploka, restauratrice connue sous le nom de "Eden Food" et figure populaire de TikTok, veut préparer 100 marmites de 50 kg en 24 heures. Le défi commence samedi 29 novembre à 7 h. Son objectif : nourrir 30 000 personnes. Elle affirme qu\'il existe une dimension caritative derrière ce projet. Selon elle, le défi lui a été "imposé" par ses fans, qui lui ont demandé de prouver son savoir-faire à grande échelle.',
             'date_creation' => now(),
             'statut' => 'Bon',
@@ -55,12 +56,14 @@ class ContenuSeeder extends Seeder
             'id_type_contenu' => $typeArticle,
             'id_moderateur' => $moderateur,
             'premium' => true,
-            'prix' => 100.00
-        ]);
+            'prix' => 100.00,
+            ]
+        );
 
         // Contenu Premium 2
-        Contenu::create([
-            'titre' => 'Les secrets du Vaudou : Documentaire Exclusif',
+        Contenu::firstOrCreate(
+            ['titre' => 'Les secrets du Vaudou : Documentaire Exclusif'],
+            [
             'texte' => 'Plongez au cœur des traditions ancestrales du Bénin avec ce documentaire unique. Découvrez les rituels, les les lieux sacrés et les témoignages inédits des grands prêtres. Un voyage spirituel et culturel qui ne vous laissera pas indifférent. Ce contenu premium vous donne accès à des séquences jamais filmées auparavant.',
             'date_creation' => now()->subDays(2),
             'statut' => 'Bon',
@@ -71,12 +74,14 @@ class ContenuSeeder extends Seeder
             'id_type_contenu' => $typeVideo,
             'id_moderateur' => $moderateur,
             'premium' => true,
-            'prix' => 500.00
-        ]);
+            'prix' => 500.00,
+            ]
+        );
 
         // Contenu Gratuit
-        Contenu::create([
-            'titre' => 'Découverte de la cuisine béninoise : La Sauce Graine',
+        Contenu::firstOrCreate(
+            ['titre' => 'Découverte de la cuisine béninoise : La Sauce Graine'],
+            [
             'texte' => 'Apprenez à cuisiner la délicieuse sauce graine, un classique de la gastronomie béninoise. Cette recette facile à suivre vous guidera étape par étape pour réussir ce plat savoureux. Idéal pour un repas en famille le dimanche midi. Bon appétit !',
             'date_creation' => now()->subDays(5),
             'statut' => 'Bon',
@@ -87,7 +92,8 @@ class ContenuSeeder extends Seeder
             'id_type_contenu' => $typeArticle,
             'id_moderateur' => $moderateur,
             'premium' => false,
-            'prix' => 0.00
-        ]);
+            'prix' => 0.00,
+            ]
+        );
     }
 }

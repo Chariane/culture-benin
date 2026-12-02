@@ -344,6 +344,23 @@ html.dark .cb-icon-btn:hover {
     color: var(--cb-clay);
 }
 
+.cb-section-head .cb-eyebrow::before {
+    content: "—";
+    margin-right: 1px;
+    color: var(--cb-gold);
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+.cb-page-hero .cb-eyebrow::before,
+.cb-cover .cb-eyebrow::before {
+    content: "—";
+    margin-right: 1px;
+    color: var(--cb-gold);
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
 html.dark .cb-eyebrow {
     color: var(--cb-gold-bright);
 }
@@ -411,6 +428,19 @@ html.dark .cb-eyebrow {
     object-fit: cover;
     object-position: center 45%;
     filter: saturate(0.88) contrast(1.05);
+}
+
+iframe.cb-cover__video {
+    top: 50%;
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    width: max(100vw, 177.78vh);
+    height: max(100%, 56.25vw, 100vh);
+    max-width: none;
+    transform: translate(-50%, -50%);
+    border: 0;
+    pointer-events: none;
 }
 
 .cb-cover__scrim {
