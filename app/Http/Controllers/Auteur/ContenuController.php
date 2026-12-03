@@ -9,6 +9,7 @@ use App\Models\TypeContenu;
 use App\Models\Region;
 use App\Models\Langue;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Yajra\DataTables\Facades\DataTables;
 use Carbon\Carbon;
 
@@ -22,7 +23,10 @@ class ContenuController extends Controller
     public function datatable()
     {
         $query = Contenu::where('id_auteur', Auth::id())
-            ->with(['type', 'region', 'langue', 'parent']);
+            ->with([
+                'type', 'region', 'langue',
+                'parent' => fn ($parentQuery) => $parentQuery->where('id_auteur', Auth::id()),
+            ]);
 
         return DataTables::of($query)
             ->editColumn('texte', fn ($contenu) =>
@@ -59,7 +63,7 @@ class ContenuController extends Controller
             'regions' => Region::all(),
             'langues' => Langue::all(),
             'types' => TypeContenu::all(),
-            'contenusOrigine' => Contenu::all()
+            'contenusOrigine' => Contenu::where('id_auteur', Auth::id())->orderBy('titre')->get(),
         ]);
     }
 
@@ -71,9 +75,16 @@ class ContenuController extends Controller
             'id_type_contenu' => 'nullable|exists:type_contenus,id_type_contenu',
             'id_region' => 'nullable|exists:regions,id_region',
             'id_langue' => 'nullable|exists:langues,id_langue',
-            'parent_id' => 'nullable|exists:contenus,id_contenu',
+            'parent_id' => ['nullable', 'integer', Rule::exists('contenus', 'id_contenu')->where(fn ($query) => $query->where('id_auteur', Auth::id()))],
             'premium' => 'required|boolean',
-            'prix' => 'required_if:premium,1|numeric|min:0|max:100',
+            'prix' => 'exclude_unless:premium,1|required|numeric|min:50|max:1000000',
+        ], [
+            'prix.required' => 'Indiquez un prix pour un contenu premium.',
+            'prix.numeric' => 'Le prix doit être un nombre en FCFA.',
+            'prix.min' => 'Le prix minimum d’un contenu premium est de 50 FCFA.',
+            'prix.max' => 'Le prix ne peut pas dépasser 1 000 000 FCFA.',
+        ], [
+            'prix' => 'prix indicatif',
         ]);
 
         $now = Carbon::now()->toDateString();
@@ -119,7 +130,9 @@ class ContenuController extends Controller
             'regions' => Region::all(),
             'langues' => Langue::all(),
             'types' => TypeContenu::all(),
-            'contenusOrigine' => Contenu::where('id_contenu', '!=', $contenu->id_contenu)->get()
+            'contenusOrigine' => Contenu::where('id_auteur', Auth::id())
+                ->where('id_contenu', '!=', $contenu->id_contenu)
+                ->orderBy('titre')->get(),
         ]);
     }
 
@@ -133,9 +146,18 @@ class ContenuController extends Controller
             'id_type_contenu' => 'nullable|exists:type_contenus,id_type_contenu',
             'id_region' => 'nullable|exists:regions,id_region',
             'id_langue' => 'nullable|exists:langues,id_langue',
-            'parent_id' => 'nullable|exists:contenus,id_contenu',
+            'parent_id' => ['nullable', 'integer', Rule::exists('contenus', 'id_contenu')
+                ->where(fn ($query) => $query->where('id_auteur', Auth::id())
+                    ->where('id_contenu', '!=', $contenu->id_contenu))],
             'premium' => 'required|boolean',
-            'prix' => 'required_if:premium,1|numeric|min:0|max:100',
+            'prix' => 'exclude_unless:premium,1|required|numeric|min:50|max:1000000',
+        ], [
+            'prix.required' => 'Indiquez un prix pour un contenu premium.',
+            'prix.numeric' => 'Le prix doit être un nombre en FCFA.',
+            'prix.min' => 'Le prix minimum d’un contenu premium est de 50 FCFA.',
+            'prix.max' => 'Le prix ne peut pas dépasser 1 000 000 FCFA.',
+        ], [
+            'prix' => 'prix indicatif',
         ]);
 
         $contenu->update([
@@ -166,8 +188,8 @@ class ContenuController extends Controller
 
     private function authorizeAuteur($contenu)
     {
-        if ($contenu->id_auteur !== Auth::id()) {
-            abort(403, 'Accès refusé');
+        if ((int) $contenu->id_auteur !== (int) Auth::id()) {
+            abort(404);
         }
     }
 }

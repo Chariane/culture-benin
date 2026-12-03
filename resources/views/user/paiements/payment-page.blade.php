@@ -3,25 +3,30 @@
 
 @section('title', 'Paiement - ' . $contenu->titre)
 
+@section('styles')
+<link rel="stylesheet" href="{{ asset('css/payment-checkout.css') }}?v=20261203a">
+@endsection
+
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 py-8">
-    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="checkout-page min-h-screen py-8 md:py-12">
+    <div class="checkout-page__inner max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Header -->
-        <div class="text-center mb-8">
+        <div class="checkout-page__heading mb-8 md:mb-10">
+            <span class="checkout-page__eyebrow"><i class="fas fa-lock" aria-hidden="true"></i> Achat protégé par FedaPay</span>
             <h1 class="text-3xl md:text-4xl font-cinzel font-bold text-gray-900 dark:text-white mb-3">
                 Paiement <span class="text-cultural-600">Sécurisé</span>
             </h1>
             <p class="text-gray-600 dark:text-gray-300">
-                Finalisez votre achat pour accéder à ce contenu premium
+                Finalisez votre achat et retrouvez ce contenu dans votre bibliothèque.
             </p>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="checkout-page__grid grid grid-cols-1 lg:grid-cols-[minmax(0,1.55fr)_minmax(320px,.85fr)] gap-6 lg:gap-7">
             <!-- Détails du contenu -->
-            <div class="lg:col-span-2">
-                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-soft hover-lift border border-gray-200 dark:border-gray-700">
+            <div>
+                <div class="checkout-card checkout-card--summary bg-white dark:bg-gray-800 rounded-2xl shadow-soft border border-gray-200 dark:border-gray-700">
                     <!-- En-tête -->
-                    <div class="p-6 border-b border-gray-100 dark:border-gray-700">
+                    <div class="checkout-card__header p-6 border-b border-gray-100 dark:border-gray-700">
                         <div class="flex items-center justify-between">
                             <h2 class="text-xl font-cinzel font-bold text-gray-900 dark:text-white">
                                 Détails de l'achat
@@ -42,19 +47,19 @@
                     </div>
 
                     <!-- Corps -->
-                    <div class="p-6">
-                        <div class="flex flex-col md:flex-row gap-6">
+                    <div class="checkout-card__body p-6 md:p-7">
+                        <div class="checkout-product flex flex-col sm:flex-row gap-6">
                             <!-- Image du contenu -->
                             <div class="md:w-1/3">
                                 @if($contenu->medias->first())
-                                <div class="relative h-48 md:h-40 rounded-xl overflow-hidden">
+                                <div class="checkout-product__image relative h-56 sm:h-48 rounded-2xl overflow-hidden">
                                     <img src="{{ $contenu->medias->first()->url }}"
                                          alt="{{ $contenu->titre }}"
                                          class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-300">
                                     <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
                                 </div>
                                 @else
-                                <div class="h-48 md:h-40 rounded-xl gradient-overlay flex items-center justify-center">
+                                <div class="checkout-product__placeholder h-56 sm:h-48 rounded-2xl gradient-overlay flex items-center justify-center">
                                     <div class="text-center p-6">
                                         <i class="fas fa-{{ $contenu->type->nom_contenu == 'Vidéo' ? 'play-circle' : ($contenu->type->nom_contenu == 'Audio' ? 'music' : 'feather-alt') }} text-5xl text-cultural-500 mb-4"></i>
                                         <span class="text-cultural-800 dark:text-cultural-400 font-cinzel text-lg">{{ $contenu->type->nom_contenu ?? 'Contenu' }}</span>
@@ -64,7 +69,7 @@
                             </div>
 
                             <!-- Informations -->
-                            <div class="md:w-2/3">
+                            <div class="checkout-product__details flex-1">
                                 <h3 class="text-2xl font-cinzel font-bold text-gray-900 dark:text-white mb-3">
                                     {{ $contenu->titre }}
                                 </h3>
@@ -90,15 +95,15 @@
                                 </div>
 
                                 <!-- Badges avantages -->
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div class="flex items-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                                <div class="checkout-benefits grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div class="checkout-benefit flex items-center p-3 bg-green-50 dark:bg-green-900/20 rounded-xl">
                                         <i class="fas fa-unlock-alt text-green-600 dark:text-green-400 mr-3"></i>
                                         <div>
                                             <div class="font-medium text-gray-900 dark:text-white text-sm">Accès immédiat</div>
                                             <div class="text-xs text-gray-500 dark:text-gray-400">Après paiement</div>
                                         </div>
                                     </div>
-                                    <div class="flex items-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                                    <div class="checkout-benefit checkout-benefit--gold flex items-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
                                         <i class="fas fa-infinity text-blue-600 dark:text-blue-400 mr-3"></i>
                                         <div>
                                             <div class="font-medium text-gray-900 dark:text-white text-sm">Accès illimité</div>
@@ -111,11 +116,11 @@
                     </div>
 
                     <!-- Footer -->
-                    <div class="p-6 border-t border-gray-100 dark:border-gray-700">
+                    <div class="checkout-price p-6 md:px-7 border-t border-gray-100 dark:border-gray-700">
                         <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
                             <div>
                                 <div class="text-sm text-gray-500 dark:text-gray-400 mb-1">Prix total</div>
-                                <div class="text-3xl font-bold text-cultural-600">{{ number_format($contenu->prix, 0, ',', ' ') }} XAF</div>
+                                <div class="checkout-price__amount text-3xl font-bold text-cultural-600">{{ number_format($contenu->prix, 0, ',', ' ') }} <span>XAF</span></div>
                                 <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Soit environ {{ number_format($contenu->prix / 655, 2, ',', ' ') }} €</div>
                             </div>
                             <div class="text-center">
@@ -132,9 +137,9 @@
 
             <!-- Formulaire de paiement -->
             <div class="lg:col-span-1">
-                <div class="sticky top-8">
-                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-soft hover-lift border border-gray-200 dark:border-gray-700">
-                        <div class="p-6">
+                <div class="checkout-sticky sticky top-24">
+                    <div class="checkout-card checkout-card--payment bg-white dark:bg-gray-800 rounded-2xl shadow-soft border border-gray-200 dark:border-gray-700">
+                        <div class="p-6 md:p-7">
                             <h3 class="text-xl font-cinzel font-bold text-gray-900 dark:text-white mb-6">
                                 <i class="fas fa-credit-card mr-2"></i>
                                 Méthode de paiement
@@ -162,7 +167,7 @@
                                     <div class="mb-6">
                                         <div class="text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Choisissez votre méthode de paiement</div>
                                         <div class="space-y-3">
-                                            <label class="flex items-center p-4 border-2 border-gray-200 dark:border-gray-700 rounded-xl cursor-pointer hover:border-cultural-500 dark:hover:border-cultural-500 transition-colors payment-option selected">
+                                            <label class="flex items-center p-4 border-2 border-gray-200 dark:border-gray-700 rounded-xl cursor-pointer transition-colors payment-option selected">
                                                 <input class="sr-only" type="radio" name="payment_method" value="fedapay" checked>
                                                 <div class="flex items-center justify-between w-full">
                                                     <div class="flex items-center">
@@ -180,7 +185,7 @@
                                                 </div>
                                             </label>
 
-                                            <label class="flex items-center p-4 border-2 border-gray-200 dark:border-gray-700 rounded-xl cursor-pointer hover:border-cultural-500 dark:hover:border-cultural-500 transition-colors payment-option opacity-50">
+                                            <label class="flex items-center p-4 border-2 border-gray-200 dark:border-gray-700 rounded-xl cursor-not-allowed transition-colors payment-option opacity-50">
                                                 <input class="sr-only" type="radio" name="payment_method" value="paypal" disabled>
                                                 <div class="flex items-center justify-between w-full">
                                                     <div class="flex items-center">
@@ -203,7 +208,7 @@
                                     <!-- Bouton de paiement -->
                                     <button type="submit"
                                             id="pay-button"
-                                            class="group w-full btn btn-benin py-4 text-lg font-semibold shadow-lg transform hover:scale-[1.02] transition-all duration-300">
+                                            class="checkout-pay-button group w-full btn btn-benin py-4 text-lg font-semibold shadow-lg transform transition-all duration-300">
                                         <div class="flex items-center justify-center">
                                             <i class="fas fa-lock mr-3"></i>
                                             <span>Payer {{ number_format($contenu->prix, 0, ',', ' ') }} XAF</span>
@@ -245,15 +250,11 @@
                                     <i class="fas fa-shield-alt mr-1"></i>
                                     Paiement sécurisé par
                                 </p>
-                                <div class="flex items-center justify-center space-x-4">
+                                <div class="checkout-provider flex items-center justify-center gap-3">
                                     <img src="https://fedapay.com/images/logo.png"
                                          alt="FedaPay"
                                          class="h-8 opacity-80 hover:opacity-100 transition-opacity">
-                                    <div class="flex space-x-2">
-                                        <div class="w-10 h-6 bg-gradient-to-r from-green-500 to-blue-500 rounded"></div>
-                                        <div class="w-10 h-6 bg-gradient-to-r from-yellow-500 to-red-500 rounded"></div>
-                                        <div class="w-10 h-6 bg-gradient-to-r from-purple-500 to-pink-500 rounded"></div>
-                                    </div>
+                                    <span class="checkout-provider__methods"><i class="fas fa-mobile-alt" aria-hidden="true"></i> Mobile Money <span aria-hidden="true">·</span> <i class="far fa-credit-card" aria-hidden="true"></i> Carte</span>
                                 </div>
                             </div>
                         </div>
@@ -265,7 +266,7 @@
         <!-- Retour au contenu -->
         <div class="text-center mt-8">
             <a href="{{ route('contenus.show', $contenu) }}"
-               class="inline-flex items-center text-cultural-600 hover:text-cultural-700 dark:text-cultural-400 dark:hover:text-cultural-300 font-medium">
+               class="checkout-back inline-flex items-center text-cultural-600 hover:text-cultural-700 dark:text-cultural-400 dark:hover:text-cultural-300 font-medium">
                 <i class="fas fa-arrow-left mr-2"></i>
                 Retour au contenu
             </a>
@@ -273,80 +274,6 @@
     </div>
 </div>
 @endsection
-
-@push('styles')
-<style>
-    .payment-option {
-        transition: all 0.3s ease;
-    }
-
-    .payment-option.selected {
-        border-color: #16a34a;
-        background-color: rgba(22, 163, 74, 0.05);
-    }
-
-    .payment-option:hover:not(.selected) {
-        border-color: rgba(22, 163, 74, 0.3);
-    }
-
-    .payment-option input:checked + div .checkmark {
-        opacity: 1;
-    }
-
-    .payment-option .checkmark {
-        opacity: 0;
-        transition: opacity 0.3s ease;
-    }
-
-    .gradient-overlay {
-        background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
-    }
-
-    .dark .gradient-overlay {
-        background: linear-gradient(135deg, #1a2e1c 0%, #0f2012 100%);
-    }
-
-    .btn-benin {
-        background: linear-gradient(135deg, #16a34a 0%, #22c55e 50%, #4ade80 100%);
-        color: white;
-        border: none;
-        box-shadow: 0 4px 15px rgba(22, 163, 74, 0.3);
-    }
-
-    .btn-benin:hover {
-        box-shadow: 0 6px 20px rgba(22, 163, 74, 0.4);
-        transform: translateY(-2px);
-    }
-
-    .btn-yellow {
-        background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-        color: white;
-        border: none;
-    }
-
-    .badge-premium {
-        background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
-        color: white;
-    }
-
-    .badge-cultural {
-        background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
-        color: white;
-    }
-
-    .alert-danger {
-        background: linear-gradient(135deg, #fecaca 0%, #fca5a5 100%);
-        border: 1px solid #ef4444;
-        color: #991b1b;
-    }
-
-    .dark .alert-danger {
-        background: linear-gradient(135deg, rgba(220, 38, 38, 0.2) 0%, rgba(185, 28, 28, 0.3) 100%);
-        border-color: #dc2626;
-        color: #fca5a5;
-    }
-</style>
-@endpush
 
 @push('scripts')
 <script>

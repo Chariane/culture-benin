@@ -3,201 +3,132 @@
 namespace App\Http\Controllers\Auteur;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Media;
 use App\Models\Contenu;
-use App\Models\TypeMedia;
 use App\Models\Langue;
+use App\Models\Media;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Yajra\DataTables\Facades\DataTables;
 
 class MediaController extends Controller
 {
-    /**
-     * Affichage DataTable / Vue
-     */
+    private const FILE_RULE = 'mimes:jpg,jpeg,png,gif,webp,avif,svg,mp4,mov,avi,mkv,webm,mp3,wav,ogg,m4a,aac,pdf,doc,docx,txt|max:51200';
+
     public function index(Request $request)
     {
-        // Si requête AJAX DataTables
+        $query = Media::with(['contenu', 'langue'])
+            ->whereHas('contenu', fn ($q) => $q->where('id_auteur', Auth::id()));
+
         if ($request->ajax()) {
-            // On prépare une query (important pour pagination côté serveur)
-            $query = Media::with(['contenu', 'typeMedia', 'langue'])
-                ->whereHas('contenu', function ($q) {
-                    $q->where('id_auteur', Auth::id());
-                });
-
-            return DataTables::of($query)
-                ->addColumn('chemin', function ($row) {
-                    // Affiche un lien cliquable vers le fichier s'il existe
-                    if ($row->chemin) {
-                        $url = $row->url;
-                        $extension = strtolower(pathinfo($row->chemin, PATHINFO_EXTENSION));
-                        $icon = match ($extension) {
-                            'jpg', 'jpeg', 'png', 'webp', 'gif' => 'bi-file-earmark-image',
-                            'mp4', 'mov', 'avi', 'mkv' => 'bi-file-earmark-play',
-                            'mp3', 'wav', 'ogg' => 'bi-file-earmark-music',
-                            'pdf' => 'bi-file-earmark-pdf',
-                            default => 'bi-file-earmark',
-                        };
-
-                        return '<a href="' . e($url) . '" target="_blank" rel="noopener" class="author-file-link" title="Ouvrir le fichier">'
-                            . '<i class="bi ' . $icon . '" aria-hidden="true"></i><span>' . e(basename($row->chemin)) . '</span></a>';
-                    }
-                    return '—';
+            return DataTables::eloquent($query)
+                ->addColumn('chemin', function (Media $media) {
+                    if (! $media->chemin) return '—';
+                    $icon = match ($media->category) {
+                        'image' => 'bi-file-earmark-image',
+                        'video' => 'bi-file-earmark-play',
+                        'audio' => 'bi-file-earmark-music',
+                        'document' => 'bi-file-earmark-pdf',
+                        default => 'bi-file-earmark',
+                    };
+                    return '<a href="' . e($media->url) . '" target="_blank" rel="noopener" class="author-file-link"><i class="bi ' . $icon . '" aria-hidden="true"></i><span>' . e(basename($media->chemin)) . '</span></a>';
                 })
-                ->addColumn('type_media', function ($row) {
-                    return $row->typeMedia->nom_media ?? '—';
-                })
-                ->addColumn('contenu', function ($row) {
-                    return $row->contenu->titre ?? '—';
-                })
-                ->addColumn('langue', function ($row) {
-                    return $row->langue->nom_langue ?? '—';
-                })
-                ->addColumn('actions', function ($row) {
-                    return view('auteur.medias.actions', ['row' => $row])->render();
-                })
+                ->addColumn('type_media', fn (Media $media) => $media->type_label)
+                ->addColumn('contenu', fn (Media $media) => $media->contenu?->titre ?? '—')
+                ->addColumn('langue', fn (Media $media) => $media->langue?->nom_langue ?? '—')
+                ->addColumn('actions', fn (Media $media) => view('auteur.medias.actions', ['row' => $media])->render())
                 ->rawColumns(['chemin', 'actions'])
-                ->make(true);
+                ->toJson();
         }
 
         return view('auteur.medias.index');
     }
 
-    /**
-     * Formulaire de création (modal ou page)
-     */
     public function create()
-{
-    $langues = Langue::all();
-    $types = TypeMedia::all();
-    $contenus = Contenu::where('id_auteur', Auth::id())->get();
-
-    return view('auteur.medias.create', compact('langues', 'types', 'contenus'));
-}
-
-public function store(Request $request)
-{
-    $request->validate([
-        'chemin' => 'required|file|max:51200|
-                     mimes:jpeg,jpg,png,webp,mp3,wav,ogg,mp4,mov,avi,mkv,pdf',
-        'id_contenu' => 'required|integer|exists:contenus,id_contenu',
-        'id_type_media' => 'required|integer|exists:type_medias,id_type_media',
-        'id_langue' => 'required|integer|exists:langues,id_langue',
-    ], [
-        'chemin.mimes' => 'Le fichier doit être une image, un audio, une vidéo ou un PDF.',
-        'chemin.max' => 'Le fichier ne doit pas dépasser 50MB.',
-    ]);
-
-    // Vérification que le contenu appartient à l'auteur
-    $contenu = Contenu::findOrFail($request->id_contenu);
-    if ($contenu->id_auteur !== Auth::id()) {
-        abort(403, 'Accès refusé');
-    }
-
-    // Stockage du fichier
-    $path = $request->file('chemin')->store('uploads', 'public');
-
-    Media::create([
-        'chemin' => $path,
-        'id_type_media' => $request->id_type_media,
-        'id_contenu' => $request->id_contenu,
-        'id_langue' => $request->id_langue,
-    ]);
-
-    return redirect()
-        ->route('auteur.medias.index')
-        ->with('success', 'Média ajouté avec succès.');
-}
-
-
-    /**
-     * Édition - retourne le formulaire d'édition
-     */
-    public function edit(Media $media)
     {
-        // Securité : seul l'auteur du contenu parent peut modifier
-        if ($media->contenu->id_auteur !== Auth::id()) abort(403);
-
-        $contenus = Contenu::where('id_auteur', Auth::id())->get();
-        $types = TypeMedia::all();
-        $langues = Langue::all();
-
-        return view('auteur.medias.edit', compact('media', 'contenus', 'types', 'langues'));
+        return view('auteur.medias.create', [
+            'langues' => Langue::orderBy('nom_langue')->get(),
+            'contenus' => Contenu::where('id_auteur', Auth::id())->orderByDesc('date_creation')->get(),
+        ]);
     }
 
-    /**
-     * Mise à jour (si nouveau fichier uploadé, on remplace)
-     */
-    public function update(Request $request, Media $media)
-{
-    if ($media->contenu->id_auteur !== Auth::id()) abort(403);
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'chemin' => ['required', 'file', self::FILE_RULE],
+            'id_contenu' => 'required|integer|exists:contenus,id_contenu',
+            'id_langue' => 'nullable|integer|exists:langues,id_langue',
+            'description' => 'nullable|string|max:1000',
+        ]);
+        $contenu = Contenu::where('id_contenu', $validated['id_contenu'])
+            ->where('id_auteur', Auth::id())->firstOrFail();
+        $file = $request->file('chemin');
 
-    $request->validate([
-        'chemin' => 'nullable|file|max:51200|
-                     mimes:jpeg,jpg,png,webp,mp3,wav,ogg,mp4,mov,avi,mkv,pdf',
-        'id_contenu' => 'required|integer|exists:contenus,id_contenu',
-        'id_type_media' => 'required|integer|exists:type_medias,id_type_media',
-        'id_langue' => 'required|integer|exists:langues,id_langue',
-    ], [
-        'chemin.mimes' => 'Le fichier doit être une image, un audio, une vidéo ou un PDF.',
-        'chemin.max' => 'Le fichier ne doit pas dépasser 50MB.',
-    ]);
+        Media::create([
+            'chemin' => $file->store('uploads', 'public'),
+            'format' => strtolower($file->extension()),
+            'id_contenu' => $contenu->id_contenu,
+            'id_langue' => $validated['id_langue'] ?? $contenu->id_langue ?? Langue::query()->value('id_langue'),
+            'description' => $validated['description'] ?? null,
+        ]);
 
-    // Vérifie appartenance du contenu sélectionné
-    $contenu = Contenu::findOrFail($request->id_contenu);
-    if ($contenu->id_auteur !== Auth::id()) abort(403);
-
-    // Nouveau fichier ?
-    if ($request->hasFile('chemin')) {
-        // suppression ancien fichier
-        if ($media->chemin && Storage::disk('public')->exists($media->chemin)) {
-            Storage::disk('public')->delete($media->chemin);
-        }
-
-        $media->chemin = $request->file('chemin')->store('uploads', 'public');
+        return redirect()->route('auteur.medias.index')->with('success', 'Média ajouté à la médiathèque.');
     }
 
-    $media->id_contenu = $request->id_contenu;
-    $media->id_type_media = $request->id_type_media;
-    $media->id_langue = $request->id_langue;
-    $media->save();
-
-    return redirect()
-        ->route('auteur.medias.index')
-        ->with('success', 'Média mis à jour.');
-}
-
-
-    /**
-     * Affichage d'un média
-     */
     public function show(Media $media)
     {
-        if ($media->contenu->id_auteur !== Auth::id()) abort(403);
-
-        $media->load(['contenu', 'typeMedia', 'langue']);
+        $media = $this->ownedMedia($media);
+        $media->load(['contenu', 'langue']);
         return view('auteur.medias.show', compact('media'));
     }
 
-    /**
-     * Suppression sécurisée (retourne JSON)
-     */
+    public function edit(Media $media)
+    {
+        $media = $this->ownedMedia($media);
+        return view('auteur.medias.edit', [
+            'media' => $media,
+            'contenus' => Contenu::where('id_auteur', Auth::id())->orderByDesc('date_creation')->get(),
+            'langues' => Langue::orderBy('nom_langue')->get(),
+        ]);
+    }
+
+    public function update(Request $request, Media $media)
+    {
+        $media = $this->ownedMedia($media);
+        $validated = $request->validate([
+            'chemin' => ['nullable', 'file', self::FILE_RULE],
+            'id_contenu' => 'required|integer|exists:contenus,id_contenu',
+            'id_langue' => 'nullable|integer|exists:langues,id_langue',
+            'description' => 'nullable|string|max:1000',
+        ]);
+        $contenu = Contenu::where('id_contenu', $validated['id_contenu'])
+            ->where('id_auteur', Auth::id())->firstOrFail();
+
+        if ($request->hasFile('chemin')) {
+            Storage::disk('public')->delete($media->chemin);
+            $file = $request->file('chemin');
+            $media->chemin = $file->store('uploads', 'public');
+            $media->format = strtolower($file->extension());
+        }
+        $media->id_contenu = $contenu->id_contenu;
+        $media->id_langue = $validated['id_langue'] ?? $contenu->id_langue ?? Langue::query()->value('id_langue');
+        $media->description = $validated['description'] ?? null;
+        $media->save();
+
+        return redirect()->route('auteur.medias.index')->with('success', 'Média mis à jour.');
+    }
+
     public function destroy(Media $media)
     {
-        if ($media->contenu->id_auteur !== Auth::id()) {
-            abort(403);
-        }
-
-        // supprimer fichier
-        if ($media->chemin && Storage::disk('public')->exists($media->chemin)) {
-            Storage::disk('public')->delete($media->chemin);
-        }
-
+        $media = $this->ownedMedia($media);
+        Storage::disk('public')->delete($media->chemin);
         $media->delete();
-
-        // si requête AJAX DataTables attend JSON
         return response()->json(['success' => true, 'message' => 'Média supprimé']);
+    }
+
+    private function ownedMedia(Media $media): Media
+    {
+        abort_unless($media->contenu && (int) $media->contenu->id_auteur === (int) Auth::id(), 404);
+        return $media;
     }
 }

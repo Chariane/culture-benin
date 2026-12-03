@@ -320,6 +320,17 @@ textarea {
     }
 }
 
+.cb-cover__poster {
+    position: absolute;
+    z-index: -3;
+    inset: 0;
+    pointer-events: none;
+    background-position: center 45%;
+    background-repeat: no-repeat;
+    background-size: cover;
+    transform: scale(1.02);
+}
+
 @media (max-width: 680px) {
     .home-hero__inner {
         grid-template-columns: minmax(0, 1fr);
@@ -348,6 +359,73 @@ textarea {
     }
 }
 
+/* Public masthead: keep the cover image and content composed on narrow screens. */
+@media (max-width: 768px) {
+    .site-nav__inner > *,
+    .site-brand {
+        min-width: 0;
+    }
+
+    .cb-cover {
+        min-height: 0;
+        padding-block: clamp(2rem, 8vw, 3rem);
+        background: #10261b;
+    }
+
+    .cb-cover__scrim {
+        background:
+            linear-gradient(180deg, rgba(8, 16, 12, .62) 0%, rgba(8, 16, 12, .70) 52%, rgba(8, 16, 12, .9) 100%),
+            linear-gradient(95deg, rgba(8, 16, 12, .4), rgba(8, 16, 12, .12));
+    }
+
+    .cb-cover > .cb-container {
+        position: relative;
+        z-index: 1;
+    }
+
+    .cb-cover__actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+        gap: .65rem;
+        margin-top: 1.35rem;
+    }
+
+    .cb-cover__actions .cb-btn {
+        width: 100%;
+        min-width: 0;
+        justify-content: center;
+        white-space: normal;
+        text-align: center;
+    }
+
+    .cb-cover__stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 1.25rem 1rem;
+        margin-top: 1.75rem;
+        padding-top: 1.25rem;
+    }
+
+    .cb-cover__stats > span[aria-hidden="true"] {
+        display: none !important;
+    }
+
+    .cb-cover__stats > div {
+        min-width: 0;
+    }
+
+    .cb-cover__stats > div > div:last-child {
+        max-width: 18ch;
+        line-height: 1.4;
+    }
+
+    .cb-cover .lg\:col-span-5 > article {
+        animation: none;
+    }
+}
+
 @media (max-width: 380px) {
     .admin-page-content,
     .role-content {
@@ -372,6 +450,25 @@ textarea {
     .admin-dashboard > .row:first-of-type > div,
     .admin-dashboard > .row:nth-of-type(2) > div {
         width: 100%;
+    }
+
+    .cb-cover__title {
+        font-size: clamp(2.1rem, 11vw, 2.65rem);
+        line-height: 1.04;
+    }
+
+    .cb-cover__actions .cb-btn {
+        padding-inline: 1rem;
+        font-size: .84rem;
+    }
+
+    .cb-cover__stats > div > div:first-child {
+        font-size: 1.75rem;
+    }
+
+    .cb-cover .lg\:col-span-5 > article {
+        padding: .75rem;
+        border-radius: 1.25rem;
     }
 }
 

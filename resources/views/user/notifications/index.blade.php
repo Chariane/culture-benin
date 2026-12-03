@@ -42,12 +42,15 @@
                         @forelse($notifications as $notification)
                             @php
                                 $notificationIcon = match ($notification->type_notification) {
+                                    'demande_auteur' => 'feather-alt',
+                                    'demande_auteur_resultat' => 'user-check',
                                     'system' => 'circle-info',
                                     'social' => 'users',
                                     'content' => 'book-open',
                                     default => 'bell',
                                 };
                                 $notificationLabel = match ($notification->type_notification) {
+                                    'demande_auteur', 'demande_auteur_resultat' => 'Candidature auteur·e',
                                     'system' => 'Système',
                                     'social' => 'Social',
                                     'content' => 'Contenu',
@@ -125,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
         list.querySelectorAll('[data-notification]').forEach(item => {
             const matches = filter === 'all'
                 || (filter === 'unread' && item.dataset.notificationRead === 'false')
+                || (filter === 'system' && item.dataset.notificationType.startsWith('demande_auteur'))
                 || item.dataset.notificationType === filter;
             item.hidden = !matches;
             if (matches) visible++;
@@ -147,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const icon = document.createElement('span');
             icon.className = 'profile-notification-item__icon';
             const iconElement = document.createElement('i');
-            iconElement.className = `fas fa-${notification.type_notification === 'social' ? 'users' : notification.type_notification === 'content' ? 'book-open' : notification.type_notification === 'system' ? 'circle-info' : 'bell'}`;
+            iconElement.className = `fas fa-${notification.type_notification === 'demande_auteur' ? 'feather-alt' : notification.type_notification === 'demande_auteur_resultat' ? 'user-check' : notification.type_notification === 'social' ? 'users' : notification.type_notification === 'content' ? 'book-open' : notification.type_notification === 'system' ? 'circle-info' : 'bell'}`;
             iconElement.setAttribute('aria-hidden', 'true');
             icon.append(iconElement);
             const body = document.createElement('div');
@@ -155,7 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const meta = document.createElement('div');
             meta.className = 'profile-notification-item__meta';
             const type = document.createElement('span');
-            type.textContent = notification.type_notification || 'Mise à jour';
+            type.textContent = notification.type_notification?.startsWith('demande_auteur') ? 'Candidature auteur·e' : notification.type_notification || 'Mise à jour';
             const label = document.createElement('b');
             label.textContent = 'Nouvelle';
             meta.append(type, label);
@@ -166,6 +170,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const time = document.createElement('time');
             time.textContent = 'Non lue';
             body.append(meta, title, message, time);
+            if (notification.lien) {
+                const link = document.createElement('a');
+                link.className = 'profile-notification-item__link';
+                link.href = notification.lien;
+                link.textContent = 'Examiner la demande';
+                body.append(link);
+            }
             const actions = document.createElement('div');
             actions.className = 'profile-notification-item__actions';
             const mark = document.createElement('button');

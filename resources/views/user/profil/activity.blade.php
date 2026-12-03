@@ -27,7 +27,7 @@
                     <nav class="profile-tabs" aria-label="Catégories d’activité" role="tablist">
                         <button class="profile-tab is-active" id="tab-views" type="button" role="tab" aria-selected="true" aria-controls="panel-views" data-profile-tab="views"><i class="far fa-eye" aria-hidden="true"></i> Lectures <span>{{ $views->total() }}</span></button>
                         <button class="profile-tab" id="tab-comments" type="button" role="tab" aria-selected="false" aria-controls="panel-comments" data-profile-tab="comments"><i class="far fa-comment-dots" aria-hidden="true"></i> Commentaires <span>{{ $comments->total() }}</span></button>
-                        <button class="profile-tab" id="tab-likes" type="button" role="tab" aria-selected="false" aria-controls="panel-likes" data-profile-tab="likes"><i class="far fa-heart" aria-hidden="true"></i> Favoris <span>{{ $likes->total() }}</span></button>
+                        <button class="profile-tab" id="tab-likes" type="button" role="tab" aria-selected="false" aria-controls="panel-likes" data-profile-tab="likes"><i class="far fa-heart" aria-hidden="true"></i> Appréciations <span>{{ $likes->total() }}</span></button>
                         <button class="profile-tab" id="tab-purchases" type="button" role="tab" aria-selected="false" aria-controls="panel-purchases" data-profile-tab="purchases"><i class="fas fa-book-open" aria-hidden="true"></i> Achats <span>{{ $purchases->total() }}</span></button>
                     </nav>
 
@@ -62,11 +62,11 @@
                         @forelse($likes as $like)
                             <article class="profile-activity-item profile-history-item profile-history-item--liked">
                                 <span class="profile-activity-item__icon"><i class="fas fa-heart" aria-hidden="true"></i></span>
-                                <div class="profile-activity-item__copy"><span>Ajouté à vos favoris · {{ optional($like->date)->diffForHumans() }}</span><strong>{{ $like->contenu->titre ?? 'Contenu supprimé' }}</strong></div>
+                                <div class="profile-activity-item__copy"><span>Vous avez apprécié · {{ optional($like->date)->diffForHumans() }}</span><strong>{{ $like->contenu->titre ?? 'Contenu supprimé' }}</strong></div>
                                 @if($like->contenu)<a href="{{ route('contenus.show', $like->contenu) }}" aria-label="Ouvrir {{ $like->contenu->titre }}"><i class="fas fa-arrow-right" aria-hidden="true"></i></a>@endif
                             </article>
                         @empty
-                            <div class="profile-history-empty"><i class="far fa-heart" aria-hidden="true"></i><strong>Aucun favori pour le moment</strong><p>Enregistrez les récits que vous souhaitez retrouver.</p><a href="{{ route('contenus.index') }}">Découvrir les récits <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
+                            <div class="profile-history-empty"><i class="far fa-heart" aria-hidden="true"></i><strong>Aucune appréciation pour le moment</strong><p>Les récits que vous aimez seront rassemblés ici.</p><a href="{{ route('contenus.index') }}">Découvrir les récits <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
                         @endforelse
                         {{ $likes->links() }}
                     </div>

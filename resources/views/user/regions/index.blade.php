@@ -32,7 +32,7 @@
 </section>
 
 {{-- Grille des régions --}}
-<section id="territoires" class="cb-section">
+<section id="territoires" class="cb-section cb-public-section">
     <div class="cb-container">
         <div class="cb-section-head">
             <div>

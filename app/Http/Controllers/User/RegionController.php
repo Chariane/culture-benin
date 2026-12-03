@@ -35,7 +35,7 @@ class RegionController extends Controller
         // Récupérer les contenus populaires de cette région
         $popularContents = Contenu::where('id_region', $id)
             ->where('statut', 'Bon')
-            ->with(['auteur', 'type', 'medias.typeMedia'])
+            ->with(['auteur', 'type', 'medias'])
             ->withCount(['views', 'likes', 'commentaires'])
             ->orderBy('views_count', 'desc')
             ->take(6)
@@ -44,14 +44,14 @@ class RegionController extends Controller
         // Récupérer les contenus récents
         $recentContents = Contenu::where('id_region', $id)
             ->where('statut', 'Bon')
-            ->with(['auteur', 'type', 'medias.typeMedia'])
+            ->with(['auteur', 'type', 'medias'])
             ->orderBy('date_creation', 'desc')
             ->take(12)
             ->get();
 
         $heroImage = $recentContents
             ->flatMap(fn ($content) => $content->medias)
-            ->first(fn ($media) => strtolower($media->typeMedia->nom_media ?? '') === 'image');
+            ->first(fn ($media) => $media->category === 'image');
 
         // Statistiques
         $publishedContents = $region->contenus->where('statut', 'Bon');
@@ -78,7 +78,7 @@ class RegionController extends Controller
 
         $contents = Contenu::where('id_region', $id)
             ->where('statut', 'Bon')
-            ->with(['auteur', 'type', 'medias.typeMedia'])
+            ->with(['auteur', 'type', 'medias'])
             ->orderBy('date_creation', 'desc')
             ->paginate(20);
 

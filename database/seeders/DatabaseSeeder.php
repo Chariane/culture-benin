@@ -21,10 +21,9 @@ class DatabaseSeeder extends Seeder
             LangueSeeder::class,        // 2. Langues
             RegionSeeder::class,        // 3. Régions
             TypeContenuSeeder::class,   // 4. Types de contenus
-            TypeMediaSeeder::class,     // 5. Types de médias
             UtilisateurSeeder::class,   // 6. Utilisateurs (dépend des Rôles)
             ContenuSeeder::class,       // 7. Contenus (dépend de tout ce qui précède)
-            MediaSeeder::class,         // 8. Médias (dépend de Contenu et TypeMedia)
+            MediaSeeder::class,         // Médias (dépend des contenus)
             ProverbeSeeder::class,      // 9. Proverbes publiés sur l'accueil
             CultureEditorialSeeder::class, // 10. Profils et publications éditoriales détaillés
         ]);

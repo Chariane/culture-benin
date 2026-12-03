@@ -38,6 +38,13 @@
                     <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15">
                         <i class="fas fa-calendar-alt mr-1.5 text-[#D4A338]"></i>Membre depuis {{ $auteur->created_at?->format('d/m/Y') ?? 'Date non renseignée' }}
                     </span>
+                    @if(filled($auteur->telephone_contact))
+                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $auteur->telephone_contact) }}"
+                           aria-label="Appeler {{ $auteur->prenom }} {{ $auteur->nom }} au {{ $auteur->telephone_contact }}"
+                           class="px-3 py-1 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A338] transition">
+                            <i class="fas fa-phone-alt mr-1.5 text-[#D4A338]" aria-hidden="true"></i>{{ $auteur->telephone_contact }}
+                        </a>
+                    @endif
                 </div>
                 <p class="cb-page-hero__desc mx-auto md:mx-0">
                     @if($auteur->biographie)
@@ -51,7 +58,7 @@
     </div>
 </section>
 
-<section class="py-12 sm:py-16">
+<section class="cb-public-section py-12 sm:py-16">
     <div class="cb-container space-y-12">
         {{-- Statistiques --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
@@ -119,7 +126,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                     @foreach($contenus as $contenu)
                         @php
-                            $firstImage = $contenu->medias->first(fn ($media) => strtolower($media->typeMedia->nom_media ?? '') === 'image');
+                            $firstImage = $contenu->medias->first(fn ($media) => $media->category === 'image');
                         @endphp
                         <article class="cb-card">
                             <a href="{{ route('contenus.show', $contenu) }}" class="cb-card__media block">

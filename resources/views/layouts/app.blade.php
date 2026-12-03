@@ -98,14 +98,17 @@
     <link rel="stylesheet" href="{{ asset('css/culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
     @else
-    <link rel="stylesheet" href="{{ asset('css/public-experience.css') }}?v=20261202b">
+    <link rel="stylesheet" href="{{ asset('css/public-experience.css') }}?v=20261203e">
     @endif
 
     <!-- Alpine.js -->
     <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
     @yield('styles')
-    <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261120">
+    <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261203e">
+    <link rel="stylesheet" href="{{ asset('css/password-visibility.css') }}?v=20261203a">
+    <link rel="stylesheet" href="{{ asset('css/dark-surface-harmony.css') }}?v=20261203c">
+    <link rel="stylesheet" href="{{ asset('css/auth-theme.css') }}?v=20261203a">
     @stack('head-scripts')
 </head>
 <body class="font-body bg-white text-gray-900 min-h-screen flex flex-col transition-colors duration-200 dark:bg-gray-900 dark:text-gray-100 {{ $authMinimalLayout ? 'auth-page' : '' }}">
@@ -216,7 +219,7 @@
                                 <i class="fas fa-user-circle w-4 opacity-70"></i>Mon profil
                             </a>
                             <a href="{{ route('favoris.index') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm hover:bg-[var(--cb-surface-alt)]">
-                                <i class="fas fa-heart w-4 opacity-70"></i>Favoris
+                                <i class="fas fa-bookmark w-4 opacity-70"></i>Favoris
                             </a>
 
                             @if(in_array($user->role->nom ?? '', ['Administrateur', 'Manager', 'Modérateur', 'Auteur']))
@@ -351,7 +354,7 @@
                                 </a>
                                 
                                 <a href="{{ route('favoris.index') }}" class="block px-3 py-2 rounded-lg text-base font-medium text-gray-600 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-700">
-                                    <i class="fas fa-heart mr-3"></i>Favoris
+                                    <i class="fas fa-bookmark mr-3"></i>Favoris
                                 </a>
                                 
                                 @if(in_array($user->role->nom ?? '', ['Administrateur', 'Manager', 'Modérateur', 'Auteur']))
@@ -514,5 +517,6 @@
                 @unless($authMinimalLayout)
                 <script src="{{ asset('js/public-experience.js') }}?v=20261127e" defer></script>
                 @endunless
+                <script src="{{ asset('js/password-visibility.js') }}?v=20261203a" defer></script>
             </body>
             </html>

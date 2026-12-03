@@ -184,10 +184,10 @@
             </div>
 
             <!-- Image Principale -->
-            @if($contenu->medias->first(fn ($media) => strtolower($media->typeMedia->nom_media ?? '') === 'image'))
+            @if($contenu->medias->first(fn ($media) => $media->category === 'image'))
             <div class="mb-8 rounded-2xl overflow-hidden">
                 @php
-                    $mainImage = $contenu->medias->first(fn ($media) => strtolower($media->typeMedia->nom_media ?? '') === 'image');
+                    $mainImage = $contenu->medias->first(fn ($media) => $media->category === 'image');
                 @endphp
                 <img src="{{ $mainImage->url }}"
                      alt="{{ $contenu->titre }}"
@@ -298,7 +298,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     @foreach($contenu->medias as $media)
                         @php
-                            $mediaType = strtolower($media->typeMedia->nom_media ?? 'image');
+                            $mediaType = $media->category;
                             $mediaUrl = $media->url;
                         @endphp
                         <figure class="cb-card">
@@ -861,6 +861,16 @@ fetch('/api/likes/check/{{ $contenu->id_contenu }}', {
 }
 
     // Partage
+    function recordContentShare() {
+        return fetch(@json(route('contenus.share', $contenu->id_contenu)), {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                'Accept': 'application/json'
+            }
+        }).catch(error => console.error('Impossible d’enregistrer le partage :', error));
+    }
+
     function shareContent() {
         if (navigator.share) {
             navigator.share({
@@ -868,10 +878,15 @@ fetch('/api/likes/check/{{ $contenu->id_contenu }}', {
                 text: 'Découvrez ce contenu culturel sur Danxomè',
                 url: window.location.href
             })
-            .then(() => showNotification('Contenu partagé !', 'success'))
+            .then(() => {
+                recordContentShare();
+                showNotification('Contenu partagé !', 'success');
+            })
             .catch(error => {
-                console.error('Error sharing:', error);
-                copyToClipboard();
+                if (error.name !== 'AbortError') {
+                    console.error('Error sharing:', error);
+                    copyToClipboard();
+                }
             });
         } else {
             copyToClipboard();
@@ -880,7 +895,10 @@ fetch('/api/likes/check/{{ $contenu->id_contenu }}', {
 
     function copyToClipboard() {
         navigator.clipboard.writeText(window.location.href)
-            .then(() => showNotification('Lien copié dans le presse-papier !', 'success'))
+            .then(() => {
+                recordContentShare();
+                showNotification('Lien copié dans le presse-papier !', 'success');
+            })
             .catch(error => {
                 console.error('Copy failed:', error);
                 showNotification('Erreur lors de la copie', 'error');

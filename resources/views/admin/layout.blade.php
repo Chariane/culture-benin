@@ -13,9 +13,12 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" href="{{ asset('css/culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin-culture.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/author-applications.css') }}?v=20261203a">
     <link rel="stylesheet" href="{{ asset('css/form-design-culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
     <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261120">
+    <link rel="stylesheet" href="{{ asset('css/password-visibility.css') }}?v=20261203a">
+    <link rel="stylesheet" href="{{ asset('css/admin-theme-overrides.css') }}?v=20261203a">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
@@ -36,6 +39,8 @@
             ['group' => 'Communauté'],
             ['label' => 'Utilisateurs', 'route' => 'admin.utilisateurs.index', 'active' => 'admin.utilisateurs.*', 'icon' => 'bi-people'],
             ['label' => 'Rôles et accès', 'route' => 'admin.roles.index', 'active' => 'admin.roles.*', 'icon' => 'bi-shield-check'],
+            ['label' => 'Demandes d’auteur·e', 'route' => 'admin.demandes-auteur.index', 'active' => 'admin.demandes-auteur.*', 'icon' => 'bi-feather'],
+            ['label' => 'Ventes et versements', 'route' => 'admin.versements.index', 'active' => 'admin.versements.*', 'icon' => 'bi-cash-coin'],
             ['group' => 'Patrimoine'],
             ['label' => 'Régions', 'route' => 'admin.regions.index', 'active' => 'admin.regions.*', 'icon' => 'bi-geo-alt'],
             ['label' => 'Langues', 'route' => 'admin.langues.index', 'active' => 'admin.langues.*', 'icon' => 'bi-translate'],
@@ -43,7 +48,6 @@
             ['label' => 'Proverbes', 'route' => 'admin.proverbes.index', 'active' => 'admin.proverbes.*', 'icon' => 'bi-chat-quote'],
             ['group' => 'Référentiels'],
             ['label' => 'Types de contenus', 'route' => 'admin.type_contenus.index', 'active' => 'admin.type_contenus.*', 'icon' => 'bi-bookmarks'],
-            ['label' => 'Types de médias', 'route' => 'admin.type_medias.index', 'active' => 'admin.type_medias.*', 'icon' => 'bi-collection-play'],
         ];
     @endphp
 
@@ -118,12 +122,16 @@
             @if (session('success'))
                 <div class="alert alert-success admin-flash" role="status"><i class="bi bi-check-circle"></i>{{ session('success') }}</div>
             @endif
+            @if (session('warning'))
+                <div class="alert alert-warning admin-flash" role="alert"><i class="bi bi-exclamation-triangle"></i>{{ session('warning') }}</div>
+            @endif
             @yield('Content')
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/culture-experience.js') }}?v=20261120-2" defer></script>
+    <script src="{{ asset('js/password-visibility.js') }}?v=20261203a" defer></script>
     <script>
         const datatablesFrUrl = '//cdn.datatables.net/plug-ins/1.13.4/i18n/fr-FR.json';
         (() => {

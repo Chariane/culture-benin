@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use PragmaRX\Google2FAQRCode\Google2FA;
 
 class ProfilController extends Controller
 {
@@ -64,8 +65,88 @@ private function getUserPhotoUrl($user)
     {
         $user = Auth::user();
         $photoUrl = $this->getUserPhotoUrl($user);
-        
-        return view('user.profil.security', compact('user', 'photoUrl'));
+        $pendingSecret = (int) session('profile:2fa:pending_user_id') === (int) $user->id_utilisateur
+            ? session('profile:2fa:pending_secret')
+            : null;
+        $twoFactorQrCode = null;
+        if ($pendingSecret) {
+            $qrCode = (new Google2FA())->getQRCodeInline('Danxomè', $user->email, $pendingSecret);
+            // Sans Imagick, le package renvoie le SVG brut ; le navigateur attend
+            // une URL de données quand ce contenu est utilisé dans l'attribut src.
+            $twoFactorQrCode = str_starts_with($qrCode, 'data:image/')
+                ? $qrCode
+                : 'data:image/svg+xml;base64,' . base64_encode($qrCode);
+        }
+
+        return view('user.profil.security', compact('user', 'photoUrl', 'pendingSecret', 'twoFactorQrCode'));
+    }
+
+    public function beginTwoFactorSetup(Request $request)
+    {
+        $request->validate(['current_password' => ['required', 'string']]);
+        $user = Auth::user();
+
+        if (! Hash::check($request->current_password, $user->mot_de_passe)) {
+            return redirect()->route('profil.security')->with('error', 'Le mot de passe actuel est incorrect.');
+        }
+
+        if ($user->google2fa_secret) {
+            return redirect()->route('profil.security')->with('error', 'La double authentification est déjà activée.');
+        }
+
+        $secret = (new Google2FA())->generateSecretKey();
+        session([
+            'profile:2fa:pending_user_id' => $user->id_utilisateur,
+            'profile:2fa:pending_secret' => $secret,
+        ]);
+
+        return redirect()->route('profil.security')->with('success', 'Scannez le QR code puis saisissez le code de confirmation.');
+    }
+
+    public function confirmTwoFactorSetup(Request $request)
+    {
+        $request->validate(['code' => ['required', 'digits:6']]);
+        $user = Auth::user();
+        $secret = session('profile:2fa:pending_secret');
+
+        if ((int) session('profile:2fa:pending_user_id') !== (int) $user->id_utilisateur || ! $secret) {
+            return redirect()->route('profil.security')->with('error', 'La demande de configuration a expiré. Recommencez.');
+        }
+
+        if (! (new Google2FA())->verifyKey($secret, $request->code)) {
+            return back()->withErrors(['code' => 'Code invalide. Vérifiez votre application d’authentification.']);
+        }
+
+        $user->forceFill(['google2fa_secret' => $secret])->save();
+        session()->forget(['profile:2fa:pending_user_id', 'profile:2fa:pending_secret']);
+
+        return redirect()->route('profil.security')->with('success', 'La double authentification est activée.');
+    }
+
+    public function disableTwoFactor(Request $request)
+    {
+        $request->validate([
+            'current_password' => ['required', 'string'],
+            'code' => ['required', 'digits:6'],
+        ]);
+
+        $user = Auth::user();
+
+        if (! $user->google2fa_secret) {
+            return redirect()->route('profil.security')->with('error', 'La double authentification est déjà désactivée.');
+        }
+
+        if (! Hash::check($request->current_password, $user->mot_de_passe)) {
+            return back()->withErrors(['current_password' => 'Le mot de passe actuel est incorrect.']);
+        }
+
+        if (! (new Google2FA())->verifyKey($user->google2fa_secret, $request->code)) {
+            return back()->withErrors(['code' => 'Code invalide. La double authentification n’a pas été désactivée.']);
+        }
+
+        $user->forceFill(['google2fa_secret' => null])->save();
+
+        return redirect()->route('profil.security')->with('success', 'La double authentification est désactivée.');
     }
     
     public function updatePassword(Request $request)

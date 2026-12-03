@@ -81,12 +81,12 @@
                                 <option value="0" @selected(old('premium', '0') == '0')>Libre — gratuit pour tous</option>
                                 <option value="1" @selected(old('premium') == '1')>Premium — accès payant</option>
                             </select>
-                            <div class="form-text" id="premium-help">Le choix premium ajoute une indication de prix à votre contribution.</div>
+                            <div class="form-text" id="premium-help">Pour un contenu premium, saisissez un montant numérique d’au moins 50 FCFA. Un contenu libre n’a pas de prix.</div>
                             @error('premium')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="col-md-6" id="prixGroup" @if(old('premium') != '1') hidden @endif>
                             <label for="prixInput" class="form-label">Prix indicatif (FCFA) <span class="text-danger">*</span></label>
-                            <div class="input-group"><input type="number" min="0" max="100" step="1" name="prix" id="prixInput" class="form-control @error('prix') is-invalid @enderror" value="{{ old('prix') }}" placeholder="Ex. 50"><span class="input-group-text">FCFA</span></div>
+                            <div class="input-group"><input type="number" min="50" max="1000000" step="1" name="prix" id="prixInput" class="form-control @error('prix') is-invalid @enderror" value="{{ old('prix') }}" placeholder="Ex. 1 500"><span class="input-group-text">FCFA</span></div>
                             @error('prix')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                         </div>
                     </div>

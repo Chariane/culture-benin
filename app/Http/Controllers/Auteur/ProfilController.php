@@ -17,11 +17,16 @@ class ProfilController extends Controller
     {
         $validated = $request->validate([
             'biographie' => ['nullable', 'string', 'max:500'],
+            'telephone_contact' => ['nullable', 'string', 'max:40'],
         ]);
+
+        $validated['telephone_contact'] = filled($validated['telephone_contact'] ?? null)
+            ? trim($validated['telephone_contact'])
+            : null;
 
         Auth::user()->update($validated);
 
         return redirect()->route('auteur.profil.edit')
-            ->with('success', 'Votre présentation a été mise à jour.');
+            ->with('success', 'Votre profil auteur a été mis à jour.');
     }
 }

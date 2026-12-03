@@ -8,12 +8,13 @@ use App\Http\Controllers\Admin\RegionController;
 use App\Http\Controllers\Admin\LangueController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UtilisateurController;
-use App\Http\Controllers\Admin\TypeMediaController;
 use App\Http\Controllers\Admin\TypeContenuController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\ParlerController;
 use App\Http\Controllers\Admin\AvisController;
 use App\Http\Controllers\Admin\ProverbeController;
+use App\Http\Controllers\Admin\VersementController;
+use App\Http\Controllers\Staff\AuthorApplicationController as StaffAuthorApplicationController;
 
 Route::prefix('admin')->name('admin.')
 ->middleware([
@@ -28,6 +29,16 @@ Route::prefix('admin')->name('admin.')
     Route::get('/search', [DashboardController::class, 'search'])
         ->name('search');
 
+    Route::get('/versements', [VersementController::class, 'index'])->name('versements.index');
+    Route::post('/versements', [VersementController::class, 'store'])->name('versements.store');
+    Route::post('/versements/{versement}/approuver', [VersementController::class, 'approve'])->name('versements.approve');
+    Route::post('/versements/{versement}/actualiser', [VersementController::class, 'refresh'])->name('versements.refresh');
+
+    Route::get('/demandes-auteur', [StaffAuthorApplicationController::class, 'index'])->name('demandes-auteur.index');
+    Route::get('/demandes-auteur/{application}', [StaffAuthorApplicationController::class, 'show'])->name('demandes-auteur.show');
+    Route::patch('/demandes-auteur/{application}', [StaffAuthorApplicationController::class, 'decide'])->name('demandes-auteur.decide');
+    Route::post('/demandes-auteur/{application}/renvoyer-courriel', [StaffAuthorApplicationController::class, 'resendEmail'])->name('demandes-auteur.email.resend');
+
     // Routes DataTables
     Route::get('commentaires/data', [CommentaireController::class, 'data'])->name('commentaires.data');
     Route::get('contenus/data', [ContenuController::class, 'data'])->name('contenus.data');
@@ -35,7 +46,6 @@ Route::prefix('admin')->name('admin.')
     Route::get('langues/data', [LangueController::class, 'data'])->name('langues.data');
     Route::get('roles/data', [RoleController::class, 'data'])->name('roles.data');
     Route::get('utilisateurs/data', [UtilisateurController::class, 'data'])->name('utilisateurs.data');
-    Route::get('type_medias/data', [TypeMediaController::class, 'data'])->name('type_medias.data');
     Route::get('type_contenus/data', [TypeContenuController::class, 'data'])->name('type_contenus.data');
     Route::get('medias/data', [MediaController::class, 'data'])->name('medias.data');
 
@@ -55,7 +65,6 @@ Route::prefix('admin')->name('admin.')
     Route::resource('regions', RegionController::class);
     Route::resource('roles', RoleController::class);
     Route::resource('type_contenus', TypeContenuController::class);
-    Route::resource('type_medias', TypeMediaController::class);
     Route::delete('/utilisateurs/{id}/delete-photo',
         [UtilisateurController::class, 'deletePhoto']
     )->name('utilisateurs.deletePhoto');

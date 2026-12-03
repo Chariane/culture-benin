@@ -4,9 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auteur\DashboardController;
 use App\Http\Controllers\Auteur\ContenuController;
 use App\Http\Controllers\Auteur\MediaController;
-use App\Http\Controllers\Auteur\TypeContenuController;
-use App\Http\Controllers\Auteur\TypeMediaController;
 use App\Http\Controllers\Auteur\ProfilController;
+use App\Http\Controllers\User\VersementController as UserVersementController;
 
 Route::prefix('auteur')->name('auteur.')
 ->middleware([
@@ -15,6 +14,8 @@ Route::prefix('auteur')->name('auteur.')
 ])->group(function ()  {
 
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/revenus', [UserVersementController::class, 'auteur'])->name('revenus');
+        Route::post('/revenus/demander-versement', [UserVersementController::class, 'request'])->defaults('role', 'Auteur')->name('revenus.request');
         Route::get('/profil', [ProfilController::class, 'edit'])->name('profil.edit');
         Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
 
@@ -24,6 +25,4 @@ Route::prefix('auteur')->name('auteur.')
         // CRUD
         Route::resource('contenus', ContenuController::class);
         Route::resource('medias', MediaController::class);
-        Route::resource('type_contenus', TypeContenuController::class);
-        Route::resource('type_medias', TypeMediaController::class);
     });

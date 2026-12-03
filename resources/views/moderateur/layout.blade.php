@@ -14,9 +14,11 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" href="{{ asset('css/culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/role-workspaces.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/author-applications.css') }}?v=20261203a">
     <link rel="stylesheet" href="{{ asset('css/form-design-culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
     <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261120">
+    <link rel="stylesheet" href="{{ asset('css/role-theme-overrides.css') }}?v=20261203a">
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
@@ -26,7 +28,13 @@
         $user = auth()->user();
         $moderatorName = trim(($user->prenom ?? '') . ' ' . ($user->nom ?? '')) ?: ($user->nom ?? 'Modérateur');
         $moderatorPhoto = $user->photo ? asset('storage/' . $user->photo) : (($user->genre ?? '') === 'Femme' ? asset('female.jpg') : asset('male.jpg'));
-        $moderatorPage = request()->routeIs('moderateur.contenus.*') ? 'File de validation' : 'Vue d’ensemble';
+        $moderatorPage = match (true) {
+            request()->routeIs('moderateur.contenus.*') => 'File de validation',
+            request()->routeIs('moderateur.demandes-auteur.*') => 'Demandes d’auteur·e',
+            request()->routeIs('moderateur.type_contenus.*') => 'Types de contenus',
+            request()->routeIs('moderateur.versements') => 'Mes versements',
+            default => 'Vue d’ensemble',
+        };
     @endphp
 
     <aside class="role-sidebar" id="moderatorSidebar" aria-label="Navigation modérateur">
@@ -43,6 +51,12 @@
         <nav class="role-nav">
             <a href="{{ route('moderateur.dashboard') }}" class="{{ request()->routeIs('moderateur.dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i><span>Vue d’ensemble</span></a>
             <a href="{{ route('moderateur.contenus.en_attente') }}" class="{{ request()->routeIs('moderateur.contenus.*') ? 'active' : '' }}"><i class="bi bi-inboxes"></i><span>File de validation</span><span class="role-nav__arrow"><i class="bi bi-arrow-up-right"></i></span></a>
+            <a href="{{ route('moderateur.demandes-auteur.index') }}" class="{{ request()->routeIs('moderateur.demandes-auteur.*') ? 'active' : '' }}"><i class="bi bi-feather"></i><span>Demandes d’auteur·e</span><span class="role-nav__arrow"><i class="bi bi-arrow-up-right"></i></span></a>
+            <a href="{{ route('moderateur.versements') }}" class="{{ request()->routeIs('moderateur.versements') ? 'active' : '' }}"><i class="bi bi-cash-stack"></i><span>Mes versements</span><span class="role-nav__arrow"><i class="bi bi-arrow-up-right"></i></span></a>
+        </nav>
+        <div class="role-nav-label">RÉFÉRENTIELS</div>
+        <nav class="role-nav">
+            <a href="{{ route('moderateur.type_contenus.index') }}" class="{{ request()->routeIs('moderateur.type_contenus.*') ? 'active' : '' }}"><i class="bi bi-bookmarks"></i><span>Types de contenus</span></a>
         </nav>
         <div class="moderator-guidance"><span class="moderator-guidance__icon"><i class="bi bi-scale"></i></span><strong>Un regard attentif</strong><p>Vérifiez l’exactitude, le respect des personnes et la valeur de transmission de chaque récit.</p></div>
         <div class="role-sidebar__bottom">
@@ -68,6 +82,7 @@
         <main class="role-content">
             @if(session('success')) <div class="alert alert-success alert-dismissible fade show role-alert" role="status"><i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div> @endif
             @if(session('error')) <div class="alert alert-danger alert-dismissible fade show role-alert" role="alert"><i class="bi bi-exclamation-circle-fill me-2"></i>{{ session('error') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div> @endif
+            @if(session('warning')) <div class="alert alert-warning alert-dismissible fade show role-alert" role="alert"><i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('warning') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div> @endif
             @yield('content')
         </main>
         <footer class="role-footer"><span>© {{ now()->year }} Danxomè</span><span>Modérer avec rigueur, préserver avec respect.</span></footer>

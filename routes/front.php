@@ -17,6 +17,7 @@ use App\Http\Controllers\User\RegionController;
 use App\Http\Controllers\User\AuteurController;
 use App\Http\Controllers\User\AvisController;
 use App\Http\Controllers\User\ShowcaseController;
+use App\Http\Controllers\User\AuthorApplicationController as UserAuthorApplicationController;
 
 
 // Routes publiques
@@ -31,6 +32,7 @@ Route::get('/auteurs', [AuteurController::class, 'index'])->name('auteurs.index'
 Route::get('/auteurs/{auteur}', [AuteurController::class, 'show'])->name('auteurs.show');
 Route::get('/contenus', [ContenuController::class, 'index'])->name('contenus.index');
 Route::get('/contenus/type/{type}', [ContenuController::class, 'byType'])->name('contenus.by-type');
+Route::post('/contenus/{contenu}/partage', [ContenuController::class, 'share'])->middleware('throttle:30,1')->name('contenus.share');
 Route::get('/contenus/{contenu}', [ContenuController::class, 'show'])->name('contenus.show');
 
 // Callback FedaPay (accessible sans auth - FedaPay appelle cette URL)
@@ -61,9 +63,16 @@ Route::middleware('auth')->group(function () {
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::get('/profil/security', [ProfilController::class, 'security'])->name('profil.security');
     Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
+    Route::post('/profil/security/2fa', [ProfilController::class, 'beginTwoFactorSetup'])->name('profil.2fa.enable');
+    Route::post('/profil/security/2fa/confirm', [ProfilController::class, 'confirmTwoFactorSetup'])->name('profil.2fa.confirm');
+    Route::post('/profil/security/2fa/disable', [ProfilController::class, 'disableTwoFactor'])->name('profil.2fa.disable');
     Route::get('/profil/activity', [ProfilController::class, 'activity'])->name('profil.activity');
     Route::get('/profil/notifications', [ProfilController::class, 'notifications'])->name('profil.notifications');
     Route::post('/profil/photo', [ProfilController::class, 'uploadPhoto'])->name('profil.photo');
+
+    // Candidature au rôle d’auteur
+    Route::get('/devenir-auteur', [UserAuthorApplicationController::class, 'create'])->name('auteur.demande.create');
+    Route::post('/devenir-auteur', [UserAuthorApplicationController::class, 'store'])->name('auteur.demande.store');
 
     // Abonnements
     Route::get('/abonnements', [AbonnementController::class, 'index'])->name('abonnements.index');
@@ -85,6 +94,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/paiement/direct/{id}', [PaiementController::class, 'directPayment'])->name('paiement.direct');
     Route::post('/paiement/process', [PaiementController::class, 'purchase'])->name('paiement.purchase');
     Route::get('/paiement/historique', [PaiementController::class, 'purchaseHistory'])->name('paiement.history');
+    Route::get('/paiement/recu/{paiement}', [PaiementController::class, 'receipt'])->name('paiement.receipt');
 
     // Recherche
     Route::get('/recherche', [RechercheController::class, 'index'])->name('recherche.index');

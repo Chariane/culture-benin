@@ -9,6 +9,7 @@ use App\Models\Langue;
 use App\Models\TypeContenu;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class ContenuController extends Controller
 {
@@ -16,7 +17,8 @@ class ContenuController extends Controller
     public function index(Request $request)
     {
         $query = Contenu::where('statut', 'Bon')
-            ->with(['region', 'langue', 'auteur', 'type', 'medias']);
+            ->with(['region', 'langue', 'auteur', 'type', 'medias'])
+            ->withCount($this->interactionCounts());
         
         // Filtres
         if ($request->has('region')) {
@@ -246,9 +248,32 @@ class ContenuController extends Controller
         ]);
     }
 
+    public function share($id)
+    {
+        if (!Schema::hasTable('partages')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Le suivi des partages sera disponible après la migration de la base de données.',
+            ], 503);
+        }
+
+        $contenu = Contenu::where('statut', 'Bon')->findOrFail($id);
+
+        \App\Models\Partage::create([
+            'id_contenu' => $contenu->id_contenu,
+            'id_utilisateur' => Auth::user()?->id_utilisateur,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'total_partages' => $contenu->partages()->count(),
+        ]);
+    }
+
     public function byType($typeId)
     {
         $contenus = Contenu::with(['auteur', 'medias', 'type'])
+            ->withCount($this->interactionCounts())
             ->where('id_type_contenu', $typeId)
             ->where('statut', 'Bon')
             ->orderBy('date_creation', 'desc')
@@ -293,5 +318,16 @@ class ContenuController extends Controller
             'typesContenus' => $typesContenus,
             'stats' => $stats
         ]);
+    }
+
+    private function interactionCounts(): array
+    {
+        $relations = ['likes', 'commentaires'];
+
+        if (Schema::hasTable('partages')) {
+            $relations[] = 'partages';
+        }
+
+        return $relations;
     }
 }

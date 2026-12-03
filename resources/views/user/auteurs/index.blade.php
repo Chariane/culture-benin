@@ -40,7 +40,7 @@
     </div>
 </section>
 
-<section class="py-12 sm:py-16">
+<section class="cb-public-section py-12 sm:py-16">
     <div class="cb-container space-y-10">
         {{-- Barre de recherche et filtres --}}
         <form action="{{ route('auteurs.index') }}" method="GET" class="rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-5 shadow-[var(--cb-shadow-sm)]">
@@ -83,7 +83,7 @@
         {{-- Grille des auteurs --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             @foreach($auteurs as $auteur)
-                <article class="cb-card text-center">
+                <article class="cb-card cb-author-card text-center">
                     <div class="pt-7 pb-2 px-5 flex justify-center">
                         <img src="{{ $auteur->photo_url }}"
                              alt="{{ $auteur->nom_complet }}"

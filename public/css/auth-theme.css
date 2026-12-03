@@ -1,0 +1,157 @@
+/* Danxomè authentication: one warm, accessible palette in both themes. */
+body.auth-page {
+    --auth-page-bg: #f6f2e9;
+    --auth-panel: #fcfbf7;
+    --auth-panel-alt: #ede7d9;
+    --auth-input: #fffefa;
+    --auth-ink: #131b16;
+    --auth-muted: #5c675f;
+    --auth-line: #d9d3c5;
+    --auth-action: #0d2e22;
+    --auth-action-hover: #184d39;
+    background: var(--auth-page-bg) !important;
+    color: var(--auth-ink);
+}
+
+html.dark body.auth-page {
+    --auth-page-bg: #101813;
+    --auth-panel: #17231c;
+    --auth-panel-alt: #1c2a21;
+    --auth-input: #17231c;
+    --auth-ink: #f2ede2;
+    --auth-muted: #aab7ad;
+    --auth-line: #3b4b40;
+    --auth-action: #174c36;
+    --auth-action-hover: #236b48;
+    background: var(--auth-page-bg) !important;
+    color: var(--auth-ink);
+    color-scheme: dark;
+}
+
+body.auth-page .auth-topbar { color: var(--auth-ink); }
+body.auth-page .auth-main > .min-h-screen { background: var(--auth-page-bg) !important; }
+body.auth-page .auth-home-link { color: var(--auth-action); }
+body.auth-page .auth-home-link:hover { color: var(--auth-action-hover); }
+body.auth-page .auth-theme-toggle {
+    border-color: var(--auth-line);
+    background: var(--auth-panel);
+    color: var(--auth-action);
+}
+html.dark body.auth-page .auth-home-link { color: #d7e4d5; }
+html.dark body.auth-page .auth-home-link:hover,
+html.dark body.auth-page .auth-theme-toggle { color: #e5ba4e; }
+
+/* Login and registration split cards. */
+body.auth-page .auth-main > .flex > .max-w-6xl,
+body.auth-page .auth-main > .min-h-screen > [class~="max-w-2xl"],
+body.auth-page .auth-main > .min-h-screen > [class~="max-w-md"] {
+    border-color: var(--auth-line) !important;
+    background: var(--auth-panel) !important;
+    color: var(--auth-ink);
+    box-shadow: 0 20px 55px rgba(13, 46, 34, .10) !important;
+}
+
+html.dark body.auth-page .auth-main > .flex > .max-w-6xl,
+html.dark body.auth-page .auth-main > .min-h-screen > [class~="max-w-2xl"],
+html.dark body.auth-page .auth-main > .min-h-screen > [class~="max-w-md"] {
+    box-shadow: 0 22px 60px rgba(0, 0, 0, .28) !important;
+}
+
+/* Keep the form side visually calm; reserve the dark treatment for photography. */
+body.auth-page .auth-main > .flex > .max-w-6xl > .p-8,
+body.auth-page .auth-main > .flex > .max-w-6xl > .p-8.md\:p-12 {
+    background: var(--auth-panel);
+    color: var(--auth-ink);
+}
+
+body.auth-page .auth-main h1,
+body.auth-page .auth-main h2,
+body.auth-page .auth-main h3,
+body.auth-page .auth-guest-shell h1,
+body.auth-page .auth-guest-shell h2 {
+    color: var(--auth-ink) !important;
+}
+
+html.dark body.auth-page .auth-main [class~="text-gray-900"],
+html.dark body.auth-page .auth-main [class~="text-gray-800"],
+html.dark body.auth-page .auth-main [class~="text-gray-700"],
+html.dark body.auth-page .auth-guest-shell [class~="text-gray-900"],
+html.dark body.auth-page .auth-guest-shell [class~="text-gray-800"],
+html.dark body.auth-page .auth-guest-shell [class~="text-gray-700"] { color: var(--auth-ink) !important; }
+
+html.dark body.auth-page .auth-main [class~="text-gray-600"],
+html.dark body.auth-page .auth-main [class~="text-gray-500"],
+html.dark body.auth-page .auth-guest-shell [class~="text-gray-600"],
+html.dark body.auth-page .auth-guest-shell [class~="text-gray-500"] { color: var(--auth-muted) !important; }
+
+body.auth-page .auth-main input:not([type="checkbox"]):not([type="radio"]),
+body.auth-page .auth-main select,
+body.auth-page .auth-main textarea,
+body.auth-page .auth-guest-shell input:not([type="checkbox"]):not([type="radio"]),
+body.auth-page .auth-guest-shell select,
+body.auth-page .auth-guest-shell textarea {
+    border-color: var(--auth-line) !important;
+    background-color: var(--auth-input) !important;
+    color: var(--auth-ink) !important;
+    caret-color: var(--auth-action);
+}
+
+body.auth-page .auth-main input:focus,
+body.auth-page .auth-main select:focus,
+body.auth-page .auth-main textarea:focus,
+body.auth-page .auth-guest-shell input:focus,
+body.auth-page .auth-guest-shell select:focus,
+body.auth-page .auth-guest-shell textarea:focus {
+    border-color: #628366 !important;
+    box-shadow: 0 0 0 3px rgba(98, 131, 102, .18) !important;
+    outline: 0;
+}
+
+/* Browser autofill can otherwise paint a bright yellow patch over the form. */
+body.auth-page input:-webkit-autofill,
+body.auth-page input:-webkit-autofill:hover,
+body.auth-page input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--auth-ink) !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--auth-input) inset !important;
+    caret-color: var(--auth-ink);
+}
+
+body.auth-page .auth-main form button[type="submit"],
+body.auth-page .auth-guest-shell form button[type="submit"] {
+    border: 1px solid var(--auth-action) !important;
+    border-radius: 12px !important;
+    background: var(--auth-action) !important;
+    color: #fff !important;
+    box-shadow: 0 8px 18px rgba(13, 46, 34, .15);
+    transition: background-color .18s ease, border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+body.auth-page .auth-main form button[type="submit"]:hover,
+body.auth-page .auth-guest-shell form button[type="submit"]:hover {
+    border-color: var(--auth-action-hover) !important;
+    background: var(--auth-action-hover) !important;
+    transform: translateY(-1px);
+}
+
+body.auth-page .auth-main [class~="text-benin-600"],
+body.auth-page .auth-main [class~="text-benin-700"],
+body.auth-page .auth-guest-shell a { color: var(--auth-action); }
+html.dark body.auth-page .auth-main [class~="text-benin-600"],
+html.dark body.auth-page .auth-main [class~="text-benin-700"],
+html.dark body.auth-page .auth-guest-shell a { color: #e5ba4e !important; }
+
+body.auth-page .auth-guest-shell > div {
+    border-color: var(--auth-line) !important;
+    border-radius: 20px !important;
+    background: var(--auth-panel) !important;
+    color: var(--auth-ink);
+}
+
+body.auth-page :focus-visible {
+    outline: 3px solid rgba(201, 154, 46, .7);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.auth-page *, body.auth-page *::before, body.auth-page *::after { transition-duration: .01ms !important; }
+}

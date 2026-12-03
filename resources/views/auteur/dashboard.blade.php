@@ -2,6 +2,9 @@
 
 @section('Content')
 <div class="role-page">
+    @if($migrationsRequired)
+        <div class="alert alert-warning" role="status"><i class="bi bi-exclamation-triangle me-2"></i>Les ventes sont estimées à partir de l’historique existant. Les versements apparaîtront après l’application des migrations de base de données.</div>
+    @endif
     <section class="author-welcome">
         <div class="author-welcome__copy">
             <span class="role-eyebrow"><i class="bi bi-sunrise"></i> VOTRE ESPACE DE CRÉATION</span>
@@ -24,6 +27,28 @@
         <article class="role-metric role-metric--green"><span class="role-metric__icon"><i class="bi bi-journal-check"></i></span><div><span>Publiés</span><strong>{{ $bons }}</strong><small>récits accessibles</small></div></article>
         <article class="role-metric role-metric--gold"><span class="role-metric__icon"><i class="bi bi-hourglass-split"></i></span><div><span>En relecture</span><strong>{{ $attentes }}</strong><small>en attente de validation</small></div></article>
         <article class="role-metric role-metric--clay"><span class="role-metric__icon"><i class="bi bi-pencil-square"></i></span><div><span>À reprendre</span><strong>{{ $mediocres }}</strong><small>retour de modération</small></div></article>
+    </section>
+
+    <section class="role-panel author-sales-panel">
+        <div class="role-panel__heading">
+            <div><span class="role-eyebrow">CONTENUS PREMIUM</span><h3>Vos ventes et revenus</h3><p>{{ $finance['pourcentage'] }} % de chaque vente confirmée vous revient.</p></div>
+            <a href="{{ route('auteur.revenus') }}" class="role-inline-link">Voir le détail <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="author-sales-summary">
+            <div><span>Ventes confirmées</span><strong>{{ $finance['ventes'] }}</strong></div>
+            <div><span>Montant des ventes</span><strong>{{ number_format($finance['brut'], 0, ',', ' ') }} XOF</strong></div>
+            <div><span>Votre part cumulée</span><strong>{{ number_format($finance['revenu'], 0, ',', ' ') }} XOF</strong></div>
+            <div class="author-sales-summary__due"><span>Reste à vous verser</span><strong>{{ number_format($finance['solde'], 0, ',', ' ') }} XOF</strong></div>
+        </div>
+        @if($ventesPremium->isNotEmpty())
+            <div class="author-sales-recent">
+                @foreach($ventesPremium as $vente)
+                    <div><span><i class="bi bi-check-circle-fill"></i>{{ $vente->contenu->titre ?? 'Contenu premium' }}</span><strong>{{ number_format($vente->part_auteur ?? 0, 0, ',', ' ') }} XOF</strong></div>
+                @endforeach
+            </div>
+        @else
+            <p class="author-sales-empty">Les ventes premium confirmées apparaîtront ici.</p>
+        @endif
     </section>
 
     <section class="role-grid role-grid--author">

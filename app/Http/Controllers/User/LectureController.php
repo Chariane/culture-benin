@@ -16,7 +16,7 @@ class LectureController extends Controller
     {
         $user = Auth::user();
         $content = Contenu::where('statut', 'Bon')
-            ->with(['medias.typeMedia', 'langue'])
+            ->with(['medias', 'langue'])
             ->findOrFail($id);
             
         // Vérifier l'accès premium si nécessaire
@@ -112,7 +112,7 @@ class LectureController extends Controller
         $urls = [];
         foreach ($medias as $media) {
             $urls[] = [
-                'type' => $media->typeMedia->nom_media ?? 'unknown',
+                'type' => $media->type_label ?? 'unknown',
                 'url' => $media->url,
                 'id' => $media->id_media,
             ];

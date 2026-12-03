@@ -18,7 +18,8 @@
     <link rel="stylesheet" href="{{ asset('css/form-design-culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
     <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261120">
-    <link rel="stylesheet" href="{{ asset('css/author-interface.css') }}?v=20261202-5">
+    <link rel="stylesheet" href="{{ asset('css/author-interface.css') }}?v=20261203-finances">
+    <link rel="stylesheet" href="{{ asset('css/role-theme-overrides.css') }}?v=20261203a">
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
@@ -33,11 +34,10 @@
             : (str_starts_with(mb_strtolower($user->sexe ?? ''), 'f') ? asset('female.jpg') : asset('male.jpg'));
         $authorPage = match (true) {
             request()->routeIs('auteur.dashboard') => 'Votre atelier éditorial',
+            request()->routeIs('auteur.revenus') => 'Ventes et revenus',
             request()->routeIs('auteur.profil.*') => 'Mon profil auteur',
             request()->routeIs('auteur.contenus.*') => 'Mes récits',
             request()->routeIs('auteur.medias.*') => 'Médiathèque',
-            request()->routeIs('auteur.type_contenus.*') => 'Genres de récits',
-            request()->routeIs('auteur.type_medias.*') => 'Types de médias',
             default => 'Espace auteur',
         };
     @endphp
@@ -59,13 +59,8 @@
             <a href="{{ route('auteur.dashboard') }}" class="{{ request()->routeIs('auteur.dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i><span>Vue d’ensemble</span></a>
             <a href="{{ route('auteur.profil.edit') }}" class="{{ request()->routeIs('auteur.profil.*') ? 'active' : '' }}"><i class="bi bi-person-badge"></i><span>Mon profil auteur</span></a>
             <a href="{{ route('auteur.contenus.index') }}" class="{{ request()->routeIs('auteur.contenus.*') ? 'active' : '' }}"><i class="bi bi-journal-richtext"></i><span>Mes récits</span></a>
+            <a href="{{ route('auteur.revenus') }}" class="{{ request()->routeIs('auteur.revenus') ? 'active' : '' }}"><i class="bi bi-cash-stack"></i><span>Ventes et revenus</span></a>
             <a href="{{ route('auteur.medias.index') }}" class="{{ request()->routeIs('auteur.medias.*') ? 'active' : '' }}"><i class="bi bi-images"></i><span>Médiathèque</span></a>
-        </nav>
-
-        <div class="role-nav-label">ORGANISER</div>
-        <nav class="role-nav">
-            <a href="{{ route('auteur.type_contenus.index') }}" class="{{ request()->routeIs('auteur.type_contenus.*') ? 'active' : '' }}"><i class="bi bi-bookmarks"></i><span>Genres de récits</span></a>
-            <a href="{{ route('auteur.type_medias.index') }}" class="{{ request()->routeIs('auteur.type_medias.*') ? 'active' : '' }}"><i class="bi bi-collection"></i><span>Types de médias</span></a>
         </nav>
 
         <div class="role-sidebar__bottom">
@@ -92,7 +87,12 @@
         <main class="role-content">
             @if(session('success')) <div class="alert alert-success alert-dismissible fade show role-alert" role="status"><i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div> @endif
             @if(session('error')) <div class="alert alert-danger alert-dismissible fade show role-alert" role="alert"><i class="bi bi-exclamation-circle-fill me-2"></i>{{ session('error') }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div> @endif
-            @if($errors->any()) <div class="alert alert-danger role-alert" role="alert"><i class="bi bi-exclamation-circle-fill me-2"></i>Certains champs sont à corriger. Vérifiez les indications affichées dans le formulaire.</div> @endif
+            @if($errors->any())
+                <div class="alert alert-danger role-alert" role="alert" aria-labelledby="form-errors-title">
+                    <div id="form-errors-title"><i class="bi bi-exclamation-circle-fill me-2"></i>Certains champs sont à corriger :</div>
+                    <ul class="mb-0 mt-2">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+                </div>
+            @endif
             @yield('Content')
         </main>
         <footer class="role-footer"><span>© {{ now()->year }} Danxomè</span><span>Préserver les voix, transmettre les savoirs.</span></footer>

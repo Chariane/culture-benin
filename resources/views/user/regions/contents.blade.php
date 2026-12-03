@@ -25,12 +25,12 @@
     </div>
 </section>
 
-<section class="cb-section">
+<section class="cb-section cb-public-section">
     <div class="cb-container">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
             @forelse($contents as $content)
                 @php
-                    $firstImage = $content->medias->first(fn ($m) => strtolower($m->typeMedia->nom_media ?? '') === 'image') ?? $content->medias->first();
+                    $firstImage = $content->medias->first(fn ($m) => $m->category === 'image') ?? $content->medias->first();
                 @endphp
                 <article class="cb-card">
                     <a href="{{ route('contenus.show', $content) }}" class="cb-card__media block">

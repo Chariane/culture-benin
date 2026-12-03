@@ -8,7 +8,6 @@ use App\Models\Media;
 use App\Models\Region;
 use App\Models\Role;
 use App\Models\TypeContenu;
-use App\Models\TypeMedia;
 use App\Models\Utilisateur;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -44,7 +43,6 @@ class CultureEditorialSeeder extends Seeder
         $moderatorAccounts = $this->upsertPeople($moderators, $roles['Modérateur']->id, $francais->id_langue, 'moderateur');
         $regions = Region::orderBy('id_region')->get()->keyBy('nom_region');
         $types = TypeContenu::all()->keyBy('nom_contenu');
-        $imageType = TypeMedia::firstOrCreate(['nom_media' => 'Image']);
 
         $publications = [
             ['titre' => 'Les cours d’Abomey : lire l’espace avant les objets', 'region' => 'Zou', 'type' => 'Article', 'premium' => true, 'prix' => 1800, 'image' => 'images/culture/abomey.jpg', 'texte' => "Les palais royaux d’Abomey donnent à voir une organisation politique et matérielle qui ne se résume pas à une collection d’objets. Les murs, les cours et les passages dessinent des espaces aux fonctions distinctes. Observer leur agencement aide à comprendre comment le pouvoir s’inscrivait dans la vie quotidienne et dans les cérémonies.\n\nLe site est associé au royaume du Dahomey et à une succession de souverains entre le XVIIe et le début du XXe siècle. Une visite attentive gagne à distinguer ce que l’architecture permet d’observer, ce que les collections documentent et ce que les traditions orales transmettent. Cette précaution évite de transformer un lieu vivant de mémoire en décor figé."],
@@ -115,14 +113,13 @@ class CultureEditorialSeeder extends Seeder
                 Media::create([
                     'chemin' => $publication['image'],
                     'description' => 'Illustration éditoriale : ' . $publication['titre'],
-                    'id_type_media' => $imageType->id_type_media,
+                    'format' => 'jpg',
                     'id_langue' => $francais->id_langue,
                     'id_contenu' => $content->id_contenu,
                 ]);
             }
         }
 
-        $videoType = TypeMedia::firstOrCreate(['nom_media' => 'Vidéo']);
         $videos = [
             [
                 'titre' => 'Les cours d’Abomey : lire l’espace avant les objets',
@@ -144,14 +141,14 @@ class CultureEditorialSeeder extends Seeder
         foreach ($videos as $video) {
             $content = Contenu::where('titre', $video['titre'])->first();
 
-            if (! $content || $content->medias()->where('id_type_media', $videoType->id_type_media)->exists()) {
+            if (! $content || $content->medias()->where('format', 'youtube')->exists()) {
                 continue;
             }
 
             Media::create([
                 'chemin' => $video['url'],
+                'format' => 'youtube',
                 'description' => $video['description'],
-                'id_type_media' => $videoType->id_type_media,
                 'id_langue' => $francais->id_langue,
                 'id_contenu' => $content->id_contenu,
             ]);

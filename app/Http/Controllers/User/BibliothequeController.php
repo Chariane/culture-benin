@@ -38,7 +38,7 @@ class BibliothequeController extends Controller
         ->where('termine', false)
         ->where('progression', '>', 0)
         ->whereHas('contenu', fn ($query) => $query->where('statut', 'Bon'))
-        ->with('contenu.auteur', 'contenu.type', 'contenu.medias.typeMedia')
+        ->with('contenu.auteur', 'contenu.type', 'contenu.medias')
         ->orderBy('derniere_lecture', 'desc')
         ->limit(5)
         ->get();
@@ -70,7 +70,7 @@ class BibliothequeController extends Controller
     $readContentIds = View::where('id_utilisateur', $user->id_utilisateur)->pluck('id_contenu');
     $recommendations = Contenu::where('statut', 'Bon')
         ->whereNotIn('id_contenu', $readContentIds)
-        ->with(['type', 'medias.typeMedia'])
+        ->with(['type', 'medias'])
         ->orderByDesc('date_creation')
         ->limit(5)
         ->get();
@@ -257,7 +257,7 @@ class BibliothequeController extends Controller
         
         // Récupérer les contenus sauvegardés (favoris)
         // Adaptez selon votre structure
-        $query = $user->favoris()->with(['auteur', 'type', 'medias.typeMedia']);
+        $query = $user->favoris()->with(['auteur', 'type', 'medias']);
         
         if ($request->has('sort')) {
             $query->orderByPivot('date_ajout', $request->sort === 'asc' ? 'asc' : 'desc');

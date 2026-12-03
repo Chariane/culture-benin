@@ -106,6 +106,11 @@ class Contenu extends Model
         return $this->hasMany(Like::class, 'id_contenu');
     }
 
+    public function partages()
+    {
+        return $this->hasMany(Partage::class, 'id_contenu', 'id_contenu');
+    }
+
     // Favoris
     public function favorisPar()
     {

@@ -2,223 +2,117 @@
 
 @section('title', 'Historique des paiements - Danxomè')
 
+@section('styles')
+    <link rel="stylesheet" href="{{ asset('css/payment-history.css') }}?v=20261203b">
+@endsection
+
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- Fil d'Ariane -->
-    <nav class="flex mb-6" aria-label="Breadcrumb">
-        <ol class="inline-flex items-center space-x-1 md:space-x-3">
-            <li class="inline-flex items-center">
-                <a href="{{ route('home') }}" class="inline-flex items-center text-sm text-gray-700 hover:text-primary-600">
-                    <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
-                    </svg>
-                    Accueil
-                </a>
-            </li>
-            <li>
-                <div class="flex items-center">
-                    <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-                    </svg>
-                    <a href="{{ route('dashboard') }}" class="ml-1 text-sm text-gray-700 hover:text-primary-600 md:ml-2">Tableau de bord</a>
-                </div>
-            </li>
-            <li aria-current="page">
-                <div class="flex items-center">
-                    <svg class="w-6 h-6 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
-                    </svg>
-                    <span class="ml-1 text-sm text-gray-500 md:ml-2">Historique des paiements</span>
-                </div>
-            </li>
-        </ol>
+<main class="payment-history">
+    <div class="payment-history__inner">
+    <nav class="payment-history__breadcrumb" aria-label="Fil d’Ariane">
+        <a href="{{ route('home') }}"><i class="fas fa-house" aria-hidden="true"></i> Accueil</a>
+        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        <a href="{{ route('dashboard') }}">Mon espace lecteur</a>
+        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+        <span aria-current="page">Historique des paiements</span>
     </nav>
 
-    <!-- En-tête -->
-    <div class="mb-8">
-        <h1 class="text-3xl md:text-4xl font-display font-bold text-gray-900 mb-4">Historique des paiements</h1>
-        <p class="text-gray-600">
-            Consultez l'historique de tous vos achats de contenus premium
-        </p>
-    </div>
+    <header class="payment-history__intro">
+        <div>
+            <span class="payment-history__eyebrow">VOTRE BIBLIOTHÈQUE PREMIUM</span>
+            <h1>Historique des paiements</h1>
+            <p>Retrouvez vos achats, leur statut et les reçus associés.</p>
+        </div>
+        <a class="payment-history__back" href="{{ route('bibliotheque.index') }}">
+            <i class="fas fa-book-open" aria-hidden="true"></i> Ma bibliothèque
+        </a>
+    </header>
 
-    <!-- Tableau des paiements -->
-    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+    <section class="payment-history__stats" aria-label="Résumé de vos achats">
+        <article class="payment-history__stat payment-history__stat--gold">
+            <span class="payment-history__stat-icon"><i class="fas fa-coins" aria-hidden="true"></i></span>
+            <div><span>Dépenses confirmées</span><strong>{{ number_format($totalDepense, 0, ',', ' ') }} <small>XOF</small></strong></div>
+        </article>
+        <article class="payment-history__stat payment-history__stat--green">
+            <span class="payment-history__stat-icon"><i class="fas fa-circle-check" aria-hidden="true"></i></span>
+            <div><span>Achats réussis</span><strong>{{ $nombreAchats }}</strong></div>
+        </article>
+        <article class="payment-history__stat payment-history__stat--blue">
+            <span class="payment-history__stat-icon"><i class="fas fa-bookmark" aria-hidden="true"></i></span>
+            <div><span>Contenus débloqués</span><strong>{{ $nombreAchats }}</strong></div>
+        </article>
+    </section>
+
+    <section class="payment-history__panel" aria-labelledby="payment-history-list-title">
+        <div class="payment-history__panel-heading">
+            <div><span class="payment-history__eyebrow">VOS TRANSACTIONS</span><h2 id="payment-history-list-title">Achats récents</h2></div>
+            <span class="payment-history__count">{{ $purchases->total() }} achat{{ $purchases->total() > 1 ? 's' : '' }}</span>
+        </div>
+
         @if($purchases->count() > 0)
-        <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-gray-200">
-                <thead class="bg-gray-50">
-                    <tr>
-                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Date
-                        </th>
-                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Contenu
-                        </th>
-                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Montant
-                        </th>
-                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Statut
-                        </th>
-                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                            Actions
-                        </th>
-                    </tr>
-                </thead>
-                <tbody class="bg-white divide-y divide-gray-200">
-                    @foreach($purchases as $paiement)
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm text-gray-900">
-                                {{ $paiement->date_paiement->format('d/m/Y') }}
-                            </div>
-                            <div class="text-sm text-gray-500">
-                                {{ $paiement->date_paiement->format('H:i') }}
-                            </div>
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="flex items-center">
-                                @if($paiement->contenu->medias->first())
-                                <div class="flex-shrink-0 h-10 w-10 mr-3">
-                                    <img class="h-10 w-10 rounded-lg object-cover"
-                                         src="{{ $paiement->contenu->medias->first()->url }}"
-                                         alt="{{ $paiement->contenu->titre }}">
-                                </div>
-                                @endif
-                                <div>
-                                    <div class="text-sm font-medium text-gray-900">
-                                        <a href="{{ route('contenus.show', $paiement->contenu) }}" class="hover:text-primary-600">
-                                            {{ $paiement->contenu->titre }}
-                                        </a>
-                                    </div>
-                                    <div class="text-sm text-gray-500">
-                                        {{ $paiement->contenu->type->nom_contenu ?? 'Format non renseigné' }}
-                                    </div>
-                                </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            <div class="text-sm text-gray-900 font-semibold">
-                                {{ number_format($paiement->montant, 0, ',', ' ') }} XAF
-                            </div>
-                            <div class="text-sm text-gray-500">
-                                {{ $paiement->methode_paiement }}
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap">
-                            @php
-                                $statusColors = [
-                                    'success' => 'bg-green-100 text-green-800',
-                                    'pending' => 'bg-yellow-100 text-yellow-800',
-                                    'failed' => 'bg-red-100 text-red-800',
-                                ];
-                            @endphp
-                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $statusColors[$paiement->statut] ?? 'bg-gray-100 text-gray-800' }}">
-                                @if($paiement->statut == 'success')
-                                Payé
-                                @elseif($paiement->statut == 'pending')
-                                En attente
-                                @elseif($paiement->statut == 'failed')
-                                Échoué
+            <div class="payment-history__list">
+                @foreach($purchases as $paiement)
+                    @php
+                        $contenu = $paiement->contenu;
+                        $media = $contenu?->medias?->first();
+                        $statusLabels = ['success' => 'Payé', 'pending' => 'En attente', 'failed' => 'Échoué'];
+                    @endphp
+                    <article class="payment-history__item">
+                        <div class="payment-history__date">
+                            <span>{{ $paiement->date_paiement?->format('d/m/Y') ?? 'Date inconnue' }}</span>
+                            @if($paiement->date_paiement)<small>{{ $paiement->date_paiement->format('H:i') }}</small>@endif
+                        </div>
+
+                        <div class="payment-history__content">
+                            <a class="payment-history__cover" href="{{ $contenu ? route('contenus.show', $contenu) : route('paiement.history') }}" aria-label="Ouvrir {{ $contenu?->titre ?? 'le contenu' }}">
+                                @if($media)
+                                    <img src="{{ $media->url }}" alt="" loading="lazy">
                                 @else
-                                {{ $paiement->statut }}
+                                    <i class="fas fa-book-open" aria-hidden="true"></i>
                                 @endif
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                            <a href="{{ route('contenus.show', $paiement->contenu) }}"
-                               class="text-primary-600 hover:text-primary-900 mr-4">
-                                Voir le contenu
                             </a>
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                            <div class="payment-history__content-copy">
+                                <a class="payment-history__title" href="{{ $contenu ? route('contenus.show', $contenu) : route('paiement.history') }}">{{ $contenu?->titre ?? 'Contenu indisponible' }}</a>
+                                <span>{{ $contenu?->type?->nom_contenu ?? 'Contenu premium' }}</span>
+                            </div>
+                        </div>
 
-        <!-- Pagination -->
-        @if($purchases->hasPages())
-        <div class="px-6 py-4 border-t border-gray-200">
-            {{ $purchases->links() }}
-        </div>
-        @endif
+                        <div class="payment-history__amount">
+                            <strong>{{ number_format($paiement->montant, 0, ',', ' ') }} <small>XOF</small></strong>
+                            <span>{{ $paiement->methode_paiement ?: 'Paiement en ligne' }}</span>
+                        </div>
 
+                        <span class="payment-history__status payment-history__status--{{ $paiement->statut }}">
+                            <i class="fas {{ $paiement->statut === 'success' ? 'fa-check' : ($paiement->statut === 'pending' ? 'fa-clock' : 'fa-xmark') }}" aria-hidden="true"></i>
+                            {{ $statusLabels[$paiement->statut] ?? ucfirst($paiement->statut) }}
+                        </span>
+
+                        <div class="payment-history__actions">
+                            <a href="{{ route('paiement.receipt', $paiement->id_paiement) }}" class="payment-history__action payment-history__action--quiet">
+                                <i class="fas fa-receipt" aria-hidden="true"></i><span>Reçu</span>
+                            </a>
+                            @if($contenu && $paiement->statut === 'success')
+                                <a href="{{ route('contenus.show', $contenu) }}" class="payment-history__action payment-history__action--primary">
+                                    <i class="fas fa-book-open" aria-hidden="true"></i><span>Lire</span>
+                                </a>
+                            @endif
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+
+            @if($purchases->hasPages())
+                <div class="payment-history__pagination">{{ $purchases->links() }}</div>
+            @endif
         @else
-        <!-- État vide -->
-        <div class="text-center py-12">
-            <div class="w-24 h-24 mx-auto mb-6">
-                <div class="w-full h-full rounded-full bg-gradient-to-r from-cultural-100 to-cultural-200 flex items-center justify-center">
-                    <svg class="w-12 h-12 text-cultural-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                    </svg>
-                </div>
+            <div class="payment-history__empty">
+                <span class="payment-history__empty-icon"><i class="fas fa-receipt" aria-hidden="true"></i></span>
+                <h3>Votre historique est encore vide</h3>
+                <p>Vos achats premium et leurs reçus apparaîtront ici.</p>
+                <a class="payment-history__action payment-history__action--primary" href="{{ route('contenus.index') }}"><i class="fas fa-compass" aria-hidden="true"></i> Découvrir les récits</a>
             </div>
-            <h3 class="text-lg font-medium text-gray-900 mb-2">Aucun paiement pour le moment</h3>
-            <p class="text-gray-500 mb-6">
-                Vous n'avez encore effectué aucun achat de contenu premium
-            </p>
-            <a href="{{ route('contenus.index') }}"
-               class="inline-flex items-center px-6 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-                </svg>
-                Explorer les contenus
-            </a>
-        </div>
         @endif
+    </section>
     </div>
-
-    <!-- Statistiques -->
-    <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-gradient-to-r from-cultural-50 to-cultural-100 rounded-2xl p-6">
-            <div class="flex items-center">
-                <div class="flex-shrink-0">
-                    <svg class="w-10 h-10 text-cultural-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <div class="ml-4">
-                    <h3 class="text-lg font-medium text-gray-900">Dépenses totales</h3>
-                    <p class="text-2xl font-bold text-cultural-800">
-                        {{ number_format($purchases->where('statut', 'success')->sum('montant'), 0, ',', ' ') }} XAF
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-gradient-to-r from-green-50 to-green-100 rounded-2xl p-6">
-            <div class="flex items-center">
-                <div class="flex-shrink-0">
-                    <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                </div>
-                <div class="ml-4">
-                    <h3 class="text-lg font-medium text-gray-900">Achats réussis</h3>
-                    <p class="text-2xl font-bold text-green-800">
-                        {{ $purchases->where('statut', 'success')->count() }}
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <div class="bg-gradient-to-r from-blue-50 to-blue-100 rounded-2xl p-6">
-            <div class="flex items-center">
-                <div class="flex-shrink-0">
-                    <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                    </svg>
-                </div>
-                <div class="ml-4">
-                    <h3 class="text-lg font-medium text-gray-900">Contenus achetés</h3>
-                    <p class="text-2xl font-bold text-blue-800">
-                        {{ $purchases->unique('id_contenu')->count() }}
-                    </p>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+</main>
 @endsection

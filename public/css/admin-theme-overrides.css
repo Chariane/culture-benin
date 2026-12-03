@@ -1,0 +1,287 @@
+/* Administration theme tokens and component normalization. Loaded last on purpose. */
+body.admin-panel {
+    --admin-page-bg: #f6f4ed;
+    --admin-surface: #fffdf8;
+    --admin-surface-raised: #fbfaf5;
+    --admin-surface-muted: #f1eee5;
+    --admin-text: #19251e;
+    --admin-text-soft: #465449;
+    --admin-muted: #73796f;
+    --admin-border: #e2ddd1;
+    --admin-control-bg: #fffefa;
+    --admin-control-border: #d8d4c8;
+    --admin-row-alt: #f8f7f1;
+    --admin-row-hover: #edf3eb;
+    --admin-link: #174c36;
+    --admin-link-hover: #103b2b;
+    --admin-focus: #43815d;
+    background: var(--admin-page-bg) !important;
+    color: var(--admin-text);
+}
+
+html.dark body.admin-panel {
+    --admin-page-bg: #101813;
+    --admin-surface: #17231c;
+    --admin-surface-raised: #1c2a21;
+    --admin-surface-muted: #223229;
+    --admin-text: #edf2eb;
+    --admin-text-soft: #d0dbd1;
+    --admin-muted: #a9b8ab;
+    --admin-border: #35483b;
+    --admin-control-bg: #142019;
+    --admin-control-border: #425648;
+    --admin-row-alt: #1a281f;
+    --admin-row-hover: #26392c;
+    --admin-link: #b9d8be;
+    --admin-link-hover: #f0d17c;
+    --admin-focus: #91bd94;
+    color-scheme: dark;
+}
+
+body.admin-panel .admin-main { background: var(--admin-page-bg) !important; color: var(--admin-text); }
+body.admin-panel .admin-page-content { color: var(--admin-text); }
+body.admin-panel .admin-page-content h1,
+body.admin-panel .admin-page-content h2,
+body.admin-panel .admin-page-content h3,
+body.admin-panel .admin-page-content h4,
+body.admin-panel .admin-page-content h5,
+body.admin-panel .admin-page-content h6 { color: var(--admin-text) !important; }
+body.admin-panel .admin-page-content p,
+body.admin-panel .admin-page-content .text-muted,
+body.admin-panel .admin-page-content small:not(.badge),
+body.admin-panel .admin-page-content .form-text { color: var(--admin-muted) !important; }
+body.admin-panel .admin-page-content a:not(.btn) { color: var(--admin-link); }
+body.admin-panel .admin-page-content a:not(.btn):hover { color: var(--admin-link-hover); }
+
+/* Preserve the intentionally high-contrast copy on the dark admin hero. */
+body.admin-panel .admin-page-content .admin-cultural-hero h1 { color: #fff !important; }
+body.admin-panel .admin-page-content .admin-cultural-hero p { color: #d1e0d2 !important; }
+body.admin-panel .admin-page-content .admin-cultural-hero__eyebrow { color: #efcf74 !important; }
+body.admin-panel .admin-page-content .admin-cultural-hero__seal { color: #f5e9c3 !important; }
+
+body.admin-panel .admin-topbar {
+    background: color-mix(in srgb, var(--admin-surface) 92%, transparent) !important;
+    border-color: var(--admin-border) !important;
+}
+body.admin-panel .admin-breadcrumb,
+body.admin-panel .admin-topbar__date,
+body.admin-panel .admin-topbar__status { color: var(--admin-muted) !important; }
+body.admin-panel .admin-breadcrumb strong { color: var(--admin-text) !important; }
+body.admin-panel .admin-topbar__date i { color: var(--admin-link) !important; }
+body.admin-panel .admin-theme-toggle,
+body.admin-panel .admin-menu-toggle {
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border) !important;
+    color: var(--admin-link) !important;
+}
+body.admin-panel .admin-theme-toggle:hover,
+body.admin-panel .admin-menu-toggle:hover {
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-focus) !important;
+    color: var(--admin-link-hover) !important;
+}
+
+body.admin-panel .admin-page-content .card,
+body.admin-panel .admin-page-content .modal-content,
+body.admin-panel .admin-page-content .dropdown-menu,
+body.admin-panel .admin-page-content .accordion-item,
+body.admin-panel .admin-page-content .offcanvas {
+    background-color: var(--admin-surface) !important;
+    border-color: var(--admin-border) !important;
+    color: var(--admin-text) !important;
+}
+body.admin-panel .admin-page-content .card-header,
+body.admin-panel .admin-page-content .card-footer,
+body.admin-panel .admin-page-content .modal-header,
+body.admin-panel .admin-page-content .modal-footer,
+body.admin-panel .admin-page-content .accordion-button:not(.collapsed) {
+    background: var(--admin-surface-raised) !important;
+    border-color: var(--admin-border) !important;
+    color: var(--admin-text) !important;
+}
+body.admin-panel .admin-page-content .card-header h1,
+body.admin-panel .admin-page-content .card-header h2,
+body.admin-panel .admin-page-content .card-header h3,
+body.admin-panel .admin-page-content .card-header h4,
+body.admin-panel .admin-page-content .card-header h5,
+body.admin-panel .admin-page-content .card-header h6 { color: inherit !important; }
+body.admin-panel .admin-page-content .dropdown-item,
+body.admin-panel .admin-page-content .accordion-button { color: var(--admin-text-soft); }
+body.admin-panel .admin-page-content .dropdown-item:hover,
+body.admin-panel .admin-page-content .dropdown-item:focus { background: var(--admin-row-hover); color: var(--admin-text); }
+
+body.admin-panel .admin-page-content .table-responsive,
+body.admin-panel .admin-page-content .dataTables_wrapper { color: var(--admin-text); }
+body.admin-panel .admin-page-content table.table {
+    --bs-table-color: var(--admin-text);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--admin-border);
+    --bs-table-striped-color: var(--admin-text);
+    --bs-table-striped-bg: var(--admin-row-alt);
+    --bs-table-hover-color: var(--admin-text);
+    --bs-table-hover-bg: var(--admin-row-hover);
+    color: var(--admin-text) !important;
+    background: transparent !important;
+}
+body.admin-panel .admin-page-content table.table > :not(caption) > * > * {
+    background-color: transparent !important;
+    border-color: var(--admin-border) !important;
+    color: var(--admin-text) !important;
+}
+body.admin-panel .admin-page-content table.table thead th,
+body.admin-panel .admin-page-content table.table thead.table-light th,
+body.admin-panel .admin-page-content table.table thead.table-dark th {
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+    color: var(--admin-text-soft) !important;
+}
+body.admin-panel .admin-page-content table.table tbody tr:nth-of-type(odd) > * {
+    background: var(--admin-row-alt) !important;
+}
+body.admin-panel .admin-page-content table.table tbody tr:hover > * {
+    background: var(--admin-row-hover) !important;
+    color: var(--admin-text) !important;
+}
+body.admin-panel .admin-page-content table.table .text-muted,
+body.admin-panel .admin-page-content table.table small { color: var(--admin-muted) !important; }
+body.admin-panel .admin-page-content .dataTables_wrapper label,
+body.admin-panel .admin-page-content .dataTables_info,
+body.admin-panel .admin-page-content .dataTables_length,
+body.admin-panel .admin-page-content .dataTables_filter { color: var(--admin-muted) !important; }
+body.admin-panel .admin-page-content .dataTables_wrapper .dataTables_filter input,
+body.admin-panel .admin-page-content .dataTables_wrapper .dataTables_length select {
+    background: var(--admin-control-bg) !important;
+    border-color: var(--admin-control-border) !important;
+    color: var(--admin-text) !important;
+}
+body.admin-panel .admin-page-content .dataTables_wrapper .dataTables_filter input::placeholder { color: var(--admin-muted) !important; }
+body.admin-panel .admin-page-content .dataTables_wrapper .dataTables_paginate .paginate_button { color: var(--admin-text-soft) !important; }
+body.admin-panel .admin-page-content .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    background: var(--admin-row-hover) !important;
+    border-color: var(--admin-border) !important;
+    color: var(--admin-text) !important;
+}
+body.admin-panel .admin-page-content .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+body.admin-panel .admin-page-content .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+    background: var(--admin-forest, #174c36) !important;
+    border-color: var(--admin-forest, #174c36) !important;
+    color: #fff !important;
+}
+
+body.admin-panel .admin-page-content .form-label,
+body.admin-panel .admin-page-content label { color: var(--admin-text-soft) !important; }
+body.admin-panel .admin-page-content .form-control,
+body.admin-panel .admin-page-content .form-select,
+body.admin-panel .admin-page-content textarea,
+body.admin-panel .admin-page-content input:not([type=checkbox]):not([type=radio]):not([type=file]),
+body.admin-panel .admin-page-content select {
+    background-color: var(--admin-control-bg) !important;
+    border-color: var(--admin-control-border) !important;
+    color: var(--admin-text) !important;
+}
+body.admin-panel .admin-page-content .form-control::placeholder,
+body.admin-panel .admin-page-content textarea::placeholder,
+body.admin-panel .admin-page-content input::placeholder { color: var(--admin-muted) !important; opacity: 1; }
+body.admin-panel .admin-page-content .form-control:focus,
+body.admin-panel .admin-page-content .form-select:focus,
+body.admin-panel .admin-page-content textarea:focus,
+body.admin-panel .admin-page-content input:focus,
+body.admin-panel .admin-page-content select:focus {
+    background-color: var(--admin-control-bg) !important;
+    border-color: var(--admin-focus) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--admin-focus) 24%, transparent) !important;
+    color: var(--admin-text) !important;
+}
+body.admin-panel .admin-page-content select option { background: var(--admin-control-bg); color: var(--admin-text); }
+body.admin-panel .admin-page-content input:disabled,
+body.admin-panel .admin-page-content select:disabled,
+body.admin-panel .admin-page-content textarea:disabled { background: var(--admin-surface-muted) !important; color: var(--admin-muted) !important; opacity: .75; }
+body.admin-panel .admin-page-content input[type=file].form-control { background: var(--admin-control-bg) !important; color: var(--admin-text) !important; }
+body.admin-panel .admin-page-content input[type=file]::file-selector-button { background: var(--admin-surface-muted); color: var(--admin-text-soft); }
+body.admin-panel .admin-page-content .form-check-input { background-color: var(--admin-control-bg); border-color: var(--admin-control-border); }
+body.admin-panel .admin-page-content .form-check-input:checked { background-color: var(--admin-forest, #174c36); border-color: var(--admin-forest, #174c36); }
+
+body.admin-panel .admin-page-content .btn-primary,
+body.admin-panel .admin-page-content .btn-success {
+    background: var(--admin-forest, #174c36) !important;
+    border-color: var(--admin-forest, #174c36) !important;
+    color: #fff !important;
+}
+body.admin-panel .admin-page-content .btn-primary:hover,
+body.admin-panel .admin-page-content .btn-success:hover { background: var(--admin-forest-deep, #103b2b) !important; border-color: var(--admin-forest-deep, #103b2b) !important; }
+body.admin-panel .admin-page-content .btn-secondary {
+    background: var(--admin-surface-muted) !important;
+    border-color: var(--admin-border) !important;
+    color: var(--admin-text) !important;
+}
+body.admin-panel .admin-page-content .btn-outline-primary,
+body.admin-panel .admin-page-content .btn-outline-success {
+    background: transparent !important;
+    border-color: var(--admin-forest, #174c36) !important;
+    color: var(--admin-link) !important;
+}
+body.admin-panel .admin-page-content .btn-outline-primary:hover,
+body.admin-panel .admin-page-content .btn-outline-success:hover { background: var(--admin-forest, #174c36) !important; color: #fff !important; }
+body.admin-panel .admin-page-content .btn-outline-secondary,
+body.admin-panel .admin-page-content .btn-outline-dark {
+    background: transparent !important;
+    border-color: var(--admin-control-border) !important;
+    color: var(--admin-text-soft) !important;
+}
+body.admin-panel .admin-page-content .btn-outline-secondary:hover,
+body.admin-panel .admin-page-content .btn-outline-dark:hover { background: var(--admin-surface-muted) !important; color: var(--admin-text) !important; }
+body.admin-panel .admin-page-content .btn-danger { background: #a94339 !important; border-color: #a94339 !important; color: #fff !important; }
+body.admin-panel .admin-page-content .btn-outline-danger { background: transparent !important; border-color: #a94339 !important; color: #a94339 !important; }
+body.admin-panel .admin-page-content .btn-outline-danger:hover { background: #a94339 !important; color: #fff !important; }
+body.admin-panel .admin-page-content .btn-warning { background: #f0d276 !important; border-color: #d4ad43 !important; color: #302613 !important; }
+body.admin-panel .admin-page-content .btn:disabled,
+body.admin-panel .admin-page-content .btn.disabled { filter: saturate(.65); opacity: .58; transform: none; }
+
+body.admin-panel .admin-page-content .page-link {
+    background: var(--admin-surface) !important;
+    border-color: var(--admin-border) !important;
+    color: var(--admin-link) !important;
+}
+body.admin-panel .admin-page-content .page-item.active .page-link { background: var(--admin-forest, #174c36) !important; border-color: var(--admin-forest, #174c36) !important; color: #fff !important; }
+body.admin-panel .admin-page-content .page-item.disabled .page-link { background: var(--admin-surface-muted) !important; color: var(--admin-muted) !important; }
+body.admin-panel .admin-page-content .alert-light,
+body.admin-panel .admin-page-content .alert-secondary { background: var(--admin-surface-muted) !important; border-color: var(--admin-border) !important; color: var(--admin-text-soft) !important; }
+body.admin-panel .admin-page-content .alert-success { background: #e6f2e7 !important; border-color: #bfd9c3 !important; color: #225a36 !important; }
+body.admin-panel .admin-page-content .alert-warning { background: #fff2cf !important; border-color: #ead28d !important; color: #624b10 !important; }
+body.admin-panel .admin-page-content .alert-danger { background: #f9e5e3 !important; border-color: #e7b9b4 !important; color: #8c3028 !important; }
+body.admin-panel .admin-page-content .alert-info { background: #e5f0f4 !important; border-color: #bfd5df !important; color: #25536a !important; }
+body.admin-panel .admin-page-content .progress { background: var(--admin-surface-muted) !important; }
+body.admin-panel .admin-page-content .list-group-item { background: var(--admin-surface) !important; border-color: var(--admin-border) !important; color: var(--admin-text) !important; }
+body.admin-panel .admin-page-content .text-dark,
+body.admin-panel .admin-page-content .text-black { color: var(--admin-text) !important; }
+body.admin-panel .admin-page-content .bg-white,
+body.admin-panel .admin-page-content .bg-light { background-color: var(--admin-surface) !important; color: var(--admin-text) !important; }
+body.admin-panel .admin-page-content :focus-visible { outline-color: var(--admin-focus); }
+
+html.dark body.admin-panel .admin-page-content .alert-success { background: #193324 !important; border-color: #31583d !important; color: #c5e5c8 !important; }
+html.dark body.admin-panel .admin-page-content .alert-warning { background: #382f1b !important; border-color: #66552d !important; color: #f1dda2 !important; }
+html.dark body.admin-panel .admin-page-content .alert-danger { background: #3b2422 !important; border-color: #65403b !important; color: #f1c4bd !important; }
+html.dark body.admin-panel .admin-page-content .alert-info { background: #1b3038 !important; border-color: #355563 !important; color: #c5e1ea !important; }
+html.dark body.admin-panel .admin-page-content .text-success { color: #a6d7ae !important; }
+html.dark body.admin-panel .admin-page-content .text-danger { color: #f0aaa0 !important; }
+html.dark body.admin-panel .admin-page-content .text-warning { color: #f0d47c !important; }
+html.dark body.admin-panel .admin-page-content .text-info { color: #9ed7e5 !important; }
+html.dark body.admin-panel .admin-page-content .text-primary { color: #a9d0ef !important; }
+html.dark body.admin-panel .admin-page-content .text-secondary { color: #c4cec5 !important; }
+html.dark body.admin-panel .admin-page-content .text-light { color: #edf2eb !important; }
+html.dark body.admin-panel .admin-page-content .bg-primary { background-color: #20374a !important; color: #d1e6f5 !important; }
+html.dark body.admin-panel .admin-page-content .bg-success { background-color: #203b2a !important; color: #cce8d0 !important; }
+html.dark body.admin-panel .admin-page-content .bg-info { background-color: #1d3942 !important; color: #c8e8ef !important; }
+html.dark body.admin-panel .admin-page-content .bg-warning { background-color: #40371f !important; color: #f1e1aa !important; }
+html.dark body.admin-panel .admin-page-content .bg-danger { background-color: #442b29 !important; color: #f1cfca !important; }
+html.dark body.admin-panel .admin-page-content .bg-secondary { background-color: var(--admin-surface-muted) !important; color: var(--admin-text) !important; }
+html.dark body.admin-panel .admin-page-content .badge.text-bg-success { background: #245237 !important; color: #d1eed5 !important; }
+html.dark body.admin-panel .admin-page-content .badge.text-bg-warning { background: #5c4a1f !important; color: #f6e6ac !important; }
+html.dark body.admin-panel .admin-page-content .badge.text-bg-danger { background: #65352f !important; color: #f8d5cf !important; }
+html.dark body.admin-panel .admin-page-content .badge.text-bg-info { background: #245166 !important; color: #d0edf5 !important; }
+html.dark body.admin-panel .admin-page-content .btn-outline-danger { border-color: #b45c54 !important; color: #f0aaa0 !important; }
+html.dark body.admin-panel .admin-page-content .btn-outline-danger:hover { background: #a94339 !important; color: #fff !important; }
+
+@media (prefers-reduced-motion: reduce) {
+    body.admin-panel *, body.admin-panel *::before, body.admin-panel *::after { transition-duration: .01ms !important; }
+}

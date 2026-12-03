@@ -62,8 +62,8 @@ use Carbon\Carbon;
     <div class="row g-4 mb-4">
         <div class="col-md-3">
             <div class="card shadow-sm p-3">
-                <h6 class="mb-1">Types médias</h6>
-                <p class="h4 m-0">{{ $totalTypeMedias }}</p>
+                <h6 class="mb-1">Formats de médias</h6>
+                <p class="h4 m-0">{{ $totalMediaFormats }}</p>
             </div>
         </div>
 
@@ -251,7 +251,7 @@ use Carbon\Carbon;
                                 </td>
 
                                 <td>
-                                    {{ $m->typeMedia->nom_media ?? '-' }}
+                                    {{ $m->type_label }}
                                 </td>
                             </tr>
                         @empty

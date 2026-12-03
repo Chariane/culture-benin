@@ -33,7 +33,7 @@
 
         <div class="mb-3">
             <h5 class="fw-bold">Type de média :</h5>
-            <p>{{ $media->typeMedia->nom_media ?? 'Non défini' }}</p>
+            <p>{{ $media->type_label ?? 'Non défini' }}</p>
         </div>
 
         <div class="mb-3">

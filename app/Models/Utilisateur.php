@@ -59,6 +59,9 @@ class Utilisateur extends Authenticatable
         'statut',
         'photo',
         'biographie',
+        'telephone_contact',
+        'telephone_mobile_money',
+        'mode_mobile_money',
         'id_role',
         'id_langue',
         'google2fa_secret',
@@ -75,6 +78,8 @@ class Utilisateur extends Authenticatable
     protected $hidden = [
         'mot_de_passe',
         'google2fa_secret',
+        'telephone_mobile_money',
+        'mode_mobile_money',
     ];
 
     // Si tu utilises timestamps dans la table (created_at, updated_at)

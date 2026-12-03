@@ -126,7 +126,7 @@
                     <div class="text-purple-100">Favoris</div>
                 </div>
                 <svg class="w-12 h-12 text-purple-200 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 3.75A1.75 1.75 0 004.25 5.5v15l7.75-4.5 7.75 4.5v-15A1.75 1.75 0 0018 3.75H6z"/>
                 </svg>
             </div>
         </div>

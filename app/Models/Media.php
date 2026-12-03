@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class Media extends Model
@@ -13,18 +15,81 @@ class Media extends Model
 
     protected $fillable = [
         'chemin',
+        'format',
         'description',
-        'id_type_media',
         'id_contenu',
         'id_langue',
     ];
 
-    /**
-     * Type du média
-     */
-    public function typeMedia()
+    public function getFormatAttribute($value): string
     {
-        return $this->belongsTo(TypeMedia::class, 'id_type_media', 'id_type_media');
+        if (filled($value)) {
+            return strtolower(ltrim((string) $value, '.'));
+        }
+
+        $path = parse_url((string) $this->chemin, PHP_URL_PATH) ?: (string) $this->chemin;
+        return strtolower(pathinfo($path, PATHINFO_EXTENSION)) ?: 'file';
+    }
+
+    public function getCategoryAttribute(): string
+    {
+        return match (true) {
+            in_array($this->format, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg', 'bmp', 'image'], true) => 'image',
+            in_array($this->format, ['mp4', 'mov', 'avi', 'mkv', 'webm', 'm4v', 'video', 'youtube'], true) => 'video',
+            in_array($this->format, ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'audio'], true) => 'audio',
+            in_array($this->format, ['pdf', 'doc', 'docx', 'txt', 'document'], true) => 'document',
+            default => 'file',
+        };
+    }
+
+    public function getTypeLabelAttribute(): string
+    {
+        return match ($this->category) {
+            'image' => 'Image · ' . strtoupper($this->format),
+            'video' => 'Vidéo · ' . strtoupper($this->format),
+            'audio' => 'Audio · ' . strtoupper($this->format),
+            'document' => 'Document · ' . strtoupper($this->format),
+            default => strtoupper($this->format),
+        };
+    }
+
+    public function scopeImages($query)
+    {
+        if (! Schema::hasColumn('medias', 'format')) {
+            return $query->whereExists(function ($subquery) {
+                $subquery->selectRaw('1')->from('type_medias')
+                    ->whereColumn('type_medias.id_type_media', 'medias.id_type_media')
+                    ->whereIn(DB::raw('lower(type_medias.nom_media)'), ['image', 'photo', 'photographie']);
+            });
+        }
+
+        return $query->whereIn('format', ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg', 'bmp', 'image']);
+    }
+
+    public function scopeVideos($query)
+    {
+        if (! Schema::hasColumn('medias', 'format')) {
+            return $query->whereExists(function ($subquery) {
+                $subquery->selectRaw('1')->from('type_medias')
+                    ->whereColumn('type_medias.id_type_media', 'medias.id_type_media')
+                    ->whereIn(DB::raw('lower(type_medias.nom_media)'), ['vidéo', 'video']);
+            });
+        }
+
+        return $query->whereIn('format', ['mp4', 'mov', 'avi', 'mkv', 'webm', 'm4v', 'video', 'youtube']);
+    }
+
+    public function scopeAudios($query)
+    {
+        if (! Schema::hasColumn('medias', 'format')) {
+            return $query->whereExists(function ($subquery) {
+                $subquery->selectRaw('1')->from('type_medias')
+                    ->whereColumn('type_medias.id_type_media', 'medias.id_type_media')
+                    ->whereIn(DB::raw('lower(type_medias.nom_media)'), ['audio', 'son']);
+            });
+        }
+
+        return $query->whereIn('format', ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'audio']);
     }
 
     public function langue()

@@ -7,10 +7,11 @@
     @php
         // Les cartes, régions et statistiques sont alimentées par les enregistrements publiés.
         $realRecent = $recentContents->map(function ($item) {
-            $img = $item->medias->first(fn ($m) => strtolower($m->typeMedia->nom_media ?? '') === 'image');
+            $img = $item->medias->first(fn ($m) => $m->category === 'image');
 
             return (object) [
                 'titre' => $item->titre,
+                'id' => $item->id_contenu,
                 'type_nom' => $item->type->nom_contenu ?? 'Format non renseigné',
                 'region_nom' => $item->region->nom_region ?? 'Territoire non renseigné',
                 'date_str' => $item->date_creation ? $item->date_creation->format('d M Y') : '',
@@ -23,11 +24,25 @@
             ];
         });
 
-        $lead = $realRecent->first();
-        $feedContents = $realRecent->skip(1)->take(3);
+        $lead = $featuredContent ? (object) [
+            'id' => $featuredContent->id_contenu,
+            'titre' => $featuredContent->titre,
+            'type_nom' => $featuredContent->type->nom_contenu ?? 'Format non renseigné',
+            'region_nom' => $featuredContent->region->nom_region ?? 'Territoire non renseigné',
+            'date_str' => $featuredContent->date_creation ? $featuredContent->date_creation->format('d M Y') : '',
+            'vues' => $featuredContent->views_count ?? 0,
+            'auteur_nom' => trim(($featuredContent->auteur->prenom ?? '') . ' ' . ($featuredContent->auteur->nom ?? '')) ?: 'Auteur non renseigné',
+            'image' => $featuredContent->medias->first(fn ($media) => $media->category === 'image')?->url ?? asset('images/culture-beninoise.jpg'),
+            'excerpt' => Str::limit(strip_tags($featuredContent->texte), 175),
+            'url' => route('contenus.show', $featuredContent),
+            'premium' => (bool) ($featuredContent->premium ?? false),
+        ] : null;
+        $feedContents = $realRecent
+            ->reject(fn ($item) => $item->id === ($lead->id ?? null))
+            ->take(3);
 
         $displayPopular = ($contenusPopulaires ?? collect())->map(function ($item) {
-            $img = $item->medias->first(fn ($m) => strtolower($m->typeMedia->nom_media ?? '') === 'image');
+            $img = $item->medias->first(fn ($m) => $m->category === 'image');
 
             return (object) [
                 'titre' => $item->titre,
@@ -55,10 +70,11 @@
 
     {{-- 1. COUVERTURE ÉDITORIALE PLEIN ÉCRAN --}}
     <section class="cb-cover">
+        @php $posterUrl = $lead?->image ?? asset('images/culture-beninoise.jpg'); @endphp
         @if($heroVideo)
             @php
-                $posterMedia = $heroVideo->contenu->medias->first(fn ($media) => strtolower($media->typeMedia->nom_media ?? '') === 'image');
-                $posterUrl = $posterMedia?->url ?? asset('images/culture-beninoise.jpg');
+                $posterMedia = $heroVideo->contenu->medias->first(fn ($media) => $media->category === 'image');
+                $posterUrl = $posterMedia?->url ?? $lead?->image ?? asset('images/culture-beninoise.jpg');
             @endphp
             @if($heroVideo->youtube_embed_url)
                 @php
@@ -84,6 +100,7 @@
                 </video>
             @endif
         @endif
+        <div class="cb-cover__poster" style="background-image: url('{{ $posterUrl }}')" aria-hidden="true"></div>
         <div class="cb-cover__scrim" aria-hidden="true"></div>
 
         <div class="cb-container">
@@ -99,7 +116,7 @@
                         Récits, arts, langues, mémoires et réalités contemporaines : une revue numérique dédiée à celles et ceux qui vivent et transmettent la culture béninoise.
                     </p>
 
-                    <div class="flex flex-wrap items-center gap-4 mt-8">
+                    <div class="cb-cover__actions flex flex-wrap items-center gap-4 mt-8">
                         <a href="{{ route('contenus.index') }}" class="cb-btn cb-btn--lg cb-btn--gold">
                             Lire le journal <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i>
                         </a>
@@ -108,7 +125,7 @@
                         </a>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-7 sm:gap-10 mt-10 pt-7 border-t border-white/15">
+                    <div class="cb-cover__stats flex flex-wrap items-center gap-7 sm:gap-10 mt-10 pt-7 border-t border-white/15">
                         <div>
                             <div class="cb-serif text-3xl sm:text-4xl text-[#E5BA4E] leading-none tabular-nums">{{ $statContenus }}</div>
                             <div class="text-[11px] uppercase tracking-[0.14em] text-white/70 mt-1.5">Publications</div>
@@ -175,28 +192,43 @@
         </div>
     </section>
 
-    {{-- 2. INDEX DES FORMATS --}}
-    <nav class="cb-index-bar" aria-label="Explorer par format">
+    {{-- 3. INDEX DES FORMATS --}}
+    <section class="cb-index-bar" aria-label="Formats disponibles">
         <div class="cb-container">
-            <div class="cb-index-bar__track">
-                <a class="cb-pill cb-pill--active" href="{{ route('contenus.index') }}">
-                    <i class="fas fa-compass text-[11px]" aria-hidden="true"></i> Tout le journal
-                </a>
-                @forelse($typesContenus as $type)
-                    <a class="cb-pill" href="{{ route('contenus.by-type', $type->id_type_contenu) }}">
-                        {{ $type->nom_contenu }}
-                    </a>
-                @empty
-                    <span class="cb-pill">Aucun format renseigné</span>
-                @endforelse
-                <a class="cb-pill" href="{{ route('regions.index') }}">
-                    <i class="fas fa-map-marker-alt text-[11px]" aria-hidden="true"></i> Par territoire
-                </a>
+            <div class="cb-index-bar__viewport">
+                <div class="cb-index-bar__track">
+                    <div class="cb-index-bar__group" role="list">
+                        <span class="cb-pill cb-pill--active" role="listitem">
+                            <i class="fas fa-compass text-[11px]" aria-hidden="true"></i> Tout le journal
+                        </span>
+                        @forelse($typesContenus as $type)
+                            <span class="cb-pill" role="listitem">{{ $type->nom_contenu }}</span>
+                        @empty
+                            <span class="cb-pill" role="listitem">Aucun format renseigné</span>
+                        @endforelse
+                        <span class="cb-pill" role="listitem">
+                            <i class="fas fa-map-marker-alt text-[11px]" aria-hidden="true"></i> Par territoire
+                        </span>
+                    </div>
+                    <div class="cb-index-bar__group" role="list" aria-hidden="true">
+                        <span class="cb-pill cb-pill--active" role="listitem">
+                            <i class="fas fa-compass text-[11px]" aria-hidden="true"></i> Tout le journal
+                        </span>
+                        @forelse($typesContenus as $type)
+                            <span class="cb-pill" role="listitem">{{ $type->nom_contenu }}</span>
+                        @empty
+                            <span class="cb-pill" role="listitem">Aucun format renseigné</span>
+                        @endforelse
+                        <span class="cb-pill" role="listitem">
+                            <i class="fas fa-map-marker-alt text-[11px]" aria-hidden="true"></i> Par territoire
+                        </span>
+                    </div>
+                </div>
             </div>
         </div>
-    </nav>
+    </section>
 
-    {{-- 3. À LA UNE & LE FIL DU PAYS (GRILLE ASYMÉTRIQUE 7 / 5) --}}
+    {{-- 5. À LA UNE & LE FIL DU PAYS (GRILLE ASYMÉTRIQUE 7 / 5) --}}
     <section id="a-decouvrir" class="cb-section">
         <div class="cb-container">
             <div class="cb-section-head">
@@ -270,7 +302,7 @@
         </div>
     </section>
 
-    {{-- 4. LES PLUS LUS (NUMÉROTÉS 01, 02, 03) --}}
+    {{-- 6. LES PLUS LUS (NUMÉROTÉS 01, 02, 03) --}}
     <section class="cb-section cb-section--alt">
         <div class="cb-container">
             <div class="cb-section-head">
@@ -319,7 +351,7 @@
         </div>
     </section>
 
-    {{-- 5. MOSAÏQUE ARCHITECTURALE DU PATRIMOINE --}}
+    {{-- 7. MOSAÏQUE ARCHITECTURALE DU PATRIMOINE --}}
     <section class="cb-section">
         <div class="cb-container">
             <div class="cb-section-head">
@@ -346,7 +378,7 @@
         </div>
     </section>
 
-    {{-- 6. REPÈRES CULTURELS & LANGUES NATIONALES --}}
+    {{-- 8. REPÈRES CULTURELS & LANGUES NATIONALES --}}
     <section class="cb-section cb-section--alt">
         <div class="cb-container">
             <div class="cb-section-head">
@@ -387,7 +419,7 @@
         </div>
     </section>
 
-    {{-- 7. TERRITOIRES DU BÉNIN --}}
+    {{-- 9. TERRITOIRES DU BÉNIN --}}
     <section class="cb-territories-band">
         <div class="cb-container relative z-10">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
@@ -428,7 +460,43 @@
         </div>
     </section>
 
-    {{-- 8. INVITATION COMMUNAUTÉ --}}
+    {{-- 10. LE NOM ET LA RAISON D’ÊTRE DE LA MAISON ÉDITORIALE --}}
+    <section class="cb-origin-section" aria-labelledby="cb-origin-title">
+        <div class="cb-container">
+            <div class="cb-origin-card">
+                <div class="cb-origin-story motion-reveal">
+                    <p class="cb-eyebrow">Le nom · La mémoire · La transmission</p>
+                    <h2 id="cb-origin-title" class="cb-serif">Un nom qui<br><em>porte une mémoire.</em></h2>
+                    <p class="cb-origin-lead">
+                        <strong>Danxomè</strong> est le nom d’un ancien royaume du sud du Bénin, dont Abomey garde une mémoire vivante.
+                        Selon une tradition orale souvent rapportée, il viendrait de l’expression fon « Dan xomè », traduite par « dans le ventre de Dan »,
+                        et ferait référence à l’histoire de Dan et à la construction d’un palais. Les récits et leurs interprétations varient : cette origine est présentée comme une mémoire transmise, non comme une explication unique.
+                    </p>
+                    <p class="cb-origin-copy">
+                        Nous avons choisi ce nom comme un repère et une invitation : écouter les voix du pays, recueillir les récits avec soin,
+                        et transmettre un patrimoine pluriel qui continue de se vivre et de se transformer.
+                    </p>
+                    <a href="{{ route('regions.index') }}" class="cb-origin-link">
+                        Explorer les territoires <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+
+                <aside class="cb-origin-aside motion-reveal" aria-label="La mission de Danxomè">
+                    <span class="cb-origin-aside__mark" aria-hidden="true"><i class="fas fa-landmark"></i></span>
+                    <p class="cb-origin-aside__eyebrow">Notre raison d’être</p>
+                    <h3 class="cb-serif">Faire place aux cultures vivantes du Bénin.</h3>
+                    <p>Une maison numérique pour documenter, découvrir et partager les patrimoines, les langues, les arts et les voix d’aujourd’hui.</p>
+                    <ul class="cb-origin-values">
+                        <li class="motion-reveal"><span>01</span><div><strong>Écouter</strong><small>Les personnes et les communautés qui portent les savoirs.</small></div></li>
+                        <li class="motion-reveal"><span>02</span><div><strong>Situer</strong><small>Les récits dans leurs territoires, leurs langues et leurs contextes.</small></div></li>
+                        <li class="motion-reveal"><span>03</span><div><strong>Transmettre</strong><small>Des mémoires plurielles aux générations présentes et futures.</small></div></li>
+                    </ul>
+                </aside>
+            </div>
+        </div>
+    </section>
+
+    {{-- 11. INVITATION COMMUNAUTÉ --}}
     <section class="cb-section cb-section--alt">
         <div class="cb-container">
             <div class="grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-[var(--cb-surface)] border border-[var(--cb-line)] shadow-[var(--cb-shadow-md)]">
@@ -463,8 +531,25 @@
 @push('scripts')
 <script>
 (() => {
+    const iframe = document.getElementById('home-cover-youtube');
+    const cover = document.querySelector('.cb-cover');
+
+    const fitBackgroundPlayer = () => {
+        if (!iframe || !cover) return;
+
+        const { width, height } = cover.getBoundingClientRect();
+        const scale = Math.max(width / 16, height / 9);
+        iframe.style.width = `${16 * scale}px`;
+        iframe.style.height = `${9 * scale}px`;
+    };
+
+    if (iframe && cover) {
+        fitBackgroundPlayer();
+        new ResizeObserver(fitBackgroundPlayer).observe(cover);
+        window.addEventListener('resize', fitBackgroundPlayer, { passive: true });
+    }
+
     const startBackgroundPlayer = () => {
-        const iframe = document.getElementById('home-cover-youtube');
         if (!iframe || !window.YT?.Player) return;
 
         new window.YT.Player(iframe, {

@@ -48,7 +48,7 @@
 </section>
 
 {{-- Corps principal --}}
-<section class="py-14">
+<section class="cb-public-section py-14">
     <div class="cb-container">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {{-- Colonne gauche --}}
@@ -85,7 +85,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             @foreach($popularContents as $content)
                                 @php
-                                    $firstImage = $content->medias->first(fn ($m) => strtolower($m->typeMedia->nom_media ?? '') === 'image') ?? $content->medias->first();
+                                    $firstImage = $content->medias->first(fn ($m) => $m->category === 'image') ?? $content->medias->first();
                                 @endphp
                                 <article class="cb-card">
                                     <a href="{{ route('contenus.show', $content) }}" class="cb-card__media block">

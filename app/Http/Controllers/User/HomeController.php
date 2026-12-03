@@ -12,6 +12,7 @@ use App\Models\Utilisateur;
 use App\Models\View;
 use App\Models\Proverbe;
 use App\Models\Media;
+use App\Models\Paiement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -24,11 +25,19 @@ class HomeController extends Controller
 
         // Contenus récents
         $recentContents = Contenu::where('statut', 'Bon')
-            ->with(['auteur', 'type', 'region', 'medias.typeMedia'])
+            ->with(['auteur', 'type', 'region', 'medias'])
             ->withCount('views')
             ->orderBy('date_creation', 'desc')
             ->limit(6)
             ->get();
+
+        // À la une : publication validée la plus récente qui possède au moins un média.
+        $featuredContent = Contenu::where('statut', 'Bon')
+            ->whereHas('medias')
+            ->with(['auteur', 'type', 'region', 'medias'])
+            ->withCount('views')
+            ->orderBy('date_creation', 'desc')
+            ->first();
 
         // Contenus populaires (par vues)
         $contenusPopulaires = Contenu::where('statut', 'Bon')
@@ -51,9 +60,9 @@ class HomeController extends Controller
             ->limit(3)
             ->get();
 
-        $heroVideo = Media::whereHas('typeMedia', fn ($query) => $query->where('nom_media', 'Vidéo'))
+        $heroVideo = Media::videos()
             ->whereHas('contenu', fn ($query) => $query->where('statut', 'Bon'))
-            ->with(['contenu.medias.typeMedia'])
+            ->with(['contenu.medias'])
             ->orderByDesc('id_media')
             ->first();
 
@@ -96,6 +105,7 @@ class HomeController extends Controller
         return view('user.home', compact(
             'typesContenus',
             'recentContents',
+            'featuredContent',
             'contenusPopulaires',
             'popularRegions',
             'proverbes',
@@ -154,6 +164,13 @@ class HomeController extends Controller
             ->take(6)
             ->values();
 
-        return view('user.dashboard', compact('user', 'recentActivity', 'stats'));
+        $purchases = Paiement::with(['contenu.auteur', 'contenu.medias'])
+            ->where('id_lecteur', $user->id_utilisateur)
+            ->where('statut', 'success')
+            ->latest('date_paiement')
+            ->limit(4)
+            ->get();
+
+        return view('user.dashboard', compact('user', 'recentActivity', 'stats', 'purchases'));
     }
 }

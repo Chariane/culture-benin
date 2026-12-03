@@ -45,8 +45,8 @@ class AppServiceProvider extends ServiceProvider
 
             View::composer('components.cultural-carousel', function ($view) {
                 $slides = Contenu::where('statut', 'Bon')
-                    ->whereHas('medias.typeMedia', fn ($query) => $query->where('nom_media', 'Image'))
-                    ->with(['region', 'medias.typeMedia'])
+                    ->whereHas('medias', fn ($query) => $query->images())
+                    ->with(['region', 'medias'])
                     ->orderByDesc('date_creation')
                     ->limit(5)
                     ->get();

@@ -240,3 +240,21 @@ html.dark .author-workspace .author-toast--error { border-color: #654138; backgr
     .author-detail-meta > div { padding: 11px; }
     .author-detail-card__actions .btn { flex: 1 1 auto; }
 }
+.author-sales-panel { margin-bottom: 28px; }
+.author-sales-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 20px; }
+.author-sales-summary > div { display: grid; gap: 7px; padding: 16px; border: 1px solid var(--role-line, #e8e5dc); border-radius: 14px; background: var(--role-surface-soft, #f8f7f2); }
+.author-sales-summary span { color: var(--role-muted, #71786f); font-size: .78rem; }
+.author-sales-summary strong { color: var(--role-ink, #17251d); font-size: 1.12rem; }
+.author-sales-summary__due { background: #edf6ef !important; border-color: #cce1d1 !important; }
+html.dark .author-sales-summary > div { border-color: #3b483c; background: #202b21; }
+html.dark .author-sales-summary__due { border-color: #36573d !important; background: #243b2a !important; }
+html.dark .author-sales-summary strong, html.dark .author-sales-recent strong, html.dark .author-sales-recent > div > span { color: #edf1e8; }
+html.dark .author-sales-summary span, html.dark .author-sales-empty { color: #b3beb0; }
+.author-sales-empty { margin: 20px 0 0; color: var(--role-muted, #71786f); font-size: .88rem; }
+.author-sales-recent { display: grid; margin-top: 16px; border-top: 1px solid var(--role-line, #e8e5dc); }
+.author-sales-recent > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 2px; border-bottom: 1px solid var(--role-line, #e8e5dc); font-size: .82rem; }
+.author-sales-recent > div > span { display: flex; align-items: center; gap: 8px; color: var(--role-ink, #17251d); }
+.author-sales-recent i { color: #286848; }
+.author-sales-recent strong { white-space: nowrap; color: var(--role-ink, #17251d); }
+@media (max-width: 850px) { .author-sales-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .author-sales-summary { grid-template-columns: 1fr 1fr; } }

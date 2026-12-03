@@ -25,8 +25,9 @@ class Favori extends Model
     // Désactiver les timestamps automatiques (created_at, updated_at)
     public $timestamps = false;
     
-    // Dates qui doivent être traitées comme des instances Carbon
-    protected $dates = ['date_ajout'];
+    protected $casts = [
+        'date_ajout' => 'datetime',
+    ];
     
     // Valeurs par défaut
     protected $attributes = [

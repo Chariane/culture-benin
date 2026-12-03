@@ -8,7 +8,7 @@
         @foreach($slides as $index => $slide)
             @php
                 $active = $index === $start;
-                $media = $slide->medias->first(fn ($item) => strtolower($item->typeMedia->nom_media ?? '') === 'image');
+                $media = $slide->medias->first(fn ($item) => $item->category === 'image');
                 $imageUrl = $media->url;
             @endphp
             <article class="culture-carousel__slide {{ $active ? 'is-active' : '' }}" data-carousel-slide role="group" aria-roledescription="diapositive" aria-label="{{ $index + 1 }} sur {{ $slides->count() }}" aria-hidden="{{ $active ? 'false' : 'true' }}">

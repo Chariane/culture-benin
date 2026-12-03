@@ -2,128 +2,108 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Models\Media;
-use App\Models\TypeMedia;
+use App\Http\Controllers\Controller;
 use App\Models\Contenu;
 use App\Models\Langue;
+use App\Models\Media;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Yajra\DataTables\Facades\DataTables;
 
 class MediaController extends Controller
 {
+    private const FILE_RULE = 'mimes:jpg,jpeg,png,gif,webp,avif,svg,mp4,mov,avi,mkv,webm,mp3,wav,ogg,m4a,aac,pdf,doc,docx,txt|max:51200';
+
     public function index()
     {
-        // On ne charge plus les données ici, DataTables le fera via AJAX
         return view('admin.medias.index');
     }
 
     public function create()
     {
-        $typeMedias = TypeMedia::all();
-        $contenus = Contenu::all();
-        $langues = Langue::all(); 
-
-        return view('admin.medias.create', compact('typeMedias', 'contenus', 'langues'));
+        return view('admin.medias.create', [
+            'contenus' => Contenu::orderByDesc('date_creation')->get(),
+            'langues' => Langue::orderBy('nom_langue')->get(),
+        ]);
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'chemin' => 'required|file|mimes:jpg,jpeg,png,gif,pdf,mp4|max:20480',
-            'id_type_media' => 'required|exists:type_medias,id_type_media',
+            'chemin' => ['required', 'file', self::FILE_RULE],
             'id_contenu' => 'required|exists:contenus,id_contenu',
-            'id_langue' => 'required|exists:langues,id_langue',
+            'id_langue' => 'nullable|exists:langues,id_langue',
             'description' => 'nullable|string|max:1000',
         ]);
 
-        $path = $request->file('chemin')->store('uploads', 'public');
-        $validated['chemin'] = $path;
+        $file = $request->file('chemin');
+        Media::create([
+            'chemin' => $file->store('uploads', 'public'),
+            'format' => strtolower($file->extension()),
+            'id_contenu' => $validated['id_contenu'],
+            'id_langue' => $validated['id_langue'] ?? null,
+            'description' => $validated['description'] ?? null,
+        ]);
 
-        Media::create($validated);
-
-        return redirect()->route('admin.medias.index')->with('success', 'Media créé avec succès.');
+        return redirect()->route('admin.medias.index')->with('success', 'Média ajouté à la médiathèque.');
     }
 
     public function show(Media $media)
     {
+        $media->load(['contenu', 'langue']);
         return view('admin.medias.show', compact('media'));
     }
 
     public function edit(Media $media)
     {
-        $typeMedias = TypeMedia::all();
-        $contenus = Contenu::all();
-        $langues = Langue::all();
-
         return view('admin.medias.edit', [
             'media' => $media,
-            'typeMedias' => $typeMedias,
-            'contenus' => $contenus,
-            'langues' => $langues
+            'contenus' => Contenu::orderByDesc('date_creation')->get(),
+            'langues' => Langue::orderBy('nom_langue')->get(),
         ]);
     }
 
     public function update(Request $request, Media $media)
     {
         $validated = $request->validate([
-            'chemin' => 'nullable|file|mimes:jpg,jpeg,png,gif,pdf,mp4|max:10240',
-            'id_type_media' => 'required|exists:type_medias,id_type_media',
+            'chemin' => ['nullable', 'file', self::FILE_RULE],
             'id_contenu' => 'required|exists:contenus,id_contenu',
-            'id_langue' => 'required|exists:langues,id_langue',
+            'id_langue' => 'nullable|exists:langues,id_langue',
             'description' => 'nullable|string|max:1000',
         ]);
 
         if ($request->hasFile('chemin')) {
-            Storage::disk('public')->delete($media->chemin);  
-            $validated['chemin'] = $request->file('chemin')->store('uploads', 'public');
+            Storage::disk('public')->delete($media->chemin);
+            $file = $request->file('chemin');
+            $media->chemin = $file->store('uploads', 'public');
+            $media->format = strtolower($file->extension());
         }
 
-        $media->update($validated);
+        $media->id_contenu = $validated['id_contenu'];
+        $media->id_langue = $validated['id_langue'] ?? null;
+        $media->description = $validated['description'] ?? null;
+        $media->save();
 
-        return redirect()->route('admin.medias.index')->with('success', 'Media mis à jour.');
+        return redirect()->route('admin.medias.index')->with('success', 'Média mis à jour.');
     }
 
     public function destroy(Media $media)
     {
         Storage::disk('public')->delete($media->chemin);
         $media->delete();
-
-        return redirect()->route('admin.medias.index')->with('success', 'Media supprimé.');
+        return redirect()->route('admin.medias.index')->with('success', 'Média supprimé.');
     }
 
     public function data(Request $request)
     {
-        // Vérifier que la requête est bien une requête AJAX de DataTables
-        if ($request->ajax()) {
-            try {
-                $medias = Media::with(['typeMedia'])->select('medias.*');
-
-                return DataTables::eloquent($medias)
-                    ->addColumn('type', function ($media) {
-                        return $media->typeMedia->nom_media ?? '—';
-                    })
-                    ->addColumn('actions', function ($media) {
-                        return view('admin.medias.actions', compact('media'))->render();
-                    })
-                    ->rawColumns(['actions'])
-                    ->toJson();
-            } catch (\Exception $e) {
-                // Log l'erreur
-                \Log::error('Erreur DataTables Media: ' . $e->getMessage());
-
-                // Retourner une réponse d'erreur au format JSON que DataTables peut comprendre
-                return response()->json([
-                    'draw' => $request->input('draw', 1),
-                    'recordsTotal' => 0,
-                    'recordsFiltered' => 0,
-                    'data' => [],
-                    'error' => 'Une erreur est survenue lors du chargement des données.'
-                ], 500);
-            }
+        if (! $request->ajax()) {
+            abort(404);
         }
-        
-        // Si ce n'est pas une requête AJAX, on renvoie une erreur 404
-        abort(404);
+
+        return DataTables::eloquent(Media::with(['contenu', 'langue'])->select('medias.*'))
+            ->addColumn('type', fn (Media $media) => $media->type_label)
+            ->addColumn('actions', fn (Media $media) => view('admin.medias.actions', compact('media'))->render())
+            ->rawColumns(['actions'])
+            ->toJson();
     }
 }

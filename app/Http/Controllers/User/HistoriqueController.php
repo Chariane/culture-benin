@@ -114,7 +114,7 @@ class HistoriqueController extends Controller
         $recommendations = Contenu::where('statut', 'Bon')
             ->whereNotIn('id_contenu', $readIds)
             ->when($regions->isNotEmpty(), fn ($query) => $query->whereIn('id_region', $regions))
-            ->with(['auteur', 'type', 'region', 'medias.typeMedia'])
+            ->with(['auteur', 'type', 'region', 'medias'])
             ->withCount('views')
             ->orderByDesc('views_count')
             ->limit(3)

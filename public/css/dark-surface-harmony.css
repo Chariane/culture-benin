@@ -1,0 +1,162 @@
+/* One dark-mode foundation across the public site and reader pages. */
+html.dark {
+    --cb-paper: #101813;
+    --cb-surface: #17231c;
+    --cb-surface-alt: #1c2a21;
+    --cb-line: rgba(229, 238, 229, .1);
+    --cb-line-strong: rgba(229, 238, 229, .16);
+    --reader-paper: #101813;
+    --reader-panel: #17231c;
+    --reader-line: #35483b;
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) {
+    background-color: var(--cb-paper) !important;
+    color: var(--cb-ink, #edf2eb);
+    color-scheme: dark;
+}
+
+/* Tailwind dark grays were leaving isolated navy rectangles between sections. */
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:bg-gray-900"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:bg-gray-800"] {
+    background-color: var(--cb-surface) !important;
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:bg-gray-700"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:bg-gray-700/50"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:bg-gray-900/50"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:bg-blue-900/20"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:bg-indigo-900/50"] {
+    background-color: var(--cb-surface-alt) !important;
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:border-gray-700"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:border-gray-600"] {
+    border-color: var(--cb-line-strong) !important;
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:text-gray-900"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:text-gray-800"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:text-gray-700"] {
+    color: var(--cb-ink) !important;
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:text-gray-600"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="dark:text-gray-500"] {
+    color: var(--cb-muted) !important;
+}
+
+/* Bring legacy Tailwind cards, labels and controls onto the same page palette. */
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="bg-white"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="bg-white/80"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="bg-white/90"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="bg-white/95"] {
+    background-color: var(--cb-surface) !important;
+    color: var(--cb-ink) !important;
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="bg-gray-50"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="bg-gray-100"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="bg-gray-200"] {
+    background-color: var(--cb-surface-alt) !important;
+    color: var(--cb-ink) !important;
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="border-gray-100"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="border-gray-200"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="border-gray-300"] {
+    border-color: var(--cb-line-strong) !important;
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="text-gray-900"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="text-gray-800"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="text-gray-700"] {
+    color: var(--cb-ink) !important;
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="text-gray-600"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="text-gray-500"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="text-gray-400"] {
+    color: var(--cb-muted) !important;
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="text-benin-500"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="text-benin-600"],
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="group-hover:text-benin-600"] {
+    color: var(--cb-gold-bright, #e5ba4e) !important;
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="hover:bg-gray-50"]:hover,
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="hover:bg-gray-100"]:hover,
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="hover:bg-gray-200"]:hover {
+    background-color: var(--cb-surface-alt) !important;
+    color: var(--cb-ink) !important;
+}
+
+/* Replace pale decorative gradients used as media placeholders in dark mode. */
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class*="from-benin-100"] {
+    background-image: none !important;
+    background-color: var(--cb-surface-alt) !important;
+    color: var(--cb-ink) !important;
+}
+
+/* The Benin utility green used by older buttons now matches the editorial actions. */
+body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="bg-benin-500"],
+body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="bg-benin-600"],
+body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="bg-benin-700"] {
+    border-color: var(--cb-forest) !important;
+    background-color: var(--cb-forest) !important;
+    color: #fff !important;
+}
+
+body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="hover:bg-benin-700"]:hover,
+body:not(.auth-page):not(.admin-panel):not(.role-workspace) [class~="hover:bg-benin-800"]:hover {
+    border-color: var(--cb-forest-light) !important;
+    background-color: var(--cb-forest-light) !important;
+    color: #fff !important;
+}
+
+body:not(.auth-page):not(.admin-panel):not(.role-workspace) .btn-success,
+body:not(.auth-page):not(.admin-panel):not(.role-workspace) .btn-primary {
+    border-color: var(--cb-forest) !important;
+    background-color: var(--cb-forest) !important;
+    color: #fff !important;
+}
+
+body:not(.auth-page):not(.admin-panel):not(.role-workspace) .btn-success:hover,
+body:not(.auth-page):not(.admin-panel):not(.role-workspace) .btn-primary:hover {
+    border-color: var(--cb-forest-light) !important;
+    background-color: var(--cb-forest-light) !important;
+    color: #fff !important;
+}
+
+body:not(.auth-page):not(.admin-panel):not(.role-workspace) #subscribe-btn-header,
+body:not(.auth-page):not(.admin-panel):not(.role-workspace) #subscribe-btn {
+    min-height: 40px;
+    border-radius: 9999px !important;
+    font-weight: 700;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+
+body:not(.auth-page):not(.admin-panel):not(.role-workspace) #subscribe-btn:hover,
+body:not(.auth-page):not(.admin-panel):not(.role-workspace) #subscribe-btn-header:hover {
+    transform: translateY(-1px);
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) input:not([type=checkbox]):not([type=radio]):not([type=file]),
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) select,
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) textarea {
+    border-color: var(--cb-line-strong) !important;
+    background-color: var(--cb-surface) !important;
+    color: var(--cb-ink) !important;
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) .content-body h2,
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) .content-body h3 {
+    color: var(--cb-ink) !important;
+}
+
+html.dark body:not(.auth-page):not(.admin-panel):not(.role-workspace) .content-body blockquote {
+    color: var(--cb-ink-soft) !important;
+}
+

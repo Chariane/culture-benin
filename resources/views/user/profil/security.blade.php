@@ -3,7 +3,7 @@
 @section('title', 'Sécurité du compte — Danxomè')
 
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/profile-page.css') }}?v=20261202b">
+<link rel="stylesheet" href="{{ asset('css/profile-page.css') }}?v=20261203b">
 @endsection
 
 @section('content')
@@ -63,6 +63,86 @@
                             <button type="submit" class="profile-save-button"><i class="fas fa-check" aria-hidden="true"></i> Mettre à jour le mot de passe</button>
                         </footer>
                     </form>
+                </section>
+
+                <section class="profile-card profile-two-factor-card" aria-labelledby="two-factor-title">
+                    <header class="profile-card__heading">
+                        <div>
+                            <p class="profile-eyebrow">SECONDE BARRIÈRE</p>
+                            <h2 id="two-factor-title">Double authentification</h2>
+                            <p>Protégez votre compte avec un code temporaire généré par une application d’authentification.</p>
+                        </div>
+                        <span class="profile-card__heading-icon"><i class="fas fa-mobile-alt" aria-hidden="true"></i></span>
+                    </header>
+
+                    @if($user->google2fa_secret)
+                        <div class="profile-two-factor-status profile-two-factor-status--enabled">
+                            <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                            <div><strong>Protection activée</strong><span>Un code sera demandé à chaque nouvelle connexion.</span></div>
+                        </div>
+
+                        <form action="{{ route('profil.2fa.disable') }}" method="POST" class="profile-form profile-two-factor-form">
+                            @csrf
+                            <p class="profile-two-factor-instruction">Pour désactiver cette protection, confirmez votre mot de passe et saisissez le code actuel de votre application.</p>
+                            <div class="profile-form-grid">
+                                <div class="profile-field">
+                                    <label for="disable_2fa_password">Mot de passe actuel <span>*</span></label>
+                                    <input type="password" id="disable_2fa_password" name="current_password" autocomplete="current-password" required>
+                                    @error('current_password')<small class="profile-field__error">{{ $message }}</small>@enderror
+                                </div>
+                                <div class="profile-field">
+                                    <label for="disable_2fa_code">Code d’authentification <span>*</span></label>
+                                    <input type="text" id="disable_2fa_code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+                                    @error('code')<small class="profile-field__error">{{ $message }}</small>@enderror
+                                </div>
+                            </div>
+                            <footer class="profile-form-footer">
+                                <span><i class="fas fa-info-circle" aria-hidden="true"></i> La vérification évite toute désactivation par un tiers.</span>
+                                <button type="submit" class="profile-save-button profile-save-button--danger"><i class="fas fa-unlock-alt" aria-hidden="true"></i> Désactiver la double authentification</button>
+                            </footer>
+                        </form>
+                    @elseif($pendingSecret && $twoFactorQrCode)
+                        <div class="profile-two-factor-status profile-two-factor-status--pending">
+                            <i class="fas fa-qrcode" aria-hidden="true"></i>
+                            <div><strong>Configuration en attente</strong><span>Scannez ce QR code, puis confirmez avec le code à six chiffres.</span></div>
+                        </div>
+
+                        <div class="profile-two-factor-setup">
+                            <img src="{{ $twoFactorQrCode }}" alt="QR code pour configurer la double authentification" width="190" height="190">
+                            <div><strong>Clé de configuration</strong><code>{{ $pendingSecret }}</code><small>Si le scan ne fonctionne pas, saisissez cette clé manuellement dans votre application.</small></div>
+                        </div>
+
+                        <form action="{{ route('profil.2fa.confirm') }}" method="POST" class="profile-form profile-two-factor-form">
+                            @csrf
+                            <div class="profile-field profile-two-factor-code-field">
+                                <label for="enable_2fa_code">Code affiché par l’application <span>*</span></label>
+                                <input type="text" id="enable_2fa_code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="000000" required>
+                                @error('code')<small class="profile-field__error">{{ $message }}</small>@enderror
+                            </div>
+                            <footer class="profile-form-footer">
+                                <span><i class="fas fa-lock" aria-hidden="true"></i> L’activation ne sera effective qu’après validation du code.</span>
+                                <button type="submit" class="profile-save-button"><i class="fas fa-check" aria-hidden="true"></i> Confirmer l’activation</button>
+                            </footer>
+                        </form>
+                    @else
+                        <div class="profile-two-factor-status profile-two-factor-status--disabled">
+                            <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                            <div><strong>Protection désactivée</strong><span>Seul votre mot de passe est demandé à la connexion.</span></div>
+                        </div>
+
+                        <form action="{{ route('profil.2fa.enable') }}" method="POST" class="profile-form profile-two-factor-form">
+                            @csrf
+                            <div class="profile-field profile-two-factor-code-field">
+                                <label for="enable_2fa_password">Confirmez votre mot de passe pour commencer <span>*</span></label>
+                                <input type="password" id="enable_2fa_password" name="current_password" autocomplete="current-password" required>
+                                @error('current_password')<small class="profile-field__error">{{ $message }}</small>@enderror
+                            </div>
+                            <footer class="profile-form-footer">
+                                <span><i class="fas fa-mobile-alt" aria-hidden="true"></i> Une application comme Google Authenticator ou Microsoft Authenticator est nécessaire.</span>
+                                <button type="submit" class="profile-save-button"><i class="fas fa-qrcode" aria-hidden="true"></i> Configurer la double authentification</button>
+                            </footer>
+                        </form>
+                    @endif
                 </section>
 
                 <section class="profile-card profile-session-card" aria-labelledby="session-title">

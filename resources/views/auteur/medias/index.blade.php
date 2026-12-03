@@ -66,7 +66,7 @@ $(function () {
         ajax: "{{ route('auteur.medias.index') }}",
         columns: [
             { data: 'chemin', name: 'chemin', orderable: false, searchable: true },
-            { data: 'type_media', name: 'typeMedia.nom_media' },
+            { data: 'type_media', name: 'format' },
             { data: 'contenu', name: 'contenu.titre' },
             { data: 'langue', name: 'langue.nom_langue' },
             { data: 'actions', name: 'actions', orderable: false, searchable: false, className: 'text-center' }

@@ -53,9 +53,8 @@ class AuteurController extends Controller
                          ->orderBy('created_at', 'desc')
                          ->paginate(12);
 
-        $heroMedia = Media::whereHas('typeMedia', fn ($query) => $query->where('nom_media', 'Image'))
+        $heroMedia = Media::images()
             ->whereHas('contenu', fn ($query) => $query->where('statut', 'Bon'))
-            ->with('typeMedia')
             ->orderByDesc('id_media')
             ->first();
 
@@ -106,7 +105,7 @@ class AuteurController extends Controller
         $typesContenus = TypeContenu::orderBy('nom_contenu')->get();
 
         // Requête pour les contenus de l'auteur
-        $query = $auteur->contenus()->where('statut', 'Bon')->with(['type', 'region', 'medias.typeMedia']);
+        $query = $auteur->contenus()->where('statut', 'Bon')->with(['type', 'region', 'medias']);
 
         // Filtrer par type de contenu
         if ($request->has('type') && !empty($request->type)) {
@@ -136,8 +135,8 @@ class AuteurController extends Controller
         $stats = [
             'total_contenus' => $auteur->contenus()->where('statut', 'Bon')->count(),
             'articles' => $auteur->contenus()->where('statut', 'Bon')->whereHas('type', fn ($query) => $query->where('nom_contenu', 'Article'))->count(),
-            'photos' => $auteur->contenus()->where('statut', 'Bon')->whereHas('medias.typeMedia', fn ($query) => $query->where('nom_media', 'Image'))->count(),
-            'videos' => $auteur->contenus()->where('statut', 'Bon')->whereHas('medias.typeMedia', fn ($query) => $query->where('nom_media', 'Vidéo'))->count(),
+            'photos' => $auteur->contenus()->where('statut', 'Bon')->whereHas('medias', fn ($query) => $query->images())->count(),
+            'videos' => $auteur->contenus()->where('statut', 'Bon')->whereHas('medias', fn ($query) => $query->videos())->count(),
             'regions_couvertes' => $auteur->contenus()->where('statut', 'Bon')->whereNotNull('id_region')->distinct('id_region')->count('id_region'),
             'dernier_contenu' => $auteur->contenus()->where('statut', 'Bon')->latest()->first(),
         ];

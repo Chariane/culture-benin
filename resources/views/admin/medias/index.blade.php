@@ -43,7 +43,7 @@ $(document).ready(function () {
         columns: [
             { data: 'id_media', name: 'id_media' },
             { data: 'chemin', name: 'chemin' },
-            { data: 'type', name: 'type_media.nom_media' },
+            { data: 'type', name: 'format' },
             { data: 'actions', name: 'actions', orderable: false, searchable: false, className: 'text-center' }
         ],
         pageLength: 10,

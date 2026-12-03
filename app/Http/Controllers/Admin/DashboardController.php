@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Models\Contenu;
 use App\Models\Commentaire;
 use App\Models\Media;
 use App\Models\Utilisateur;
-use App\Models\TypeMedia;
 use App\Models\TypeContenu;
 use App\Models\Region;
 use App\Models\Langue;
@@ -14,6 +14,7 @@ use App\Models\Parler;
 use App\Models\Avis;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -24,7 +25,9 @@ class DashboardController extends Controller
         $totalCommentaires = Commentaire::count();
         $totalMedias       = Media::count();
         $totalUtilisateurs = Utilisateur::count();
-        $totalTypeMedias   = TypeMedia::count();
+        $totalMediaFormats = Schema::hasColumn('medias', 'format')
+            ? Media::whereNotNull('format')->distinct()->count('format')
+            : DB::table('type_medias')->distinct()->count('nom_media');
         $totalTypeContenus = TypeContenu::count();
         $totalRegions      = Region::count();
         $totalLangues      = Langue::count();
@@ -42,7 +45,7 @@ class DashboardController extends Controller
             ->take(8)
             ->get();
 
-        $lastMedias = Media::with('typeMedia','contenu')
+        $lastMedias = Media::with('contenu')
             ->orderByDesc('created_at')
             ->take(6)
             ->get();
@@ -80,11 +83,12 @@ class DashboardController extends Controller
             ->groupBy('langues.nom_langue')
             ->pluck('total','nom_langue');
 
-        // Médias par type
-        $mediasParType = Media::join('type_medias', 'medias.id_type_media', '=', 'type_medias.id_type_media')
-            ->select('type_medias.nom_media', DB::raw('count(*) as total'))
-            ->groupBy('type_medias.nom_media')
-            ->pluck('total','nom_media');
+        // Médias par format de fichier
+        $mediasParType = Schema::hasColumn('medias', 'format')
+            ? Media::select('format', DB::raw('count(*) as total'))->groupBy('format')->pluck('total', 'format')
+            : DB::table('medias')->join('type_medias', 'medias.id_type_media', '=', 'type_medias.id_type_media')
+                ->select('type_medias.nom_media', DB::raw('count(*) as total'))
+                ->groupBy('type_medias.nom_media')->pluck('total', 'nom_media');
 
         // Parler : nombre de relations par région / langue
         $parlerParRegion = Parler::join('regions', 'parler.id_region', '=', 'regions.id_region')
@@ -154,7 +158,7 @@ class DashboardController extends Controller
             'totalCommentaires'  => $totalCommentaires,
             'totalMedias'        => $totalMedias,
             'totalUtilisateurs'  => $totalUtilisateurs,
-            'totalTypeMedias'    => $totalTypeMedias,
+            'totalMediaFormats'  => $totalMediaFormats,
             'totalTypeContenus'  => $totalTypeContenus,
             'totalRegions'       => $totalRegions,
             'totalLangues'       => $totalLangues,

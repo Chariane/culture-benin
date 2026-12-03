@@ -511,8 +511,7 @@ public function callback(Request $request)
         // Vérifier si déjà success
         if ($paiement->statut === 'success') {
             Log::info('Paiement déjà en success - doublon de callback');
-            return redirect()->route('contenus.show', $paiement->id_contenu)
-                ->with('success', 'Paiement déjà confirmé.');
+            return redirect()->route('paiement.receipt', $paiement->id_paiement);
         }
 
         // Vérifier si l'utilisateur a déjà un paiement success pour ce contenu
@@ -587,7 +586,7 @@ public function callback(Request $request)
 
         // Rediriger avec message approprié
         if ($newStatus === 'success') {
-            return redirect()->route('contenus.show', $paiement->id_contenu)
+            return redirect()->route('paiement.receipt', $paiement->id_paiement)
                 ->with('success', $message);
         } elseif ($newStatus === 'failed') {
             return redirect()->route('paiement.page', $paiement->id_contenu)
@@ -624,8 +623,7 @@ public function callback(Request $request)
             
             // Vérifier si le paiement est déjà success
             if ($paiement->statut === 'success') {
-                return redirect()->route('contenus.show', $paiement->id_contenu)
-                    ->with('info', 'Votre paiement a déjà été confirmé.');
+                return redirect()->route('paiement.receipt', $paiement->id_paiement);
             }
             
             // Vérifier le statut sur FedaPay
@@ -663,8 +661,7 @@ public function callback(Request $request)
                         
                         $paiement->update(['statut' => 'success']);
                         
-                        return redirect()->route('contenus.show', $paiement->id_contenu)
-                            ->with('success', 'Paiement confirmé ! Vous pouvez maintenant accéder au contenu.');
+                        return redirect()->route('paiement.receipt', $paiement->id_paiement);
                     }
                 }
                 
@@ -756,10 +753,25 @@ public function callback(Request $request)
         $user = Auth::user();
         
         $purchases = Paiement::where('id_lecteur', $user->id_utilisateur)
-            ->with('contenu')
+            ->where('statut', 'success')
+            ->with(['contenu.type', 'contenu.auteur', 'contenu.medias'])
             ->orderBy('date_paiement', 'desc')
             ->paginate(20);
+
+        $totalDepense = (float) Paiement::where('id_lecteur', $user->id_utilisateur)->where('statut', 'success')->sum('montant');
+        $nombreAchats = (int) Paiement::where('id_lecteur', $user->id_utilisateur)->where('statut', 'success')->distinct('id_contenu')->count('id_contenu');
             
-        return view('user.paiements.history', compact('purchases'));
+        return view('user.paiements.history', compact('purchases', 'totalDepense', 'nombreAchats'));
+    }
+
+    public function receipt($paiementId)
+    {
+        $paiement = Paiement::with(['contenu.auteur', 'lecteur'])
+            ->where('id_paiement', $paiementId)
+            ->where('id_lecteur', Auth::user()->id_utilisateur)
+            ->where('statut', 'success')
+            ->firstOrFail();
+
+        return view('user.paiements.receipt', compact('paiement'));
     }
 }

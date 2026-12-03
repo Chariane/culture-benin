@@ -56,7 +56,7 @@
             </a>
             <a href="{{ route('favoris.index') }}" 
                class="flex items-center px-4 py-3 text-gray-700 hover:text-benin-600 hover:bg-gray-50 rounded-lg font-medium">
-                <i class="fas fa-heart w-5 h-5 mr-3"></i>
+                <i class="fas fa-bookmark w-5 h-5 mr-3"></i>
                 Favoris
             </a>
             <a href="{{ route('bibliotheque.index') }}" 

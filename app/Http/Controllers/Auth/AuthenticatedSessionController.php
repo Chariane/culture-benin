@@ -39,17 +39,16 @@ class AuthenticatedSessionController extends Controller
         /** @var Utilisateur $user */
         $user = Auth::user();
 
-        // --- Tous les utilisateurs doivent passer par 2FA ---
-        if (! $user->google2fa_secret) {
+        // La 2FA est facultative ; si elle est activée, l'accès reste suspendu
+        // jusqu'à la vérification du code TOTP.
+        if ($user->google2fa_secret) {
             session(['2fa:user:id' => $user->id_utilisateur]);
-            return redirect()->route('2fa.setup');
+            Auth::logout();
+
+            return redirect()->route('2fa.verify.form');
         }
 
-        // --- Si l'utilisateur a déjà un secret 2FA ---
-        session(['2fa:user:id' => $user->id_utilisateur]);
-        Auth::logout();
-
-        return redirect()->route('2fa.verify.form');
+        return redirect()->intended(route($this->dashboardRouteFor($user)));
     }
 
     /**
@@ -85,5 +84,16 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/');
+    }
+
+    private function dashboardRouteFor(Utilisateur $user): string
+    {
+        return match ($user->role->nom ?? null) {
+            'Administrateur' => 'admin.dashboard',
+            'Manager' => 'manager.dashboard',
+            'Modérateur' => 'moderateur.dashboard',
+            'Auteur' => 'auteur.dashboard',
+            default => 'dashboard',
+        };
     }
 }

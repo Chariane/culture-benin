@@ -27,9 +27,14 @@
             <div class="author-bio-form__meta"><small id="biographie-help">500 caractères maximum.</small><small><span id="biographie-count">{{ mb_strlen((string) old('biographie', $user->biographie ?? '')) }}</span>/500</small></div>
             @error('biographie')<div class="author-bio-form__error" id="biographie-error">{{ $message }}</div>@enderror
 
+            <label for="telephone_contact" class="form-label mt-4">Téléphone de contact <span class="text-muted fw-normal">(facultatif)</span></label>
+            <input id="telephone_contact" name="telephone_contact" type="tel" class="form-control" value="{{ old('telephone_contact', $user->telephone_contact) }}" autocomplete="tel" maxlength="40" placeholder="Ex. +229 97 00 00 00" aria-describedby="telephone-contact-help">
+            <div class="author-bio-form__meta"><small id="telephone-contact-help"><i class="bi bi-eye me-1"></i>Ce numéro sera affiché sur votre profil public seulement si vous le renseignez.</small></div>
+            @error('telephone_contact')<div class="author-bio-form__error">{{ $message }}</div>@enderror
+
             <div class="author-bio-form__footer">
-                <p><i class="bi bi-info-circle"></i> Vous pouvez modifier cette présentation à tout moment.</p>
-                <button type="submit" class="btn role-button role-button--author"><i class="bi bi-check2"></i> Enregistrer ma présentation</button>
+                <p><i class="bi bi-info-circle"></i> Vous pouvez modifier ces informations à tout moment.</p>
+                <button type="submit" class="btn role-button role-button--author"><i class="bi bi-check2"></i> Enregistrer mon profil</button>
             </div>
         </form>
     </section>

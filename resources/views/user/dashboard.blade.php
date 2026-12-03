@@ -3,7 +3,7 @@
 @section('title', 'Mon espace — Danxomè')
 
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/reader-dashboard.css') }}">
+<link rel="stylesheet" href="{{ asset('css/reader-dashboard.css') }}?v=20261203a">
 <link rel="stylesheet" href="{{ asset('css/form-design-culture.css') }}">
 @endsection
 
@@ -28,8 +28,27 @@
         </section>
         @include('components.cultural-carousel', ['variant' => 'reader', 'start' => 0])
 
+        <div class="reader-section-heading"><div><span class="reader-eyebrow">VOTRE COLLECTION</span><h2>Mes achats premium</h2></div><a href="{{ route('paiement.history') }}">Tous mes achats <i class="fas fa-arrow-right"></i></a></div>
+        <section class="reader-purchases-panel">
+            @if($purchases->isNotEmpty())
+                <div class="reader-purchases-grid">
+                    @foreach($purchases as $purchase)
+                        @php $purchaseMedia = $purchase->contenu?->medias?->first(fn($media) => $media->category === 'image'); @endphp
+                        <article class="reader-purchase-card">
+                            <a href="{{ route('contenus.show', $purchase->contenu) }}" class="reader-purchase-card__image">
+                                @if($purchaseMedia)<img src="{{ $purchaseMedia->url }}" alt="" loading="lazy">@else<span><i class="fas fa-book-open"></i></span>@endif
+                            </a>
+                            <div><span class="reader-purchase-card__date">Acheté le {{ $purchase->date_paiement?->format('d/m/Y') }}</span><strong>{{ $purchase->contenu->titre ?? 'Contenu premium' }}</strong><small>Par {{ $purchase->contenu->auteur->prenom ?? '' }} {{ $purchase->contenu->auteur->nom ?? '' }}</small><a href="{{ route('contenus.show', $purchase->contenu) }}">Continuer la lecture <i class="fas fa-arrow-right"></i></a><a href="{{ route('paiement.receipt', $purchase->id_paiement) }}">Afficher mon reçu <i class="fas fa-receipt"></i></a></div>
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <div class="reader-empty-state"><span><i class="fas fa-book-open"></i></span><div><strong>Vos achats apparaîtront ici</strong><p>Chaque contenu premium acheté sera conservé dans votre espace lecteur.</p></div><a href="{{ route('contenus.index') }}" class="reader-secondary-link">Découvrir les contenus premium <i class="fas fa-arrow-right"></i></a></div>
+            @endif
+        </section>
+
         <section class="reader-stats" aria-label="Mon activité">
-            <a href="{{ route('favoris.index') }}" class="reader-stat reader-stat--green"><span><i class="fas fa-heart"></i></span><div><strong>{{ $stats['favoris'] }}</strong><small>Récits sauvegardés</small></div><i class="fas fa-external-link-alt reader-stat__arrow"></i></a>
+            <a href="{{ route('favoris.index') }}" class="reader-stat reader-stat--green"><span><i class="fas fa-bookmark"></i></span><div><strong>{{ $stats['favoris'] }}</strong><small>Récits sauvegardés</small></div><i class="fas fa-external-link-alt reader-stat__arrow"></i></a>
             <a href="{{ route('historique.index') }}" class="reader-stat reader-stat--gold"><span><i class="fas fa-book-open"></i></span><div><strong>{{ $stats['lectures'] }}</strong><small>Récits consultés</small></div><i class="fas fa-external-link-alt reader-stat__arrow"></i></a>
             <a href="{{ route('profil.activity') }}" class="reader-stat reader-stat--clay"><span><i class="fas fa-comments"></i></span><div><strong>{{ $stats['commentaires'] }}</strong><small>Échanges partagés</small></div><i class="fas fa-external-link-alt reader-stat__arrow"></i></a>
         </section>

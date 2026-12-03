@@ -138,6 +138,26 @@
 .profile-session-row strong,.profile-session-row small { display: block; }
 .profile-session-row strong { color: var(--cb-ink); font-size: .8rem; }
 .profile-session-row small { margin-top: 3px; color: var(--profile-muted); font-size: .7rem; }
+.profile-two-factor-status { display: flex; align-items: flex-start; gap: 12px; padding: 14px 15px; border: 1px solid; border-radius: 12px; }
+.profile-two-factor-status>i { margin-top: 2px; font-size: .95rem; }
+.profile-two-factor-status strong,.profile-two-factor-status span { display: block; }
+.profile-two-factor-status strong { font-size: .79rem; }
+.profile-two-factor-status span { margin-top: 3px; font-size: .7rem; line-height: 1.5; opacity: .86; }
+.profile-two-factor-status--enabled { border-color: #c8dfc9; background: #eff7ee; color: #2c6540; }
+.profile-two-factor-status--disabled { border-color: var(--profile-line); background: var(--profile-paper); color: var(--profile-muted); }
+.profile-two-factor-status--pending { margin-bottom: 17px; border-color: #ead7a4; background: #fcf7e9; color: #775d18; }
+.profile-two-factor-form { margin-top: 17px; }
+.profile-two-factor-instruction { margin: 0 0 15px; color: var(--profile-muted); font-size: .73rem; line-height: 1.55; }
+.profile-two-factor-code-field { max-width: 440px; }
+.profile-two-factor-code-field input[name="code"] { letter-spacing: .22em; font-variant-numeric: tabular-nums; }
+.profile-two-factor-setup { display: flex; align-items: center; gap: 20px; padding: 16px; border: 1px solid var(--profile-line); border-radius: 13px; background: var(--profile-paper); }
+.profile-two-factor-setup img { width: 190px; height: 190px; padding: 8px; border: 1px solid var(--profile-line); border-radius: 10px; background: #fff; image-rendering: pixelated; }
+.profile-two-factor-setup strong,.profile-two-factor-setup code,.profile-two-factor-setup small { display: block; }
+.profile-two-factor-setup strong { margin-bottom: 8px; color: var(--cb-ink); font-size: .76rem; }
+.profile-two-factor-setup code { width: fit-content; padding: 8px 10px; border-radius: 7px; background: var(--cb-surface-alt); color: var(--cb-ink); font-size: .78rem; letter-spacing: .08em; overflow-wrap: anywhere; }
+.profile-two-factor-setup small { max-width: 360px; margin-top: 8px; color: var(--profile-muted); font-size: .68rem; line-height: 1.5; }
+.profile-save-button--danger { background: #9d4939; }
+.profile-save-button--danger:hover { background: #843d30; }
 .profile-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 -4px 12px; padding-bottom: 12px; border-bottom: 1px solid var(--profile-line); }
 .profile-tab { display: inline-flex; align-items: center; gap: 8px; min-height: 39px; padding: 0 11px; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--cb-ink-soft); font: 600 .76rem var(--cb-font-sans); cursor: pointer; }
 .profile-tab:hover { background: var(--cb-surface-alt); }
@@ -233,6 +253,12 @@ html.dark .profile-session-status { background: #203b29; color: #c3ddbd; }
 html.dark .profile-session-row { border-color: var(--profile-line); background: #17241a; }
 html.dark .profile-session-row>span { background: #28382b; color: #c6d5a6; }
 html.dark .profile-session-row strong { color: #e2ebe2; }
+html.dark .profile-two-factor-status--enabled { border-color: #395c3c; background: #1b3021; color: #c0ddbd; }
+html.dark .profile-two-factor-status--disabled { border-color: var(--profile-line); background: #17241a; color: #aab8ab; }
+html.dark .profile-two-factor-status--pending { border-color: #64552a; background: #302a19; color: #e2c66f; }
+html.dark .profile-two-factor-setup { border-color: var(--profile-line); background: #17241a; }
+html.dark .profile-two-factor-setup code { background: #28382b; color: #e2ebe2; }
+html.dark .profile-save-button--danger { background: #9b4939; }
 html.dark .profile-tabs { border-color: var(--profile-line); }
 html.dark .profile-tab { color: #c4d0c5; }
 html.dark .profile-tab:hover,html.dark .profile-tab.is-active { border-color: #3b5140; background: #233529; color: #d5e4d1; }
@@ -314,6 +340,8 @@ html.dark .profile-form-status.is-error { color: #efaa99; }
     .profile-field--wide { grid-column: auto; }
     .profile-form-footer { align-items: stretch; flex-direction: column; }
     .profile-save-button { width: 100%; }
+    .profile-two-factor-setup { align-items: flex-start; flex-direction: column; }
+    .profile-two-factor-setup img { width: 170px; height: 170px; }
     .profile-activity-item time { max-width: 74px; text-align: right; }
 }
 @media (prefers-reduced-motion: reduce) {

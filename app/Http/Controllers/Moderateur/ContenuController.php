@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Contenu;
+use App\Models\DecisionModeration;
+use Illuminate\Support\Facades\Schema;
 use Yajra\DataTables\Facades\DataTables;
 use Carbon\Carbon;
 
@@ -97,16 +99,31 @@ class ContenuController extends Controller
         ]);
 
         $statut = $request->input('statut');
+        $ancienStatut = $contenu->statut;
 
         $contenu->statut = $statut;
         $contenu->id_moderateur = Auth::id();
         $contenu->date_validation = now();
         $contenu->save();
 
+        if (Schema::hasTable('decisions_moderation')) {
+            DecisionModeration::create([
+                'id_contenu' => $contenu->id_contenu,
+                'id_moderateur' => Auth::user()->id_utilisateur,
+                'statut_precedent' => $ancienStatut,
+                'statut_decision' => $statut,
+                'date_decision' => now(),
+            ]);
+        }
+
         // recalculer stats à renvoyer au client
         $en_attente = Contenu::where('statut', 'En attente')->count();
-        $valides = Contenu::where('statut', 'Bon')->where('id_moderateur', Auth::id())->count();
-        $rejetes = Contenu::where('statut', 'Médiocre')->where('id_moderateur', Auth::id())->count();
+        $valides = Schema::hasTable('decisions_moderation')
+            ? DecisionModeration::where('id_moderateur', Auth::id())->where('statut_decision', 'Bon')->count()
+            : Contenu::where('id_moderateur', Auth::id())->where('statut', 'Bon')->count();
+        $rejetes = Schema::hasTable('decisions_moderation')
+            ? DecisionModeration::where('id_moderateur', Auth::id())->where('statut_decision', 'Médiocre')->count()
+            : Contenu::where('id_moderateur', Auth::id())->where('statut', 'Médiocre')->count();
 
         $response = [
             'success' => true,

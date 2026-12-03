@@ -4,6 +4,9 @@
 
 @section('content')
 <div class="role-page">
+    @if($migrationsRequired)
+        <div class="alert alert-warning" role="status"><i class="bi bi-exclamation-triangle me-2"></i>Les compteurs affichent l’état actuel des contenus. L’historique complet et les versements seront actifs après l’application des migrations.</div>
+    @endif
     <section class="moderator-welcome">
         <div>
             <span class="role-eyebrow"><i class="bi bi-shield-check"></i> GARANTS DE LA MÉMOIRE</span>
@@ -23,6 +26,18 @@
         <article class="role-metric role-metric--gold"><span class="role-metric__icon"><i class="bi bi-hourglass-split"></i></span><div><span>À examiner</span><strong id="stat-en-attente">{{ $en_attente }}</strong><small>dans la file commune</small></div><a href="{{ route('moderateur.contenus.en_attente') }}" aria-label="Voir les contenus à examiner"><i class="bi bi-arrow-up-right"></i></a></article>
         <article class="role-metric role-metric--green"><span class="role-metric__icon"><i class="bi bi-check2-circle"></i></span><div><span>Validés par moi</span><strong id="stat-valides">{{ $valides }}</strong><small>jugés prêts à transmettre</small></div></article>
         <article class="role-metric role-metric--clay"><span class="role-metric__icon"><i class="bi bi-arrow-counterclockwise"></i></span><div><span>À retravailler</span><strong id="stat-rejetes">{{ $rejetes }}</strong><small>retours enregistrés par moi</small></div></article>
+    </section>
+
+    <section class="role-panel moderator-payout-panel">
+        <div class="role-panel__heading"><div><span class="role-eyebrow">RÉMUNÉRATION</span><h3>Mes versements</h3><p>Les versements enregistrés par l’administration apparaissent ici.</p></div><a href="{{ route('moderateur.versements') }}" class="role-inline-link">Historique complet <i class="bi bi-arrow-right"></i></a></div>
+        <div class="moderator-payout-summary"><span class="role-metric__icon"><i class="bi bi-cash-coin"></i></span><div><span>Total reçu</span><strong>{{ number_format($totalVerse, 0, ',', ' ') }} XOF</strong></div><small>{{ $valides }} contenus validés · {{ $rejetes }} contenus renvoyés</small></div>
+        @if($versementsRecents->isNotEmpty())
+            <div class="moderator-payout-recent">
+                @foreach($versementsRecents as $versement)
+                    <div><span>{{ $versement->date_versement?->format('d/m/Y') }} · {{ $versement->methode ?: 'Versement' }}</span><strong>{{ number_format($versement->montant, 0, ',', ' ') }} XOF</strong></div>
+                @endforeach
+            </div>
+        @endif
     </section>
 
     <section class="role-panel moderation-queue-panel">

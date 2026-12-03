@@ -18,6 +18,9 @@
         <link rel="stylesheet" href="{{ asset('css/culture.css') }}">
         <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
         <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261120">
+        <link rel="stylesheet" href="{{ asset('css/password-visibility.css') }}?v=20261203a">
+        <link rel="stylesheet" href="{{ asset('css/auth-theme.css') }}?v=20261203a">
+        <script src="{{ asset('js/password-visibility.js') }}?v=20261203a" defer></script>
     </head>
 
     <body class="auth-page font-sans text-gray-900 antialiased">

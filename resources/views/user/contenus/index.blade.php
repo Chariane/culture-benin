@@ -39,7 +39,7 @@
 </section>
 
 {{-- Corps principal --}}
-<section class="py-12 sm:py-16">
+<section class="cb-public-section py-12 sm:py-16">
     <div class="cb-container space-y-10">
         {{-- Mobile Filter Toggle --}}
         <div class="lg:hidden">
@@ -176,7 +176,7 @@
                 <div id="grid-view-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                     @foreach($contenus as $content)
                         @php
-                            $firstImage = $content->medias->first(fn ($m) => strtolower($m->typeMedia->nom_media ?? '') === 'image') ?? $content->medias->first();
+                            $firstImage = $content->medias->first(fn ($m) => $m->category === 'image') ?? $content->medias->first();
                         @endphp
                         <article class="cb-card">
                             <a href="{{ route('contenus.show', $content) }}" class="cb-card__media block">
@@ -206,6 +206,21 @@
 
                                 <p class="cb-card__excerpt">{{ Str::limit(strip_tags($content->texte), 108) }}</p>
 
+                                <div class="mt-4 flex items-center gap-4 text-xs text-[var(--cb-muted)]" aria-label="Interactions du contenu">
+                                    <span class="inline-flex items-center gap-1.5" title="Appréciations">
+                                        <i class="far fa-heart text-[#B24B35]" aria-hidden="true"></i>
+                                        <span>{{ $content->likes_count }}</span>
+                                    </span>
+                                    <span class="inline-flex items-center gap-1.5" title="Commentaires">
+                                        <i class="far fa-comment-dots text-[var(--cb-forest)]" aria-hidden="true"></i>
+                                        <span>{{ $content->commentaires_count }}</span>
+                                    </span>
+                                    <span class="inline-flex items-center gap-1.5" title="Partages">
+                                        <i class="fas fa-share-alt text-[var(--cb-gold)]" aria-hidden="true"></i>
+                                        <span>{{ $content->partages_count ?? 0 }}</span>
+                                    </span>
+                                </div>
+
                                 <div class="cb-card__footer">
                                     <div class="flex items-center gap-2.5 min-w-0">
                                         @if($content->auteur->photo)
@@ -220,12 +235,12 @@
 
                                     <div class="flex items-center gap-2 shrink-0">
                                         @auth
-                                            <button type="button" onclick="toggleFavorite({{ $content->id_contenu }}, this)" class="p-1.5 {{ $content->is_favorite ? 'text-[#B24B35]' : 'text-[var(--cb-muted)] hover:text-[#B24B35]' }} transition" title="{{ $content->is_favorite ? 'Retirer des favoris' : 'Ajouter aux favoris' }}">
-                                                <i class="{{ $content->is_favorite ? 'fas' : 'far' }} fa-heart"></i>
+                                            <button type="button" onclick="toggleFavorite({{ $content->id_contenu }}, this)" class="p-1.5 {{ $content->is_favorite ? 'text-[var(--cb-gold)]' : 'text-[var(--cb-muted)] hover:text-[var(--cb-gold)]' }} transition" title="{{ $content->is_favorite ? 'Retirer des favoris' : 'Enregistrer dans les favoris' }}" aria-label="{{ $content->is_favorite ? 'Retirer des favoris' : 'Enregistrer dans les favoris' }}">
+                                                <i class="{{ $content->is_favorite ? 'fas' : 'far' }} fa-bookmark" aria-hidden="true"></i>
                                             </button>
                                         @else
-                                            <a href="{{ route('login') }}?redirect={{ urlencode(route('contenus.index')) }}" class="p-1.5 text-[var(--cb-muted)] hover:text-[#B24B35] transition" title="Se connecter pour ajouter aux favoris">
-                                                <i class="far fa-heart"></i>
+                                            <a href="{{ route('login') }}?redirect={{ urlencode(route('contenus.index')) }}" class="p-1.5 text-[var(--cb-muted)] hover:text-[var(--cb-gold)] transition" title="Se connecter pour enregistrer dans les favoris" aria-label="Se connecter pour enregistrer dans les favoris">
+                                                <i class="far fa-bookmark" aria-hidden="true"></i>
                                             </a>
                                         @endauth
 
@@ -243,7 +258,7 @@
                 <div id="list-view-content" class="hidden space-y-5">
                     @foreach($contenus as $content)
                         @php
-                            $firstImage = $content->medias->first(fn ($m) => strtolower($m->typeMedia->nom_media ?? '') === 'image') ?? $content->medias->first();
+                            $firstImage = $content->medias->first(fn ($m) => $m->category === 'image') ?? $content->medias->first();
                         @endphp
                         <article class="flex flex-col sm:flex-row gap-6 p-5 rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] shadow-[var(--cb-shadow-sm)] hover:shadow-[var(--cb-shadow-md)] transition">
                             <a href="{{ route('contenus.show', $content) }}" class="sm:w-56 aspect-[16/10] sm:aspect-[4/3] rounded-xl overflow-hidden shrink-0 bg-[var(--cb-surface-alt)]">
@@ -273,13 +288,20 @@
                                     </h3>
                                     <p class="text-sm text-[var(--cb-muted)] line-clamp-2">{{ Str::limit(strip_tags($content->texte), 170) }}</p>
                                 </div>
-                                <div class="flex items-center justify-between pt-4 mt-4 border-t border-[var(--cb-line)]">
+                                <div class="flex flex-wrap items-center justify-between gap-3 pt-4 mt-4 border-t border-[var(--cb-line)]">
                                     <span class="text-xs font-semibold text-[var(--cb-muted)]">
                                         Par {{ $content->auteur->prenom }} {{ $content->auteur->nom }} · {{ $content->nombre_vues ?? 0 }} lectures
                                     </span>
-                                    <a href="{{ route('contenus.show', $content) }}" class="cb-read-link">
-                                        Lire l’histoire <i class="fas fa-arrow-right text-xs"></i>
-                                    </a>
+                                    <div class="flex flex-wrap items-center gap-3">
+                                        <div class="flex items-center gap-3 text-xs text-[var(--cb-muted)]" aria-label="Interactions du contenu">
+                                            <span class="inline-flex items-center gap-1" title="Appréciations"><i class="far fa-heart text-[#B24B35]" aria-hidden="true"></i>{{ $content->likes_count }}</span>
+                                            <span class="inline-flex items-center gap-1" title="Commentaires"><i class="far fa-comment-dots text-[var(--cb-forest)]" aria-hidden="true"></i>{{ $content->commentaires_count }}</span>
+                                            <span class="inline-flex items-center gap-1" title="Partages"><i class="fas fa-share-alt text-[var(--cb-gold)]" aria-hidden="true"></i>{{ $content->partages_count ?? 0 }}</span>
+                                        </div>
+                                        <a href="{{ route('contenus.show', $content) }}" class="cb-read-link">
+                                            Lire l’histoire <i class="fas fa-arrow-right text-xs"></i>
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                         </article>
@@ -428,8 +450,11 @@
             const data = await response.json();
             if (data.success) {
                 const icon = button.querySelector('i');
-                icon.className = data.is_favorite ? 'fas fa-heart' : 'far fa-heart';
-                button.classList.toggle('text-[#B24B35]', data.is_favorite);
+                icon.className = data.is_favorite ? 'fas fa-bookmark' : 'far fa-bookmark';
+                button.classList.toggle('text-[var(--cb-gold)]', data.is_favorite);
+                button.classList.toggle('text-[var(--cb-muted)]', !data.is_favorite);
+                button.title = data.is_favorite ? 'Retirer des favoris' : 'Enregistrer dans les favoris';
+                button.setAttribute('aria-label', button.title);
             }
         } catch (error) {
             console.error(error);
