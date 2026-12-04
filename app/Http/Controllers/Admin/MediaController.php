@@ -12,7 +12,7 @@ use Yajra\DataTables\Facades\DataTables;
 
 class MediaController extends Controller
 {
-    private const FILE_RULE = 'mimes:jpg,jpeg,png,gif,webp,avif,svg,mp4,mov,avi,mkv,webm,mp3,wav,ogg,m4a,aac,pdf,doc,docx,txt|max:51200';
+    private const FILE_RULE = 'mimes:jpg,jpeg,png,gif,webp,avif,mp4,mov,avi,mkv,webm,mp3,wav,ogg,m4a,aac,pdf,doc,docx,txt|max:51200';
 
     public function index()
     {

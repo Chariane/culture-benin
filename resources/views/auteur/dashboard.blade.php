@@ -12,6 +12,7 @@
             <p>Vos mots, vos images et vos voix gardent vivante la richesse des cultures du Bénin.</p>
             <div class="author-welcome__actions">
                 <a href="{{ route('auteur.contenus.create') }}" class="btn role-button role-button--author"><i class="bi bi-plus-lg"></i> Écrire un récit</a>
+                <a href="{{ route('auteur.parcours.create') }}" class="author-welcome__text-link"><i class="bi bi-signpost-split"></i> Proposer un parcours</a>
                 <a href="{{ route('auteur.medias.create') }}" class="author-welcome__text-link"><i class="bi bi-camera"></i> Ajouter un média</a>
             </div>
         </div>

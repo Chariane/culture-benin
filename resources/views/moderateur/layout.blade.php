@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="{{ asset('css/culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/role-workspaces.css') }}">
     <link rel="stylesheet" href="{{ asset('css/author-applications.css') }}?v=20261203a">
+    <link rel="stylesheet" href="{{ asset('css/itinerary-management.css') }}?v=20261203a">
     <link rel="stylesheet" href="{{ asset('css/form-design-culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
     <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261120">
@@ -32,6 +33,7 @@
             request()->routeIs('moderateur.contenus.*') => 'File de validation',
             request()->routeIs('moderateur.demandes-auteur.*') => 'Demandes d’auteur·e',
             request()->routeIs('moderateur.type_contenus.*') => 'Types de contenus',
+            request()->routeIs('moderateur.parcours.*') => 'Parcours culturels',
             request()->routeIs('moderateur.versements') => 'Mes versements',
             default => 'Vue d’ensemble',
         };
@@ -56,6 +58,7 @@
         </nav>
         <div class="role-nav-label">RÉFÉRENTIELS</div>
         <nav class="role-nav">
+            <a href="{{ route('moderateur.parcours.index') }}" class="{{ request()->routeIs('moderateur.parcours.*') ? 'active' : '' }}"><i class="bi bi-signpost-split"></i><span>Parcours culturels</span><span class="role-nav__arrow"><i class="bi bi-arrow-up-right"></i></span></a>
             <a href="{{ route('moderateur.type_contenus.index') }}" class="{{ request()->routeIs('moderateur.type_contenus.*') ? 'active' : '' }}"><i class="bi bi-bookmarks"></i><span>Types de contenus</span></a>
         </nav>
         <div class="moderator-guidance"><span class="moderator-guidance__icon"><i class="bi bi-scale"></i></span><strong>Un regard attentif</strong><p>Vérifiez l’exactitude, le respect des personnes et la valeur de transmission de chaque récit.</p></div>

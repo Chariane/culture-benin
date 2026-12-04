@@ -28,6 +28,7 @@ class VersementController extends Controller
     {
         abort_unless(in_array($role, ['Auteur', 'Modérateur'], true), 404);
         abort_unless(Auth::user()->role?->nom === $role, 403);
+        abort_if($role === 'Auteur', 403, 'Les règlements des auteurs sont déclenchés par l’administration depuis le compte FedaPay Sandbox.');
 
         if (!Schema::hasTable('versements') || !Schema::hasColumn('versements', 'statut')) {
             return back()->with('error', 'Le registre de versements FedaPay n’est pas encore installé.');
@@ -119,6 +120,7 @@ class VersementController extends Controller
         $sales = collect();
         $totalEarned = 0;
         $grossSales = 0;
+        $monthlyEarned = 0;
 
         if ($role === 'Auteur') {
             $salesQuery = Paiement::query()->where('statut', 'success');
@@ -133,20 +135,25 @@ class VersementController extends Controller
             $totalEarned = $hasAuthorLedger
                 ? (float) (clone $salesQuery)->sum('part_auteur')
                 : round($grossSales * $percentage / 100, 2);
+            $monthQuery = (clone $salesQuery)->whereBetween('date_paiement', [now()->startOfMonth(), now()->endOfMonth()]);
+            $monthlyEarned = $hasAuthorLedger
+                ? (float) $monthQuery->sum('part_auteur')
+                : round((float) $monthQuery->sum('montant') * $percentage / 100, 2);
             if (!$hasAuthorLedger) {
                 $sales->getCollection()->each(fn ($sale) => $sale->part_auteur = round((float) $sale->montant * $percentage / 100, 2));
             }
         }
 
         $pendingAmount = $hasPayoutStatus
-            ? (float) Versement::where('id_destinataire', $userId)->where('role_destinataire', $role)->whereIn('statut', ['requested', 'processing'])->sum('montant')
+            ? (float) Versement::where('id_destinataire', $userId)->where('role_destinataire', $role)
+                ->whereIn('statut', $role === 'Auteur' ? ['processing'] : ['requested', 'processing'])->sum('montant')
             : 0;
         $balance = max(0, $totalEarned - $totalVerse - $pendingAmount);
         $hasPayoutPreferences = Schema::hasColumn('utilisateurs', 'telephone_mobile_money') && Schema::hasColumn('utilisateurs', 'mode_mobile_money');
-        $migrationsRequired = !$hasPayoutStatus || !$hasPayoutPreferences || ($role === 'Auteur' && !$hasAuthorLedger);
+        $migrationsRequired = !$hasPayoutStatus || ($role === 'Auteur' && !$hasAuthorLedger) || ($role === 'Modérateur' && !$hasPayoutPreferences);
 
         return view('shared.finances.history', compact(
-            'role', 'layout', 'section', 'title', 'versements', 'totalVerse', 'sales', 'totalEarned', 'grossSales', 'balance', 'pendingAmount', 'migrationsRequired'
+            'role', 'layout', 'section', 'title', 'versements', 'totalVerse', 'sales', 'totalEarned', 'monthlyEarned', 'grossSales', 'balance', 'pendingAmount', 'migrationsRequired'
         ));
     }
 }

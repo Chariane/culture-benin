@@ -3,57 +3,76 @@
 @section('title', $auteur->prenom . ' ' . $auteur->nom . ' — Danxomè')
 
 @section('content')
-{{-- Bannière Auteur --}}
-<section class="cb-page-hero pb-14">
-    <img src="{{ $contenus->first()?->medias->first()?->url ?? asset('images/culture-beninoise.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
-    <div class="cb-page-hero__scrim" aria-hidden="true"></div>
+{{-- Présentation du contributeur --}}
+<section class="cb-page-hero cb-author-intro">
     <div class="cb-container">
-        <nav class="flex items-center gap-2 text-xs font-medium text-white/70 mb-8" aria-label="Fil d’Ariane">
-            <a href="{{ route('home') }}" class="hover:text-[#D4A338] transition">Accueil</a>
-            <span aria-hidden="true">/</span>
-            <a href="{{ route('auteurs.index') }}" class="hover:text-[#D4A338] transition">Auteurs</a>
-            <span aria-hidden="true">/</span>
-            <span class="text-white">{{ $auteur->prenom }} {{ $auteur->nom }}</span>
+        <nav class="cb-author-intro__breadcrumb" aria-label="Fil d’Ariane">
+            <a href="{{ route('home') }}">Accueil</a><span aria-hidden="true">/</span>
+            <a href="{{ route('auteurs.index') }}">Auteurs</a><span aria-hidden="true">/</span>
+            <span>{{ $auteur->prenom }} {{ $auteur->nom }}</span>
         </nav>
 
-        <div class="flex flex-col md:flex-row items-center md:items-end gap-8">
-            <div class="relative shrink-0">
-                <img src="{{ $auteur->photo_url }}"
-                     alt="{{ $auteur->prenom }} {{ $auteur->nom }}"
-                     class="w-36 h-36 md:w-44 md:h-44 rounded-3xl object-cover border-4 border-[#D4A338] shadow-2xl">
-                <span class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-[#D4A338] text-[#141E18] text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap shadow">
-                    <i class="fas fa-feather-alt mr-1"></i> Auteur
-                </span>
+        <div class="cb-author-intro__grid">
+            <div class="cb-author-intro__identity">
+                <div class="cb-author-intro__portrait-wrap">
+                    <img src="{{ $auteur->photo_url }}" alt="Portrait de {{ $auteur->prenom }} {{ $auteur->nom }}" class="cb-author-intro__portrait">
+                    <span class="cb-author-intro__role"><i class="fas fa-feather-alt" aria-hidden="true"></i> Auteur·e</span>
+                </div>
+                <div class="cb-author-intro__copy">
+                    <p class="cb-eyebrow">Une voix de Danxomè</p>
+                    <h1>{{ $auteur->prenom }}<br><em>{{ $auteur->nom }}</em></h1>
+                    <div class="cb-author-intro__meta">
+                        @if($auteur->langue)
+                            <span><i class="fas fa-language" aria-hidden="true"></i>Langue du profil : {{ $auteur->langue->nom_langue }}</span>
+                        @endif
+                        <span><i class="fas fa-calendar-alt" aria-hidden="true"></i>Depuis {{ $auteur->created_at?->format('d/m/Y') ?? 'récemment' }}</span>
+                        @if(filled($auteur->telephone_contact))
+                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $auteur->telephone_contact) }}" aria-label="Appeler {{ $auteur->prenom }} {{ $auteur->nom }} au {{ $auteur->telephone_contact }}">
+                                <i class="fas fa-phone-alt" aria-hidden="true"></i>{{ $auteur->telephone_contact }}
+                            </a>
+                        @endif
+                    </div>
+                    @if($auteur->languesAuteur->isNotEmpty())
+                        <div class="flex flex-wrap gap-2 mt-3" aria-label="Langues de contribution">
+                            @foreach($auteur->languesAuteur as $langueAuteur)
+                                <span class="px-3 py-1 rounded-full border border-[var(--cb-line)] bg-[var(--cb-surface)] text-xs text-[var(--cb-ink)]"><i class="fas fa-language mr-1 text-[var(--cb-clay)]" aria-hidden="true"></i>{{ $langueAuteur->nom_langue }}</span>
+                            @endforeach
+                        </div>
+                    @endif
+                    <p class="cb-page-hero__desc">
+                        @if($auteur->biographie)
+                            {{ $auteur->biographie }}
+                        @else
+                            {{ $stats['total_contenus'] }} publication{{ $stats['total_contenus'] > 1 ? 's' : '' }} publiée{{ $stats['total_contenus'] > 1 ? 's' : '' }} par {{ $auteur->prenom }} {{ $auteur->nom }}.
+                        @endif
+                    </p>
+                </div>
             </div>
 
-            <div class="flex-1 text-center md:text-left">
-                <p class="cb-eyebrow cb-eyebrow--light justify-center md:justify-start">Profil contributeur</p>
-                <h1 class="!mt-2 !mb-3">{{ $auteur->prenom }} <em>{{ $auteur->nom }}</em></h1>
-                <div class="flex flex-wrap items-center justify-center md:justify-start gap-3 text-xs text-white/80 mb-4">
-                    @if($auteur->langue)
-                        <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15">
-                            <i class="fas fa-language mr-1.5 text-[#D4A338]"></i>{{ $auteur->langue->nom_langue }}
-                        </span>
-                    @endif
-                    <span class="px-3 py-1 rounded-full bg-white/10 border border-white/15">
-                        <i class="fas fa-calendar-alt mr-1.5 text-[#D4A338]"></i>Membre depuis {{ $auteur->created_at?->format('d/m/Y') ?? 'Date non renseignée' }}
-                    </span>
-                    @if(filled($auteur->telephone_contact))
-                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $auteur->telephone_contact) }}"
-                           aria-label="Appeler {{ $auteur->prenom }} {{ $auteur->nom }} au {{ $auteur->telephone_contact }}"
-                           class="px-3 py-1 rounded-full bg-white/10 border border-white/15 hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4A338] transition">
-                            <i class="fas fa-phone-alt mr-1.5 text-[#D4A338]" aria-hidden="true"></i>{{ $auteur->telephone_contact }}
-                        </a>
-                    @endif
-                </div>
-                <p class="cb-page-hero__desc mx-auto md:mx-0">
-                    @if($auteur->biographie)
-                        {{ $auteur->biographie }}
-                    @else
-                        {{ $stats['total_contenus'] }} publication{{ $stats['total_contenus'] > 1 ? 's' : '' }} publiée{{ $stats['total_contenus'] > 1 ? 's' : '' }} par {{ $auteur->prenom }} {{ $auteur->nom }}.
-                    @endif
-                </p>
-            </div>
+            <aside class="cb-author-intro__highlight" aria-label="À découvrir dans les publications de cet auteur">
+                <div class="cb-author-intro__highlight-head"><span class="cb-author-intro__spark"><i class="fas fa-book-open" aria-hidden="true"></i></span><span>Le carnet de l’auteur</span></div>
+                @if($latestAuthorContent)
+                    <a href="{{ route('contenus.show', $latestAuthorContent) }}" class="cb-author-intro__story">
+                        <div class="cb-author-intro__story-image">
+                            @if($authorHighlightImage)
+                                <img src="{{ $authorHighlightImage->url }}" alt="" loading="lazy">
+                            @else
+                                <i class="fas fa-feather-pointed" aria-hidden="true"></i>
+                            @endif
+                        </div>
+                        <span class="cb-author-intro__story-label">Dernière publication</span>
+                        <strong>{{ $latestAuthorContent->titre }}</strong>
+                        <span class="cb-author-intro__story-link">Lire le récit <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                    </a>
+                @else
+                    <div class="cb-author-intro__story cb-author-intro__story--empty">
+                        <i class="fas fa-feather-pointed" aria-hidden="true"></i>
+                        <strong>Des récits ancrés dans les territoires</strong>
+                        <span>Les publications de cet auteur apparaîtront ici.</span>
+                    </div>
+                @endif
+                <div class="cb-author-intro__highlight-foot"><span>{{ $stats['total_contenus'] }}</span> publication{{ $stats['total_contenus'] > 1 ? 's' : '' }} à parcourir</div>
+            </aside>
         </div>
     </div>
 </section>

@@ -9,6 +9,7 @@ use App\Models\Contenu;
 use App\Models\Media;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class AuteurController extends Controller
 {
@@ -39,7 +40,12 @@ class AuteurController extends Controller
 
         // Filtrer par langue
         if ($request->has('langue') && !empty($request->langue)) {
-            $query->where('id_langue', $request->langue);
+            $query->where(function ($languageQuery) use ($request) {
+                $languageQuery->where('id_langue', $request->langue);
+                if (Schema::hasTable('auteur_langues')) {
+                    $languageQuery->orWhereHas('languesAuteur', fn ($q) => $q->where('langues.id_langue', $request->langue));
+                }
+            });
         }
 
         // Filtrer par sexe
@@ -59,14 +65,9 @@ class AuteurController extends Controller
             ->first();
 
         // Récupérer les langues disponibles pour le filtre
-        $languesDisponibles = Utilisateur::whereHas('role', function ($query) {
-            $query->where('nom', 'Auteur');
-        })
-        ->whereNotNull('id_langue')
-        ->with('langue')
-        ->get()
-        ->pluck('langue.nom_langue', 'id_langue')
-        ->unique();
+        $languesDisponibles = Schema::hasTable('auteur_langues')
+            ? \App\Models\Langue::whereHas('auteursContributeurs', fn ($query) => $query->whereHas('role', fn ($roleQuery) => $roleQuery->where('nom', 'Auteur')))->orderBy('nom_langue')->pluck('nom_langue', 'id_langue')
+            : Utilisateur::whereHas('role', fn ($query) => $query->where('nom', 'Auteur'))->whereNotNull('id_langue')->with('langue')->get()->pluck('langue.nom_langue', 'id_langue')->unique();
 
         // Statistiques générales
         $stats = [
@@ -96,6 +97,11 @@ class AuteurController extends Controller
      */
     public function show(Utilisateur $auteur, Request $request)
     {
+        if (Schema::hasTable('auteur_langues')) {
+            $auteur->loadMissing('languesAuteur');
+        } else {
+            $auteur->setRelation('languesAuteur', collect());
+        }
         // Vérifier que l'utilisateur est bien un auteur
         if (!$auteur->role || $auteur->role->nom !== 'Auteur') {
             abort(404, 'Cet utilisateur n\'est pas un auteur.');
@@ -172,6 +178,10 @@ class AuteurController extends Controller
                 ->get();
         }
 
+        $latestAuthorContent = $contenus->getCollection()->first();
+        $authorHighlightImage = $latestAuthorContent?->medias
+            ->firstWhere('category', 'image');
+
         return view('user.auteurs.show', compact(
             'auteur', 
             'contenus', 
@@ -179,7 +189,9 @@ class AuteurController extends Controller
             'stats',
             'typesAuteur',
             'regionsAuteur',
-            'contenusPopulaires'
+            'contenusPopulaires',
+            'latestAuthorContent',
+            'authorHighlightImage'
         ));
     }
 

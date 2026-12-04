@@ -4,11 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\Contenu;
-use App\Models\Paiement;
 use App\Models\View;
-use App\Models\Like;
-use App\Models\Commentaire;
-use App\Models\Notification;
 use App\Models\ObjectifLecture;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -20,77 +16,45 @@ class BibliothequeController extends Controller
     $user = Auth::user();
 
     $objectif = ObjectifLecture::firstOrCreate(['id_utilisateur' => $user->id_utilisateur]);
-    $currentMonth = View::where('id_utilisateur', $user->id_utilisateur)
-        ->where('date', '>=', now()->startOfMonth())
-        ->count();
-    $currentWeek = View::where('id_utilisateur', $user->id_utilisateur)
-        ->where('date', '>=', now()->startOfWeek())
-        ->count();
-
-    $stats = [
-        'total_views' => View::where('id_utilisateur', $user->id_utilisateur)->count(),
-        'total_likes' => Like::where('id_utilisateur', $user->id_utilisateur)->count(),
-        'total_comments' => Commentaire::where('id_utilisateur', $user->id_utilisateur)->count(),
-        'total_favorites' => $user->favoris()->count(),
-    ];
-
-    $continueReading = View::where('id_utilisateur', $user->id_utilisateur)
-        ->where('termine', false)
-        ->where('progression', '>', 0)
+    $readQuery = View::where('id_utilisateur', $user->id_utilisateur)
+        ->where('termine', true)
         ->whereHas('contenu', fn ($query) => $query->where('statut', 'Bon'))
         ->with('contenu.auteur', 'contenu.type', 'contenu.medias')
-        ->orderBy('derniere_lecture', 'desc')
-        ->limit(5)
-        ->get();
-
-    $viewActivities = View::where('id_utilisateur', $user->id_utilisateur)
-        ->with('contenu')
-        ->latest('date')
-        ->limit(8)
-        ->get()
-        ->map(fn ($item) => (object) ['type' => 'view', 'contenu' => $item->contenu, 'date' => $item->date ?? $item->updated_at]);
-    $likeActivities = Like::where('id_utilisateur', $user->id_utilisateur)
-        ->with('contenu')
-        ->latest('created_at')
-        ->limit(8)
-        ->get()
-        ->map(fn ($item) => (object) ['type' => 'like', 'contenu' => $item->contenu, 'date' => $item->created_at ?? $item->date]);
-    $commentActivities = Commentaire::where('id_utilisateur', $user->id_utilisateur)
-        ->with('contenu')
-        ->latest('created_at')
-        ->limit(8)
-        ->get()
-        ->map(fn ($item) => (object) ['type' => 'comment', 'contenu' => $item->contenu, 'date' => $item->created_at ?? $item->date]);
-    $recentActivities = $viewActivities->concat($likeActivities)->concat($commentActivities)
-        ->filter(fn ($activity) => $activity->contenu)
-        ->sortByDesc('date')
-        ->take(10)
-        ->values();
-
+        ->orderByRaw('COALESCE(derniere_lecture, date) DESC');
     $readContentIds = View::where('id_utilisateur', $user->id_utilisateur)->pluck('id_contenu');
-    $recommendations = Contenu::where('statut', 'Bon')
+    $readContents = $readQuery->paginate(12)->withQueryString();
+
+    $suggestions = Contenu::where('statut', 'Bon')
         ->whereNotIn('id_contenu', $readContentIds)
-        ->with(['type', 'medias'])
+        ->with(['type', 'medias', 'auteur'])
         ->orderByDesc('date_creation')
-        ->limit(5)
+        ->limit(6)
         ->get();
-    $notifications = Notification::where('id_utilisateur', $user->id_utilisateur)
-        ->orderByDesc('date_creation')
-        ->limit(5)
-        ->get();
+
+    $currentMonth = View::where('id_utilisateur', $user->id_utilisateur)
+        ->where('termine', true)
+        ->where('derniere_lecture', '>=', now()->startOfMonth())
+        ->count();
+    $currentWeek = View::where('id_utilisateur', $user->id_utilisateur)
+        ->where('termine', true)
+        ->where('derniere_lecture', '>=', now()->startOfWeek())
+        ->count();
+    // Older or manually edited records may contain zero despite validation.
+    // Keep a positive denominator for progress values rendered in the view.
+    $monthlyGoal = max(1, (int) ($objectif->objectif_mensuel ?? 10));
+    $weeklyGoal = max(1, (int) ($objectif->objectif_hebdomadaire ?? 3));
     $goals = [
         'current_month' => $currentMonth,
-        'monthly_goal' => $objectif->objectif_mensuel,
+        'monthly_goal' => $monthlyGoal,
+        'monthly_progress' => min(100, (int) round($currentMonth / $monthlyGoal * 100)),
         'current_week' => $currentWeek,
-        'weekly_goal' => $objectif->objectif_hebdomadaire,
+        'weekly_goal' => $weeklyGoal,
+        'weekly_progress' => min(100, (int) round($currentWeek / $weeklyGoal * 100)),
     ];
 
     return view('user.bibliotheque.index', [
-        'stats' => $stats,
-        'continueReading' => $continueReading,
-        'recentActivities' => $recentActivities,
-        'recommendations' => $recommendations,
-        'notifications' => $notifications,
+        'readContents' => $readContents,
+        'suggestions' => $suggestions,
         'goals' => $goals,
     ]);
 }

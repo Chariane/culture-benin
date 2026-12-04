@@ -37,6 +37,11 @@ class LectureController extends Controller
     public function markAsCompleted(Request $request, $id)
     {
         $user = Auth::user();
+        $content = Contenu::where('statut', 'Bon')->findOrFail($id);
+
+        if ($content->premium && ! $this->hasPremiumAccess($content->id_contenu, $user)) {
+            return response()->json(['message' => 'Achetez ce contenu premium avant de le marquer comme lu.'], 403);
+        }
         
         View::updateOrCreate(
             [
@@ -51,7 +56,10 @@ class LectureController extends Controller
             ]
         );
         
-        return response()->json(['message' => 'Lecture terminée']);
+        return response()->json([
+            'message' => 'Contenu marqué comme lu. Il est maintenant dans votre bibliothèque.',
+            'completed' => true,
+        ]);
     }
     
     public function history()

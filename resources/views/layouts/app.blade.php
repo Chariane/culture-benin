@@ -1,7 +1,7 @@
 @php
     $authMinimalLayout = request()->routeIs(
         'login', 'register', 'password.request', 'password.reset',
-        'password.confirm', 'verification.notice', '2fa.verify.form'
+        'password.confirm', 'verification.notice', 'verification.code.form', 'verification.code.verify', '2fa.verify.form'
     );
 @endphp
 <!DOCTYPE html>
@@ -98,7 +98,7 @@
     <link rel="stylesheet" href="{{ asset('css/culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
     @else
-    <link rel="stylesheet" href="{{ asset('css/public-experience.css') }}?v=20261203e">
+    <link rel="stylesheet" href="{{ asset('css/public-experience.css') }}?v=20261204b">
     @endif
 
     <!-- Alpine.js -->
@@ -108,7 +108,7 @@
     <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261203e">
     <link rel="stylesheet" href="{{ asset('css/password-visibility.css') }}?v=20261203a">
     <link rel="stylesheet" href="{{ asset('css/dark-surface-harmony.css') }}?v=20261203c">
-    <link rel="stylesheet" href="{{ asset('css/auth-theme.css') }}?v=20261203a">
+    <link rel="stylesheet" href="{{ asset('css/auth-theme.css') }}?v=20261204a">
     @stack('head-scripts')
 </head>
 <body class="font-body bg-white text-gray-900 min-h-screen flex flex-col transition-colors duration-200 dark:bg-gray-900 dark:text-gray-100 {{ $authMinimalLayout ? 'auth-page' : '' }}">
@@ -143,9 +143,9 @@
                         </a>
 
                         <a href="{{ route('regions.index') }}"
-                           @if(request()->routeIs('regions.*')) aria-current="page" @endif
+                           @if(request()->routeIs('regions.*', 'parcours.*')) aria-current="page" @endif
                            class="site-nav__link">
-                            Territoires
+                            Explorer
                         </a>
 
                         <a href="{{ route('auteurs.index') }}"
@@ -283,8 +283,8 @@
             <a href="{{ route('contenus.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('contenus.*') && request('premium') !== '1' ? 'bg-[var(--cb-surface-alt)] text-[var(--cb-forest)] dark:text-[#E5BA4E]' : 'text-[var(--cb-ink-soft)] hover:bg-[var(--cb-surface-alt)]' }}">
                 <i class="fas fa-book-open w-4 text-center opacity-75"></i>Actualités &amp; récits
             </a>
-            <a href="{{ route('regions.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('regions.*') ? 'bg-[var(--cb-surface-alt)] text-[var(--cb-forest)] dark:text-[#E5BA4E]' : 'text-[var(--cb-ink-soft)] hover:bg-[var(--cb-surface-alt)]' }}">
-                <i class="fas fa-map-marked-alt w-4 text-center opacity-75"></i>Territoires
+            <a href="{{ route('regions.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('regions.*', 'parcours.*') ? 'bg-[var(--cb-surface-alt)] text-[var(--cb-forest)] dark:text-[#E5BA4E]' : 'text-[var(--cb-ink-soft)] hover:bg-[var(--cb-surface-alt)]' }}">
+                <i class="fas fa-compass w-4 text-center opacity-75"></i>Explorer
             </a>
             <a href="{{ route('auteurs.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold {{ request()->routeIs('auteurs.*') ? 'bg-[var(--cb-surface-alt)] text-[var(--cb-forest)] dark:text-[#E5BA4E]' : 'text-[var(--cb-ink-soft)] hover:bg-[var(--cb-surface-alt)]' }}">
                 <i class="fas fa-feather-alt w-4 text-center opacity-75"></i>Auteurs
@@ -474,7 +474,7 @@
                                 <h3>Explorer</h3>
                                 <ul class="space-y-2.5 text-sm">
                                     <li><a href="{{ route('contenus.index') }}">Actualités &amp; récits</a></li>
-                                    <li><a href="{{ route('regions.index') }}">Territoires du Bénin</a></li>
+                                    <li><a href="{{ route('regions.index') }}">Territoires &amp; parcours</a></li>
                                     <li><a href="{{ route('auteurs.index') }}">Nos auteurs</a></li>
                                 </ul>
                             </div>

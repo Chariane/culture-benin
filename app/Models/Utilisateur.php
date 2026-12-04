@@ -6,6 +6,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Schema;
 
 class Utilisateur extends Authenticatable
 {
@@ -68,6 +69,27 @@ class Utilisateur extends Authenticatable
         'slug',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'google2fa_secret' => 'encrypted',
+        ];
+    }
+
+    public function hasVerifiedEmail(): bool
+    {
+        if ($this->email_verified_at !== null) {
+            return true;
+        }
+
+        // Jusqu'à l'application de la migration, les comptes actifs déjà
+        // présents sont traités comme hérités. Les nouvelles inscriptions
+        // ont le statut inactif et restent bloquées sans code.
+        return ! Schema::hasColumn($this->getTable(), 'email_verified_at')
+            && $this->statut === 'actif';
+    }
+
     // Pour que Laravel utilise mot_de_passe comme champ de mot de passe
     public function getAuthPassword()
     {
@@ -77,6 +99,7 @@ class Utilisateur extends Authenticatable
     // Cache le mot de passe et le secret 2FA
     protected $hidden = [
         'mot_de_passe',
+        'remember_token',
         'google2fa_secret',
         'telephone_mobile_money',
         'mode_mobile_money',
@@ -94,6 +117,12 @@ class Utilisateur extends Authenticatable
     public function langue()
     {
         return $this->belongsTo(Langue::class, 'id_langue');
+    }
+
+    public function languesAuteur()
+    {
+        return $this->belongsToMany(Langue::class, 'auteur_langues', 'id_utilisateur', 'id_langue')
+            ->withTimestamps();
     }
     
     public function contenus()

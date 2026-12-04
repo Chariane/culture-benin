@@ -6,10 +6,13 @@ use App\Http\Controllers\Moderateur\ContenuController;
 use App\Http\Controllers\Moderateur\TypeContenuController;
 use App\Http\Controllers\Staff\AuthorApplicationController as StaffAuthorApplicationController;
 use App\Http\Controllers\User\VersementController as UserVersementController;
+use App\Http\Controllers\Staff\ParcoursCulturelController;
 
 Route::prefix('moderateur')->name('moderateur.')
 ->middleware([
     \Illuminate\Auth\Middleware\Authenticate::class,
+    'verified',
+    'account.active',
     \App\Http\Middleware\IsModerateur::class
 ])->group(function ()  {
 
@@ -20,6 +23,7 @@ Route::prefix('moderateur')->name('moderateur.')
 
     Route::get('/type_contenus/data', [TypeContenuController::class, 'data'])->name('type_contenus.data');
     Route::resource('type_contenus', TypeContenuController::class);
+    Route::resource('parcours', ParcoursCulturelController::class)->except(['show']);
 
     Route::get('/demandes-auteur', [StaffAuthorApplicationController::class, 'index'])->name('demandes-auteur.index');
     Route::get('/demandes-auteur/{application}', [StaffAuthorApplicationController::class, 'show'])->name('demandes-auteur.show');

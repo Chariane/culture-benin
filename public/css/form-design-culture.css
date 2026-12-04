@@ -21,7 +21,7 @@
 .admin-panel .btn-outline-secondary,.role-workspace form .btn-outline-secondary{border-color:#d8ddd4;color:#586258}
 .admin-panel .form-check-input,.role-workspace .form-check-input{width:2.35em;height:1.25em;margin-top:.15em;border-color:#bdc8bb;cursor:pointer}
 .admin-panel .form-check-input:checked,.role-workspace .form-check-input:checked{border-color:#286747;background-color:#286747}
-.admin-panel form>.row,.role-workspace form>.row{row-gap:.35rem}
+.admin-panel form>.row,.role-workspace form>.row{row-gap:.35rem}mobile
 .admin-panel form .alert,.role-workspace form .alert{border-radius:11px;font-size:.77rem}
 .admin-panel .card-header.bg-warning{background:linear-gradient(115deg,#f2e8cc,#e8d6a8)!important;color:#4c4023!important}
 .admin-panel .card-header.bg-success{background:linear-gradient(115deg,#174c36,#2d6648)!important}

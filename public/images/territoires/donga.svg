@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" role="img" aria-labelledby="title desc">
+<title id="title">Donga — collines du nord-ouest</title><desc id="desc">Illustration éditoriale stylisée du territoire béninois.</desc>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#ead9b5"/><stop offset="1" stop-color="#bb8051"/></linearGradient><linearGradient id="veil" x2="0" y2="1"><stop stop-color="#102c24" stop-opacity="0"/><stop offset="1" stop-color="#102c24" stop-opacity=".25"/></linearGradient></defs>
+<rect width="1440" height="900" fill="url(#sky)"/><circle cx="1180" cy="170" r="92" fill="#f5d997" opacity=".86"/><path d="M0 380Q250 340 480 385T980 370T1440 390V620H0Z" fill="#fff5dc" opacity=".22"/>
+<path d="M0 600L250 395 445 590 690 300 920 600 1160 365 1440 605V900H0Z" fill="#64754e"/><path d="M0 680Q250 590 470 690T920 670T1440 700V900H0Z" fill="#b88d58"/><path d="M0 795Q260 700 520 795T1030 775T1440 800V900H0Z" fill="#3e5c46"/><g fill="#e3c27f"><path d="M1050 450h170v160h-170z"/><path d="M1027 450l108-88 108 88z"/><path d="M1080 505h25v105h-25zm65 0h25v105h-25z"/></g><path d="M115 760l76-35 76 35-76 35zM322 760l76-35 76 35-76 35z" fill="none" stroke="#f0d291" stroke-width="8"/><rect width="1440" height="900" fill="url(#veil)"/><path d="M0 80H1440M0 820H1440" stroke="#fff4dc" stroke-opacity=".25" stroke-width="2"/>
+<g fill="none" stroke="#fff4dc" stroke-opacity=".42"><circle cx="1320" cy="760" r="190" stroke-width="2"/><circle cx="1320" cy="760" r="220" stroke-width="1"/></g>
+</svg>

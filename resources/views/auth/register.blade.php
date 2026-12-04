@@ -42,7 +42,7 @@
                 Créer un compte
             </h2>
             <p class="text-center text-gray-600 dark:text-gray-300 mb-8">
-                Rejoignez Danxomè en quelques étapes
+                Rejoignez Danxomè. Un code envoyé par e-mail activera votre compte.
             </p>
 
             <form method="POST" action="{{ route('register') }}" class="space-y-6">
@@ -210,13 +210,13 @@
                             Mot de passe
                         </label>
                         <div class="relative">
-                            <input type="password" name="password"
+                            <input type="password" name="password" minlength="10" required autocomplete="new-password"
                                    class="w-full px-4 pl-12 py-3.5 rounded-xl border border-gray-300 
                                           bg-white dark:bg-gray-700 dark:border-gray-600
                                           dark:text-white focus:ring-2 focus:ring-benin-500 
                                           focus:border-benin-500 outline-none transition-all
                                           placeholder-gray-400 dark:placeholder-gray-500"
-                                   placeholder="Minimum 8 caractères">
+                                   placeholder="10 caractères minimum, lettres et chiffres">
                             <div class="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400">
                                 <i class="fas fa-key"></i>
                             </div>
@@ -236,7 +236,7 @@
                             Confirmation
                         </label>
                         <div class="relative">
-                            <input type="password" name="password_confirmation"
+                            <input type="password" name="password_confirmation" minlength="10" required autocomplete="new-password"
                                    class="w-full px-4 pl-12 py-3.5 rounded-xl border border-gray-300 
                                           bg-white dark:bg-gray-700 dark:border-gray-600
                                           dark:text-white focus:ring-2 focus:ring-benin-500 

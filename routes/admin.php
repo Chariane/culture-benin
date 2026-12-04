@@ -14,11 +14,14 @@ use App\Http\Controllers\Admin\ParlerController;
 use App\Http\Controllers\Admin\AvisController;
 use App\Http\Controllers\Admin\ProverbeController;
 use App\Http\Controllers\Admin\VersementController;
+use App\Http\Controllers\Staff\ParcoursCulturelController;
 use App\Http\Controllers\Staff\AuthorApplicationController as StaffAuthorApplicationController;
 
 Route::prefix('admin')->name('admin.')
 ->middleware([
     \Illuminate\Auth\Middleware\Authenticate::class,
+    'verified',
+    'account.active',
     \App\Http\Middleware\IsAdmin::class
 ])->group(function () {
 
@@ -31,6 +34,8 @@ Route::prefix('admin')->name('admin.')
 
     Route::get('/versements', [VersementController::class, 'index'])->name('versements.index');
     Route::post('/versements', [VersementController::class, 'store'])->name('versements.store');
+    Route::post('/versements/auteur/{userId}/sandbox', [VersementController::class, 'sandboxPayment'])->whereNumber('userId')->name('versements.sandbox');
+    Route::post('/versements/{versement}/sandbox/actualiser', [VersementController::class, 'refreshSandbox'])->name('versements.sandbox-refresh');
     Route::post('/versements/{versement}/approuver', [VersementController::class, 'approve'])->name('versements.approve');
     Route::post('/versements/{versement}/actualiser', [VersementController::class, 'refresh'])->name('versements.refresh');
 
@@ -63,6 +68,7 @@ Route::prefix('admin')->name('admin.')
     Route::resource('langues', LangueController::class);
     Route::resource('medias', MediaController::class);
     Route::resource('regions', RegionController::class);
+    Route::resource('parcours', ParcoursCulturelController::class)->except(['show']);
     Route::resource('roles', RoleController::class);
     Route::resource('type_contenus', TypeContenuController::class);
     Route::delete('/utilisateurs/{id}/delete-photo',

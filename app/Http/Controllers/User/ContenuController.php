@@ -111,7 +111,6 @@ class ContenuController extends Controller
                 ->with(['region', 'langue', 'auteur', 'type', 'medias', 'commentaires.utilisateur'])
                 ->withCount(['likes', 'views'])
                 ->findOrFail($id);
-
             \Log::info('Contenu trouvé', [
                 'id' => $content->id_contenu,
                 'titre' => $content->titre,
@@ -127,9 +126,14 @@ class ContenuController extends Controller
             
             // Vérifier si l'utilisateur a mis en favori
             $hasFavorited = false;
+            $isRead = false;
             if ($user) {
                 $hasFavorited = \App\Models\Favori::where('id_utilisateur', $user->id_utilisateur)
                     ->where('id_contenu', $content->id_contenu)
+                    ->exists();
+                $isRead = \App\Models\View::where('id_utilisateur', $user->id_utilisateur)
+                    ->where('id_contenu', $content->id_contenu)
+                    ->where('termine', true)
                     ->exists();
             }
             $isSubscribed = false;
@@ -228,6 +232,7 @@ class ContenuController extends Controller
                 'hasPurchased' => $hasPurchased,
                 'hasLiked' => $hasLiked,
                 'hasFavorited' => $hasFavorited,
+                'isRead' => $isRead,
                 'isSubscribed' => $isSubscribed,
                 'likesCount' => $content->likes_count,
                 'viewsCount' => $content->views_count,

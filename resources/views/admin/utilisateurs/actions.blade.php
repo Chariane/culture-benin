@@ -27,7 +27,7 @@
 @push('scripts')
 <script>
 function confirmerDoubleSuppression() {
-    let msg1 = "⚠️ La suppression de cet utilisateur entraînera la suppression de :\n\n" +
+    let msg1 = "La suppression de cet utilisateur entraînera la suppression de :\n\n" +
                "• Tous ses contenus\n" +
                "• Tous ses médias\n" +
                "• Tous ses commentaires\n\n" +
@@ -37,7 +37,7 @@ function confirmerDoubleSuppression() {
         return false;
     }
 
-    let msg2 = "❗ Confirmation finale :\n\n" +
+    let msg2 = "Confirmation finale :\n\n" +
                "Êtes-vous VRAIMENT sûr de vouloir supprimer définitivement cet utilisateur ?";
     
     return confirm(msg2);

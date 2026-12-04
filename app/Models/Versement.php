@@ -15,6 +15,7 @@ class Versement extends Model
         'devise', 'methode', 'reference', 'note', 'date_versement',
         'statut', 'fedapay_payout_id', 'fedapay_statut', 'telephone_destinataire',
         'mode_fedapay', 'date_demande', 'date_traitement', 'erreur_fedapay',
+        'fedapay_transaction_id', 'periode_revenu',
     ];
 
     protected $casts = [

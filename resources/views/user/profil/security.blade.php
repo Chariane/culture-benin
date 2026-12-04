@@ -49,13 +49,13 @@
                             </div>
                             <div class="profile-field">
                                 <label for="new_password">Nouveau mot de passe <span>*</span></label>
-                                <input type="password" id="new_password" name="new_password" autocomplete="new-password" minlength="6" required aria-describedby="new-password-help new-password-error">
-                                <small class="profile-field__hint" id="new-password-help">Au moins 6 caractères.</small>
+                                <input type="password" id="new_password" name="new_password" autocomplete="new-password" minlength="10" required aria-describedby="new-password-help new-password-error">
+                                <small class="profile-field__hint" id="new-password-help">Au moins 10 caractères, avec des lettres et des chiffres.</small>
                                 @error('new_password')<small class="profile-field__error" id="new-password-error">{{ $message }}</small>@enderror
                             </div>
                             <div class="profile-field">
                                 <label for="new_password_confirmation">Confirmer le nouveau mot de passe <span>*</span></label>
-                                <input type="password" id="new_password_confirmation" name="new_password_confirmation" autocomplete="new-password" minlength="6" required>
+                                <input type="password" id="new_password_confirmation" name="new_password_confirmation" autocomplete="new-password" minlength="10" required>
                             </div>
                         </div>
                         <footer class="profile-form-footer">

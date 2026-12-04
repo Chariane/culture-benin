@@ -6,9 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Utilisateur;
 use App\Models\Role;
 use App\Models\Langue;
+use App\Services\EmailVerificationCodeService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rules;
+use Illuminate\Validation\ValidationException;
 
 class RegisteredUserController extends Controller
 {
@@ -26,13 +30,22 @@ class RegisteredUserController extends Controller
     /**
      * Traite l'inscription
      */
-    public function store(Request $request)
+    public function store(Request $request, EmailVerificationCodeService $codes)
     {
+        if (! Schema::hasTable('email_verification_codes')
+            || ! Schema::hasColumn('utilisateurs', 'email_verified_at')) {
+            return back()->withInput($request->except('password', 'password_confirmation'))->withErrors([
+                'email' => 'L’inscription est momentanément indisponible pendant la mise à jour de la vérification e-mail. Réessayez un peu plus tard.',
+            ]);
+        }
+
+        $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
+
         $request->validate([
             'nom' => 'required|string|max:255',
             'prenom' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:utilisateurs,email',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'confirmed', Rules\Password::min(10)->letters()->numbers()],
 
             // Champs optionnels
             'sexe' => 'nullable|in:Homme,Femme',
@@ -50,7 +63,13 @@ class RegisteredUserController extends Controller
             ?? Langue::where('code_langue', 'FR')->value('id_langue')
             ?? Langue::orderBy('nom_langue')->value('id_langue');
 
-        // Création de l'utilisateur
+        $ipKey = 'registration-ip:' . $request->ip();
+        if (RateLimiter::tooManyAttempts($ipKey, 5)) {
+            throw ValidationException::withMessages(['email' => 'Trop de créations de comptes depuis cette adresse. Réessayez plus tard.']);
+        }
+        RateLimiter::hit($ipKey, 3600);
+
+        // Le compte reste désactivé jusqu'à la saisie du code reçu par e-mail.
         $utilisateur = Utilisateur::create([
             'nom' => $request->nom,
             'prenom' => $request->prenom,
@@ -67,9 +86,18 @@ class RegisteredUserController extends Controller
             'date_inscription' => now(),
         ]);
 
-        // Connexion automatique
-        Auth::login($utilisateur);
+        $request->session()->put('email_verification_user_id', $utilisateur->id_utilisateur);
+        $request->session()->regenerate();
 
-        return redirect()->route('home');
+        try {
+            $codes->send($utilisateur, true);
+        } catch (\Throwable $exception) {
+            report($exception);
+            return redirect()->route('verification.code.form')
+                ->withErrors(['email' => 'Le compte est créé mais le code n’a pas pu être envoyé. Vérifiez la configuration e-mail puis demandez un nouvel envoi.']);
+        }
+
+        return redirect()->route('verification.code.form')
+            ->with('status', 'Un code de vérification vient d’être envoyé à votre adresse e-mail.');
     }
 }

@@ -22,5 +22,13 @@ class LangueSeeder extends Seeder
         Langue::firstOrCreate(['code_langue'=>'TR'], ['nom_langue'=>'Tori']);
         Langue::firstOrCreate(['code_langue'=>'NT'], ['nom_langue'=>'Natimba']);
         Langue::firstOrCreate(['code_langue'=>'BA'], ['nom_langue'=>'Baatonum']);
+        Langue::firstOrCreate(['code_langue'=>'AJA'], ['nom_langue'=>'Aja']);
+        Langue::firstOrCreate(['code_langue'=>'EE'], ['nom_langue'=>'Ewe']);
+        Langue::firstOrCreate(['code_langue'=>'TBZ'], ['nom_langue'=>'Ditammari']);
+        Langue::firstOrCreate(['code_langue'=>'FF'], ['nom_langue'=>'Fulfulde']);
+        Langue::firstOrCreate(['code_langue'=>'HA'], ['nom_langue'=>'Hausa']);
+        Langue::firstOrCreate(['code_langue'=>'MHI'], ['nom_langue'=>'Mahi']);
+        Langue::firstOrCreate(['code_langue'=>'WAM'], ['nom_langue'=>'Waama']);
+        Langue::firstOrCreate(['code_langue'=>'YOM'], ['nom_langue'=>'Yom']);
     }
 }

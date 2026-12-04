@@ -125,7 +125,9 @@ class TwoFactorController extends Controller
 
         // Connexion définitive
         session()->forget('2fa:user:id');
-        Auth::loginUsingId($user->id_utilisateur);
+        $remember = (bool) session()->pull('2fa:remember', false);
+        Auth::loginUsingId($user->id_utilisateur, $remember);
+        $request->session()->regenerate();
 
         return redirect()->route($this->dashboardRouteFor($user));
     }

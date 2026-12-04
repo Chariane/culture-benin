@@ -5,7 +5,7 @@
 @section('content')
 {{-- Hero Région --}}
 <section class="cb-page-hero">
-    <img src="{{ $heroImage?->url ?? asset('images/culture-beninoise.jpg') }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
+    <img src="{{ $region->image_couverture ? $region->image_couverture_url : ($heroImage?->url ?? $region->image_couverture_url) }}" alt="" class="cb-page-hero__bg" aria-hidden="true">
     <div class="cb-page-hero__scrim" aria-hidden="true"></div>
     <div class="cb-container">
         <nav class="flex items-center gap-2 text-xs font-medium text-white/75 mb-6" aria-label="Fil d’Ariane">
@@ -20,9 +20,14 @@
             <div class="lg:col-span-7">
                 <p class="cb-eyebrow cb-eyebrow--light">Territoire du Bénin</p>
                 <h1>{{ $region->nom_region }}</h1>
-                <p class="cb-page-hero__desc">
-                    {{ $region->description ?: 'Description de ce territoire à compléter.' }}
-                </p>
+                @if($region->description)<p class="cb-page-hero__desc">{{ $region->description }}</p>@endif
+                @if($region->chef_lieu || $region->localisation)
+                    <p class="mt-4 text-sm font-semibold text-white/85">
+                        @if($region->chef_lieu)<i class="fas fa-landmark mr-1.5 text-[#E5BA4E]" aria-hidden="true"></i>Chef-lieu : {{ $region->chef_lieu }}@endif
+                        @if($region->chef_lieu && $region->localisation)<span class="mx-2 text-white/50">·</span>@endif
+                        @if($region->localisation)<i class="fas fa-location-dot mr-1 text-[#E5BA4E]" aria-hidden="true"></i>{{ $region->localisation }}@endif
+                    </p>
+                @endif
             </div>
 
             <div class="lg:col-span-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3">
@@ -44,6 +49,9 @@
                 </div>
             </div>
         </div>
+        @if($region->image_credit && $region->image_source_url)
+            <p class="cb-region-photo-credit"><i class="fas fa-camera" aria-hidden="true"></i> {{ $region->image_description ? $region->image_description . ' · ' : '' }}<a href="{{ $region->image_source_url }}" target="_blank" rel="noopener noreferrer">{{ $region->image_credit }} <span class="sr-only">(source et licence)</span></a></p>
+        @endif
     </div>
 </section>
 
@@ -53,6 +61,17 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {{-- Colonne gauche --}}
             <div class="lg:col-span-8 space-y-12">
+                @if($region->presentation_culturelle || $region->repere_geographique)
+                <section class="cb-region-portrait" aria-labelledby="region-portrait-title">
+                    <p class="cb-eyebrow mb-2">Portrait du territoire</p>
+                    <h2 id="region-portrait-title" class="cb-serif text-3xl font-semibold mb-5">Un territoire, <em>des mémoires vivantes.</em></h2>
+                    @if($region->presentation_culturelle)<div class="cb-region-portrait__copy">{{ $region->presentation_culturelle }}</div>@endif
+                    @if($region->repere_geographique)
+                        <div class="cb-region-portrait__geography"><i class="fas fa-mountain" aria-hidden="true"></i><div><strong>Repères géographiques</strong><p>{{ $region->repere_geographique }}</p></div></div>
+                    @endif
+                </section>
+                @endif
+
                 {{-- Langues parlées --}}
                 @if($region->langues->count() > 0)
                 <div>
@@ -68,6 +87,39 @@
                     </div>
                 </div>
                 @endif
+
+                {{-- Parcours culturels : une visite organisée, au-delà du simple catalogue régional --}}
+                <section class="cb-itinerary-preview" aria-labelledby="region-itineraries-title">
+                    <div class="cb-itinerary-preview__heading">
+                        <div>
+                            <p class="cb-eyebrow mb-1">Préparer sa découverte</p>
+                            <h2 id="region-itineraries-title" class="cb-serif text-3xl font-semibold">Parcours à vivre</h2>
+                            <p>Des étapes organisées pour découvrir ce territoire à votre rythme.</p>
+                        </div>
+                        <a href="{{ route('parcours.index', ['region' => $region->id_region]) }}" class="cb-read-link">Tous les parcours <i class="fas fa-arrow-right text-xs" aria-hidden="true"></i></a>
+                    </div>
+
+                    @if($parcoursCulturels->isNotEmpty())
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            @foreach($parcoursCulturels as $parcours)
+                                <a href="{{ route('parcours.show', $parcours) }}" class="cb-itinerary-teaser group">
+                                    <span class="cb-itinerary-teaser__icon"><i class="fas fa-route" aria-hidden="true"></i></span>
+                                    <span class="cb-itinerary-teaser__copy">
+                                        <strong>{{ $parcours->titre }}</strong>
+                                        <small>{{ $parcours->etapes_count }} étapes · {{ $parcours->duree_label }}</small>
+                                        @if($parcours->accroche)<span>{{ $parcours->accroche }}</span>@endif
+                                    </span>
+                                    <i class="fas fa-arrow-right cb-itinerary-teaser__arrow" aria-hidden="true"></i>
+                                </a>
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="cb-itinerary-empty">
+                            <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
+                            <div><strong>Les parcours de {{ $region->nom_region }} se préparent.</strong><span>L’équipe éditoriale organisera bientôt les étapes et les repères utiles à la visite.</span></div>
+                        </div>
+                    @endif
+                </section>
 
                 {{-- Contenus populaires --}}
                 <div>
@@ -159,7 +211,7 @@
                                 <i class="fas fa-users text-sm"></i>
                             </div>
                             <div>
-                                <div class="text-xs uppercase tracking-wider text-[var(--cb-muted)]">Population</div>
+                                <div class="text-xs uppercase tracking-wider text-[var(--cb-muted)]">Population{{ $region->annee_population ? ' · ' . $region->annee_population : '' }}</div>
                                 <div class="font-bold text-sm">{{ number_format($region->population, 0, ',', ' ') }} habitants</div>
                             </div>
                         </div>
@@ -172,8 +224,24 @@
                             </div>
                             <div>
                                 <div class="text-xs uppercase tracking-wider text-[var(--cb-muted)]">Superficie</div>
-                                <div class="font-bold text-sm">{{ number_format($region->superficie, 0, ',', ' ') }} km²</div>
+                                <div class="font-bold text-sm">{{ number_format((float) $region->superficie, fmod((float) $region->superficie, 1.0) === 0.0 ? 0 : 2, ',', ' ') }} km²</div>
                             </div>
+                        </div>
+                    @endif
+
+                    @if($region->source_donnees)
+                        <p class="text-xs text-[var(--cb-muted)] border-t border-[var(--cb-line)] pt-3"><i class="fas fa-circle-info mr-1" aria-hidden="true"></i>Source : {{ $region->source_donnees }}</p>
+                    @endif
+
+                    @if(!is_null($region->latitude) && !is_null($region->longitude))
+                        <div class="cb-embedded-map">
+                            <div class="cb-embedded-map__heading"><i class="fas fa-map-location-dot" aria-hidden="true"></i><span>Repère sur la carte</span></div>
+                            <iframe
+                                src="https://maps.google.com/maps?q={{ urlencode($region->latitude . ',' . $region->longitude) }}&amp;output=embed"
+                                title="Carte du territoire {{ $region->nom_region }}"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                allowfullscreen></iframe>
                         </div>
                     @endif
 
@@ -189,7 +257,7 @@
 
                 @if($similarRegions->count() > 0)
                 <div class="rounded-2xl bg-[var(--cb-surface)] border border-[var(--cb-line)] p-6 shadow-[var(--cb-shadow-sm)]">
-                    <h3 class="cb-serif text-2xl font-semibold mb-4">Territoires voisins</h3>
+                    <h3 class="cb-serif text-2xl font-semibold mb-4">Territoires partageant des langues</h3>
                     <div class="space-y-3">
                         @foreach($similarRegions as $similar)
                             <a href="{{ route('regions.show', $similar) }}" class="flex items-center gap-3.5 p-2.5 rounded-xl hover:bg-[var(--cb-surface-alt)] transition group">

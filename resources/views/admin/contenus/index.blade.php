@@ -26,10 +26,10 @@
                     <th>Modérateur</th>
                     <th>Type</th>
 
-                    <!-- 🟦 Premium -->
+                    <!-- Premium -->
                     <th>Premium</th>
 
-                    <!-- 🟧 Prix -->
+                    <!-- Prix -->
                     <th>Prix</th>
 
                     <th>Statut</th>

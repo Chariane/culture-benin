@@ -4,6 +4,11 @@
         <i class="bi bi-eye" aria-hidden="true"></i>
         <span class="visually-hidden">Voir</span>
     </a>
+    <a href="{{ route('auteur.contenus.show', $contenu->id_contenu) }}#story-translations"
+       class="btn btn-success" title="Transcrire ce récit" aria-label="Transcrire ce récit">
+        <i class="bi bi-translate" aria-hidden="true"></i>
+        <span class="visually-hidden">Transcrire</span>
+    </a>
     <a href="{{ route('auteur.contenus.edit', $contenu->id_contenu) }}"
        class="btn btn-warning" title="Modifier le récit" aria-label="Modifier le récit">
         <i class="bi bi-pencil-square" aria-hidden="true"></i>

@@ -6,13 +6,26 @@ use App\Http\Controllers\Controller;
 use App\Models\Langue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules;
+use Illuminate\Support\Str;
+use App\Services\EmailVerificationCodeService;
 use PragmaRX\Google2FAQRCode\Google2FA;
 
 class ProfilController extends Controller
 {
+    /**
+     * Désactive l'ancien endpoint de suppression de compte des vues Breeze.
+     * La suppression de compte n'est pas proposée par le profil Danxomè.
+     */
+    public function denyLegacyDeletion()
+    {
+        abort(410, 'La suppression de compte depuis cette page n’est pas disponible.');
+    }
+
     public function show()
     {
         $user = Auth::user();
@@ -33,9 +46,12 @@ private function getUserPhotoUrl($user)
     return $user->photo_url;
 }
     
-    public function update(Request $request)
+    public function update(Request $request, EmailVerificationCodeService $codes)
     {
         $user = Auth::user();
+        if ($request->filled('email')) {
+            $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
+        }
         
         $validator = Validator::make($request->all(), [
             'nom' => 'required|string|max:255',
@@ -52,10 +68,33 @@ private function getUserPhotoUrl($user)
                 ->withInput();
         }
         
-        // Mettre à jour les informations de base
+        $emailChanged = strcasecmp($user->email, (string) $request->email) !== 0;
+
+        // Le changement d’adresse remet à zéro la vérification et la connexion.
         $user->update($request->only([
             'nom', 'prenom', 'email', 'sexe', 'date_naissance', 'id_langue'
         ]));
+
+        if ($emailChanged) {
+            $user->forceFill([
+                'email_verified_at' => null,
+                'remember_token' => Str::random(60),
+            ])->save();
+            Auth::logout();
+            $request->session()->put('email_verification_user_id', $user->id_utilisateur);
+            $request->session()->regenerate();
+
+            try {
+                $codes->send($user, false);
+            } catch (\Throwable $exception) {
+                report($exception);
+                return redirect()->route('verification.code.form')
+                    ->withErrors(['email' => 'La nouvelle adresse est enregistrée, mais le code n’a pas pu être envoyé. Demandez un nouvel envoi après vérification du service e-mail.']);
+            }
+
+            return redirect()->route('verification.code.form')
+                ->with('status', 'Votre nouvelle adresse doit être vérifiée avant de poursuivre.');
+        }
         
         return redirect()->route('profil.show')
             ->with('success', 'Profil mis à jour avec succès');
@@ -153,7 +192,7 @@ private function getUserPhotoUrl($user)
     {
         $validator = Validator::make($request->all(), [
             'current_password' => 'required',
-            'new_password' => 'required|min:6|confirmed',
+            'new_password' => ['required', 'confirmed', Rules\Password::min(10)->letters()->numbers()],
         ]);
         
         if ($validator->fails()) {
@@ -172,9 +211,10 @@ private function getUserPhotoUrl($user)
         }
         
         // Mettre à jour le mot de passe
-        $user->update([
+        $user->forceFill([
             'mot_de_passe' => Hash::make($request->new_password),
-        ]);
+            'remember_token' => Str::random(60),
+        ])->save();
         
         return redirect()->route('profil.security')
             ->with('success', 'Mot de passe mis à jour avec succès');

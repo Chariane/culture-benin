@@ -78,6 +78,7 @@
             @endphp
             @if($heroVideo->youtube_embed_url)
                 @php
+                    $youtubeVideoId = basename(parse_url($heroVideo->youtube_embed_url, PHP_URL_PATH) ?? '');
                     $youtubePlayerParams = http_build_query([
                         'autoplay' => 1,
                         'mute' => 1,
@@ -87,10 +88,9 @@
                         'iv_load_policy' => 3,
                         'playsinline' => 1,
                         'rel' => 0,
-                        'enablejsapi' => 1,
-                        'origin' => request()->getSchemeAndHttpHost(),
-                        'autohide' => 1,
-                        'showinfo' => 0,
+                        'loop' => 1,
+                        'playlist' => $youtubeVideoId,
+                        'modestbranding' => 1,
                     ]);
                 @endphp
                 <iframe id="home-cover-youtube" class="cb-cover__video" src="{{ $heroVideo->youtube_embed_url }}?{{ $youtubePlayerParams }}" title="{{ $heroVideo->description ?? 'Vidéo du patrimoine béninois' }}" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media" aria-hidden="true" tabindex="-1"></iframe>
@@ -547,35 +547,6 @@
         fitBackgroundPlayer();
         new ResizeObserver(fitBackgroundPlayer).observe(cover);
         window.addEventListener('resize', fitBackgroundPlayer, { passive: true });
-    }
-
-    const startBackgroundPlayer = () => {
-        if (!iframe || !window.YT?.Player) return;
-
-        new window.YT.Player(iframe, {
-            events: {
-                onReady: event => {
-                    event.target.mute();
-                    event.target.playVideo();
-                },
-                onStateChange: event => {
-                    if (event.data === window.YT.PlayerState.ENDED) {
-                        event.target.seekTo(0);
-                        event.target.playVideo();
-                    }
-                }
-            }
-        });
-    };
-
-    if (window.YT?.Player) {
-        startBackgroundPlayer();
-    } else {
-        window.onYouTubeIframeAPIReady = startBackgroundPlayer;
-        const apiScript = document.createElement('script');
-        apiScript.src = 'https://www.youtube.com/iframe_api';
-        apiScript.async = true;
-        document.head.append(apiScript);
     }
 })();
 </script>

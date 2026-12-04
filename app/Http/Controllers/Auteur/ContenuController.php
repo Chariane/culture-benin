@@ -8,6 +8,7 @@ use App\Models\Contenu;
 use App\Models\TypeContenu;
 use App\Models\Region;
 use App\Models\Langue;
+use App\Services\EditorialReviewMessenger;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Yajra\DataTables\Facades\DataTables;
@@ -67,7 +68,7 @@ class ContenuController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, EditorialReviewMessenger $messenger)
     {
         $request->validate([
             'titre' => 'required|max:255',
@@ -89,7 +90,7 @@ class ContenuController extends Controller
 
         $now = Carbon::now()->toDateString();
 
-        Contenu::create([
+        $contenu = Contenu::create([
             'titre' => $request->titre,
             'slug' => Contenu::slugForTitle($request->titre),
             'texte' => $request->texte,
@@ -106,20 +107,21 @@ class ContenuController extends Controller
             'date_validation' => null,
         ]);
 
+        $emailsSent = $messenger->notifyReviewersAboutContent($contenu);
+
         return redirect()->route('auteur.contenus.index')
-            ->with('success', 'Contenu ajouté');
+            ->with($emailsSent ? 'success' : 'warning', $emailsSent
+                ? 'Votre contenu a été transmis. Les administrateurs et modérateurs ont été avertis par notification et par courriel.'
+                : 'Votre contenu est transmis et visible dans les notifications de l’équipe, mais au moins un courriel n’a pas pu être remis.');
     }
 
     public function show(Contenu $contenu)
 {
     $this->authorizeAuteur($contenu);
 
-    // Charger les relations nécessaires
-    $contenu->load(['type', 'region', 'langue', 'commentaires']);
-
+    $contenu->load(['type', 'region', 'langue', 'commentaires.utilisateur']);
     return view('auteur.contenus.show', compact('contenu'));
 }
-
 
     public function edit(Contenu $contenu)
     {
@@ -136,7 +138,7 @@ class ContenuController extends Controller
         ]);
     }
 
-    public function update(Request $request, Contenu $contenu)
+    public function update(Request $request, Contenu $contenu, EditorialReviewMessenger $messenger)
     {
         $this->authorizeAuteur($contenu);
 
@@ -171,10 +173,15 @@ class ContenuController extends Controller
             'premium' => $request->premium,
             'prix' => $request->premium ? $request->prix : null,
             'statut' => 'En attente',
+            'id_moderateur' => null,
             'date_validation' => null,
         ]);
+        $emailsSent = $messenger->notifyReviewersAboutContent($contenu->fresh());
+
         return redirect()->route('auteur.contenus.index')
-            ->with('success', 'Contenu modifié');
+            ->with($emailsSent ? 'success' : 'warning', $emailsSent
+                ? 'Les modifications ont été soumises à une nouvelle validation. L’équipe a été avertie par notification et par courriel.'
+                : 'Les modifications sont en attente de validation et visibles dans les notifications de l’équipe, mais au moins un courriel n’a pas pu être remis.');
     }
 
     public function destroy(Contenu $contenu)

@@ -6,7 +6,9 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\Region;
 use App\Models\Contenu;
+use App\Models\ParcoursCulturel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class RegionController extends Controller
 {
@@ -16,10 +18,21 @@ class RegionController extends Controller
             ->orderBy('nom_region')
             ->paginate(12);
 
+        $parcoursCulturels = collect();
+        if (Schema::hasTable('parcours_culturels') && Schema::hasTable('etapes_parcours')) {
+            $parcoursCulturels = ParcoursCulturel::where('statut', 'publie')
+                ->with('region')
+                ->withCount('etapes')
+                ->orderByDesc('date_publication')
+                ->take(3)
+                ->get();
+        }
+
         return view('user.regions.index', [
             'regions' => $regions,
             'totalRegions' => Region::count(),
             'totalContents' => Contenu::where('statut', 'Bon')->count(),
+            'parcoursCulturels' => $parcoursCulturels,
         ]);
     }
 
@@ -53,6 +66,17 @@ class RegionController extends Controller
             ->flatMap(fn ($content) => $content->medias)
             ->first(fn ($media) => $media->category === 'image');
 
+        $parcoursCulturels = collect();
+        if (Schema::hasTable('parcours_culturels') && Schema::hasTable('etapes_parcours')) {
+            $parcoursCulturels = $region->parcoursCulturels()
+                ->where('statut', 'publie')
+                ->with('etapes')
+                ->withCount('etapes')
+                ->orderByDesc('date_publication')
+                ->take(3)
+                ->get();
+        }
+
         // Statistiques
         $publishedContents = $region->contenus->where('statut', 'Bon');
         $stats = [
@@ -67,6 +91,7 @@ class RegionController extends Controller
             'popularContents' => $popularContents,
             'recentContents' => $recentContents,
             'heroImage' => $heroImage,
+            'parcoursCulturels' => $parcoursCulturels,
             'stats' => $stats,
             'similarRegions' => $this->getSimilarRegions($region),
         ]);

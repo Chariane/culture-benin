@@ -145,7 +145,7 @@
                             </div>
                             @endif
                             <div>
-                                <div class="font-bold text-[var(--cb-ink)]">{{ $contenu->auteur->prenom }} {{ $contenu->auteur->nom }}</div>
+                                <a href="{{ route('auteurs.show', $contenu->auteur) }}" class="font-bold text-[var(--cb-ink)] hover:text-[var(--cb-clay)] hover:underline underline-offset-4">{{ $contenu->auteur->prenom }} {{ $contenu->auteur->nom }}</a>
                                 <div class="text-xs text-[var(--cb-muted)]">Auteur</div>
                             </div>
                         </div>
@@ -287,6 +287,24 @@
                     {!! $contenu->texte !!}
                 </div>
             @endif
+
+            @auth
+                @if(!$contenu->premium || $hasAccess)
+                    <div class="mb-8 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--cb-line)] bg-[var(--cb-surface)] p-4 sm:p-5">
+                        <button type="button"
+                                id="mark-read-button"
+                                data-url="{{ route('lecture.complete', $contenu->id_contenu) }}"
+                                @disabled($isRead)
+                                class="inline-flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cb-gold)] {{ $isRead ? 'cursor-default border border-[var(--cb-line)] bg-[var(--cb-surface-alt)] text-[var(--cb-muted)]' : 'bg-[var(--cb-forest)] text-white hover:brightness-110' }}">
+                            <i class="fas {{ $isRead ? 'fa-check-circle' : 'fa-book-open' }}" aria-hidden="true"></i>
+                            <span>{{ $isRead ? 'Lu' : 'Marquer comme lu' }}</span>
+                        </button>
+                        <p id="mark-read-status" class="m-0 text-sm text-[var(--cb-muted)]" aria-live="polite">
+                            {{ $isRead ? 'Ce contenu est enregistré dans votre bibliothèque.' : 'Ajoutez ce contenu à votre bilan de lecture.' }}
+                        </p>
+                    </div>
+                @endif
+            @endauth
 
             <!-- Galerie de médias organisée (Images, Vidéos, Audio) -->
             @if($contenu->medias->count() > 0 && (!$contenu->premium || $hasAccess))
@@ -562,7 +580,7 @@
                     </div>
                     @endif
                     <div>
-                        <div class="font-bold text-gray-900">{{ $contenu->auteur->prenom }} {{ $contenu->auteur->nom }}</div>
+                        <a href="{{ route('auteurs.show', $contenu->auteur) }}" class="font-bold text-gray-900 hover:text-benin-700 hover:underline underline-offset-4">{{ $contenu->auteur->prenom }} {{ $contenu->auteur->nom }}</a>
                         <div class="text-sm text-gray-600">{{ $contenu->auteur->role->nom_role ?? 'Auteur' }}</div>
                     </div>
                 </div>
@@ -1262,6 +1280,45 @@ fetch('/api/likes/check/{{ $contenu->id_contenu }}', {
     // Vérifier l'état des likes et favoris au chargement de la page
     document.addEventListener('DOMContentLoaded', function() {
         const contenuId = {{ $contenu->id_contenu }};
+
+        const markReadButton = document.getElementById('mark-read-button');
+        if (markReadButton) {
+            markReadButton.addEventListener('click', async function() {
+                if (markReadButton.disabled) return;
+
+                const label = markReadButton.querySelector('span');
+                const icon = markReadButton.querySelector('i');
+                const status = document.getElementById('mark-read-status');
+                markReadButton.disabled = true;
+                markReadButton.setAttribute('aria-busy', 'true');
+                if (label) label.textContent = 'Enregistrement…';
+
+                try {
+                    const response = await fetch(markReadButton.dataset.url, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                            'Accept': 'application/json',
+                        },
+                    });
+                    const data = await response.json();
+                    if (!response.ok) throw new Error(data.message || 'Impossible d’enregistrer cette lecture.');
+
+                    markReadButton.className = 'inline-flex min-h-11 cursor-default items-center gap-2 rounded-full border border-[var(--cb-line)] bg-[var(--cb-surface-alt)] px-5 py-2.5 text-sm font-semibold text-[var(--cb-muted)] transition';
+                    if (icon) icon.className = 'fas fa-check-circle';
+                    if (label) label.textContent = 'Lu';
+                    if (status) status.textContent = 'Ce contenu est enregistré dans votre bibliothèque.';
+                    if (typeof showNotification === 'function') showNotification(data.message, 'success');
+                } catch (error) {
+                    markReadButton.disabled = false;
+                    if (label) label.textContent = 'Marquer comme lu';
+                    if (status) status.textContent = error.message;
+                    if (typeof showNotification === 'function') showNotification(error.message, 'error');
+                } finally {
+                    markReadButton.removeAttribute('aria-busy');
+                }
+            });
+        }
 
         // Si l'utilisateur est connecté, vérifier l'état initial du like
         @if(auth()->check())

@@ -2,9 +2,7 @@
 
 @section('Content')
 
-{{-- ===========================
-    🔵 CONTENU PRINCIPAL
-=========================== --}}
+{{-- Contenu principal --}}
 <div class="card shadow-lg border-0 mb-4">
     <div class="card-header bg-primary text-white py-3">
         <h4 class="mb-0">
@@ -29,7 +27,7 @@
 
             @if($contenu->premium)
                 <span class="badge bg-primary px-3 py-2" style="font-size: 1rem;">
-                    ⭐ Premium
+                    <i class="bi bi-crown me-1" aria-hidden="true"></i>Premium
                 </span>
 
                 <p class="mt-2 mb-0">
@@ -59,9 +57,7 @@
     </div>
 </div>
 
-{{-- ===========================
-    🟢 COMMENTAIRES
-=========================== --}}
+{{-- Commentaires --}}
 <div class="card shadow-lg border-0 mb-4">
     <div class="card-header bg-success text-white py-3">
         <h4 class="mb-0">
@@ -100,10 +96,8 @@
 
 
 
-{{-- ===========================
-    🟣 MÉDIAS ASSOCIÉS
-=========================== --}}
-<h3 class="fw-bold mt-4">📸 Médias associés</h3>
+{{-- Médias associés --}}
+<h3 class="fw-bold mt-4"><i class="bi bi-images me-2" aria-hidden="true"></i>Médias associés</h3>
 
 @if($contenu->medias->count() == 0)
     <p class="text-muted">Aucun média trouvé.</p>
@@ -177,7 +171,7 @@
             {{-- PDF OU AUTRES --}}
             @else
                 <div class="pdf-box">
-                    📄 {{ strtoupper($ext) }}
+                    <i class="bi bi-file-earmark me-1" aria-hidden="true"></i>{{ strtoupper($ext) }}
                 </div>
             @endif
 

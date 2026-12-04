@@ -3,7 +3,7 @@
 @section('title', 'Mon profil — Danxomè')
 
 @section('styles')
-<link rel="stylesheet" href="{{ asset('css/profile-page.css') }}?v=20261202e">
+<link rel="stylesheet" href="{{ asset('css/profile-page.css') }}?v=20261204a">
 @endsection
 
 @section('content')
@@ -42,7 +42,6 @@
                     <span id="photo-help">JPG, PNG, GIF ou WebP · 5 Mo max.</span>
                 </form>
             </div>
-            <span class="profile-identity__ornament" aria-hidden="true">✳</span>
         </section>
 
         <div class="profile-layout">

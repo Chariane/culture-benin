@@ -43,7 +43,7 @@ $(document).ready(function() {
         columns: [
             { data: 'id_utilisateur', name: 'id_utilisateur' },
 
-            // 🟦 Colonne PHOTO (avatar ou photo uploadée)
+            // Colonne photo (avatar ou photo uploadée)
             {
                 data: 'photo',
                 name: 'photo',

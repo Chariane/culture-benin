@@ -1,0 +1,29 @@
+.cb-staff-itinerary-form .role-panel { min-width: 0; }
+.cb-staff-itinerary-form .role-panel__heading { gap: 16px; }
+.cb-staff-itinerary-form .role-panel__heading h2 { margin: 4px 0 5px; font-size: 1.25rem; }
+.cb-staff-itinerary-form .role-panel__heading p { margin: 0; }
+.cb-staff-itinerary-form .form-text { font-size: .68rem; line-height: 1.5; }
+.cb-staff-stops { display: grid; gap: 14px; }
+.cb-staff-stop { padding: clamp(15px,2.4vw,22px); border: 1px solid var(--role-line, #dedfd5); border-radius: 14px; background: var(--role-panel, #fffdf8); }
+.cb-staff-stop>header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--role-line, #dedfd5); color: var(--role-ink, #20291f); font-size: .8rem; }
+.cb-staff-stop__number { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 10px; background: #e9efe7; color: #245b40; font-weight: 800; font-size: .68rem; }
+.cb-staff-stop>header button { display: grid; width: 34px; height: 34px; margin-left: auto; place-items: center; border: 1px solid #ecd7d1; border-radius: 9px; background: #fff8f5; color: #9d4c39; cursor: pointer; }
+.cb-staff-stop>header button:hover { background: #f7e6e0; }
+.cb-staff-publish-toggle { display: flex; align-items: flex-start; gap: 12px; padding: 15px; border: 1px solid #d7e2d5; border-radius: 12px; background: #f3f7f0; cursor: pointer; }
+.cb-staff-publish-toggle input { width: 18px; height: 18px; flex: 0 0 18px; margin-top: 2px; accent-color: #245b40; }
+.cb-staff-publish-toggle strong,.cb-staff-publish-toggle small { display: block; }
+.cb-staff-publish-toggle strong { color: var(--role-ink, #20291f); font-size: .8rem; }
+.cb-staff-publish-toggle small { margin-top: 4px; color: var(--role-muted, #73796f); font-size: .68rem; line-height: 1.5; }
+.cb-journey-empty { max-width: 650px; margin: 14px auto; padding: 36px 22px; border: 1px dashed var(--role-line, #dedfd5); border-radius: 16px; background: var(--role-panel, #fffdf8); color: var(--role-muted, #73796f); text-align: center; }
+.cb-journey-empty>i { color: #b88a23; font-size: 1.6rem; }
+.cb-journey-empty h2 { margin: 12px 0 7px; color: var(--role-ink, #20291f); font: 700 1.35rem/1.2 Georgia,serif; }
+.cb-journey-empty p { max-width: 500px; margin: auto; font-size: .78rem; line-height: 1.65; }
+.cb-journey-empty .btn { text-decoration: none; }
+html.dark .cb-journey-empty { border-color: #3b4d40; background: #17241a; color: #b9c7b9; }
+html.dark .cb-journey-empty h2 { color: #e6eee4; }
+html.dark .cb-staff-stop { border-color: #3b4d40; background: #17241a; }
+html.dark .cb-staff-stop>header { border-color: #35463a; color: #e6eee4; }
+html.dark .cb-staff-stop__number { background: #29382d; color: #d4c16f; }
+html.dark .cb-staff-stop>header button { border-color: #5c3f36; background: #33251f; color: #edb2a1; }
+html.dark .cb-staff-publish-toggle { border-color: #3b4d40; background: #1b2c20; }
+@media(max-width:700px) { .cb-staff-itinerary-form .role-panel__heading { align-items:flex-start; flex-direction:column; } }

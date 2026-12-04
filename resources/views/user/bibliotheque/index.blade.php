@@ -4,482 +4,309 @@
 
 @section('styles')
 <style>
-    .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 1.5rem;
+    .reader-library {
+        --library-card: var(--cb-surface);
+        --library-soft: var(--cb-surface-alt);
+        --library-line: var(--cb-line);
+        color: var(--cb-ink);
+        font-family: var(--cb-font-sans);
     }
-
-    .activity-timeline {
-        position: relative;
-        padding-left: 2rem;
-    }
-
-    .activity-timeline::before {
-        content: '';
-        position: absolute;
-        left: 0.75rem;
-        top: 0;
-        bottom: 0;
-        width: 2px;
-        background: #e5e7eb;
-    }
-
-    .timeline-item {
-        position: relative;
-        margin-bottom: 1.5rem;
-    }
-
-    .timeline-dot {
-        position: absolute;
-        left: -1.75rem;
-        top: 0.25rem;
-        width: 1.5rem;
-        height: 1.5rem;
-        border-radius: 50%;
-        background: white;
-        border: 3px solid #f59e0b;
-        z-index: 10;
-    }
-
-    .quick-action-card {
-        transition: all 0.3s ease;
-        border: 2px solid transparent;
-    }
-
-    .quick-action-card:hover {
-        border-color: #f59e0b;
-        transform: translateY(-2px);
-    }
-
-    .progress-ring {
-        transform: rotate(-90deg);
-    }
-
-    .progress-ring-circle {
-        stroke-linecap: round;
-        transition: stroke-dashoffset 0.3s;
+    .reader-library h1,
+    .reader-library h2,
+    .reader-library h3 { color: var(--cb-ink); font-family: var(--cb-font-serif); }
+    .library-heading { padding: clamp(1.4rem, 4vw, 2.5rem); border: 1px solid var(--library-line); border-radius: 1.35rem; background: var(--library-card); box-shadow: var(--cb-shadow-sm); }
+    .library-eyebrow { color: var(--cb-clay); font-size: .7rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    html.dark .library-eyebrow { color: var(--cb-gold-bright); }
+    .library-heading h1 { margin-top: .45rem; font-size: clamp(2rem, 4vw, 3rem); line-height: 1.08; }
+    .library-heading p { max-width: 44rem; margin-top: .7rem; color: var(--cb-muted); }
+    .library-summary { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem; }
+    .library-summary span { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--library-line); border-radius: 999px; padding: .5rem .75rem; color: var(--cb-ink-soft); background: var(--cb-paper); font-size: .78rem; font-weight: 700; }
+    .library-summary i { color: var(--cb-gold); }
+    .library-section { margin-top: clamp(2.2rem, 5vw, 3.5rem); }
+    .library-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
+    .library-section-heading h2 { font-size: clamp(1.45rem, 3vw, 2rem); line-height: 1.15; }
+    .library-section-heading p { margin-top: .35rem; color: var(--cb-muted); font-size: .88rem; }
+    .library-count { flex: 0 0 auto; color: var(--cb-muted); font-size: .8rem; }
+    .library-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .library-card { min-width: 0; overflow: hidden; border: 1px solid var(--library-line); border-radius: 1rem; color: var(--cb-ink); background: var(--library-card); box-shadow: var(--cb-shadow-sm); transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .library-card:hover { transform: translateY(-3px); border-color: var(--cb-gold); box-shadow: var(--cb-shadow-md); }
+    .library-card__image { position: relative; display: grid; place-items: center; height: 180px; overflow: hidden; color: var(--cb-forest); background: var(--library-soft); }
+    .library-card__image img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+    .library-card:hover .library-card__image img { transform: scale(1.035); }
+    .library-card__image > svg { width: 2rem; height: 2rem; color: var(--cb-gold); }
+    .library-card__body { padding: 1rem; }
+    .library-card__meta { display: flex; align-items: center; justify-content: space-between; gap: .5rem; color: var(--cb-muted); font-size: .7rem; }
+    .library-card__type { color: var(--cb-clay); font-size: .65rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    html.dark .library-card__type { color: var(--cb-gold-bright); }
+    .library-card h3 { display: -webkit-box; overflow: hidden; min-height: 2.7em; margin-top: .55rem; font-size: 1.12rem; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+    .library-card__author { overflow: hidden; margin-top: .4rem; color: var(--cb-muted); font-size: .78rem; text-overflow: ellipsis; white-space: nowrap; }
+    .library-card__link { display: inline-flex; align-items: center; gap: .45rem; margin-top: .9rem; color: var(--cb-forest); font-size: .78rem; font-weight: 800; }
+    html.dark .library-card__link { color: var(--cb-gold-bright); }
+    .library-empty { grid-column: 1 / -1; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px dashed var(--cb-line-strong); border-radius: 1rem; text-align: center; background: var(--library-card); }
+    .library-empty svg { width: 2rem; height: 2rem; margin: 0 auto .8rem; color: var(--cb-gold); }
+    .library-empty h3 { font-size: 1.2rem; }
+    .library-empty p { max-width: 34rem; margin: .45rem auto 0; color: var(--cb-muted); font-size: .88rem; }
+    .library-empty a { display: inline-flex; align-items: center; gap: .45rem; margin-top: 1rem; border-radius: 999px; padding: .65rem .95rem; color: #fff; background: var(--cb-forest); font-size: .8rem; font-weight: 700; }
+    html.dark .library-empty a { color: #101813; background: var(--cb-gold-bright); }
+    .library-pagination { margin-top: 1.2rem; }
+    .library-pagination nav span,
+    .library-pagination nav a { border-color: var(--library-line) !important; color: var(--cb-ink-soft) !important; background: var(--library-card) !important; }
+    .library-pagination nav a:hover { color: var(--cb-forest) !important; background: var(--library-soft) !important; }
+    html.dark .library-pagination nav a:hover { color: var(--cb-gold-bright) !important; }
+    .library-goal-backdrop[hidden] { display: none; }
+    .library-goal-backdrop { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 1rem; background: rgba(7, 29, 21, .62); backdrop-filter: blur(5px); }
+    .library-goal-dialog { width: min(100%, 440px); padding: clamp(1.25rem, 4vw, 2rem); color: var(--cb-ink); background: var(--cb-surface); border: 1px solid var(--cb-line-strong); border-radius: 1.35rem; box-shadow: var(--cb-shadow-lg); }
+    .library-goal-dialog h2 { margin: .3rem 0 .45rem; font-size: 1.55rem; line-height: 1.2; }
+    .library-goal-dialog p { color: var(--cb-muted); font-size: .9rem; }
+    .library-goal-dialog label { display: block; margin: 1rem 0 .4rem; color: var(--cb-ink-soft); font-size: .82rem; font-weight: 700; }
+    .library-goal-dialog input { width: 100%; min-height: 46px; padding: .65rem .8rem; color: var(--cb-ink); background: var(--cb-paper); border: 1px solid var(--cb-line-strong); border-radius: .7rem; }
+    .library-goal-dialog input:focus { outline: 3px solid color-mix(in srgb, var(--cb-gold) 28%, transparent); border-color: var(--cb-gold); }
+    .library-goal-actions { display: flex; justify-content: flex-end; gap: .65rem; margin-top: 1.4rem; }
+    .library-goal-actions button { min-height: 42px; padding: .6rem 1rem; border-radius: 999px; font-size: .85rem; font-weight: 700; }
+    .library-goal-cancel { color: var(--cb-ink-soft); background: var(--cb-surface-alt); border: 1px solid var(--cb-line); }
+    .library-goal-save { color: #fff; background: var(--cb-forest); }
+    html.dark .library-goal-save { color: #101813; background: var(--cb-gold-bright); }
+    .library-goal-save:disabled { opacity: .6; cursor: wait; }
+    .library-goal-error { min-height: 1.2rem; margin-top: .65rem; color: var(--cb-clay) !important; font-size: .8rem !important; }
+    .library-goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .library-goal-card { padding: 1.2rem; border: 1px solid var(--library-line); border-radius: 1rem; background: var(--library-card); }
+    .library-goal-card__top { display: flex; align-items: start; justify-content: space-between; gap: .8rem; }
+    .library-goal-card h3 { font-size: 1rem; }
+    .library-goal-value { color: var(--cb-forest); font-size: 1.25rem; font-weight: 800; white-space: nowrap; }
+    html.dark .library-goal-value { color: var(--cb-gold-bright); }
+    .library-goal-card p { margin-top: .3rem; color: var(--cb-muted); font-size: .78rem; }
+    .library-progress { height: 7px; margin-top: 1rem; overflow: hidden; border-radius: 999px; background: var(--library-soft); }
+    .library-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cb-forest-light), var(--cb-gold)); }
+    .library-goal-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem; margin-top: 1rem; }
+    .library-habit { color: var(--cb-muted); font-size: .8rem; }
+    .library-goal-button { border: 1px solid var(--cb-line-strong); border-radius: 999px; padding: .55rem .8rem; color: var(--cb-forest); background: var(--cb-surface); font-size: .78rem; font-weight: 800; transition: background .2s ease, color .2s ease, border-color .2s ease; }
+    .library-goal-button:hover { color: #fff; background: var(--cb-forest); border-color: var(--cb-forest); }
+    html.dark .library-goal-button { color: var(--cb-gold-bright); }
+    html.dark .library-goal-button:hover { color: #101813; background: var(--cb-gold-bright); border-color: var(--cb-gold-bright); }
+    @media (max-width: 900px) { .library-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 600px) {
+        .reader-library { padding-top: 1.25rem; }
+        .library-grid, .library-goals { grid-template-columns: 1fr; }
+        .library-section-heading { align-items: start; }
+        .library-card__image { height: 200px; }
+        .library-goal-card { padding: 1rem; }
     }
 </style>
 @endsection
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- Welcome Header -->
-    <div class="mb-8">
-        <div class="flex items-center justify-between">
+<main class="reader-library mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <header class="library-heading">
+        <div class="library-eyebrow">Votre espace de lecture</div>
+        <h1>Ma bibliothèque</h1>
+        <p>Retrouvez vos lectures terminées, suivez votre rythme et choisissez la prochaine histoire à découvrir.</p>
+        <div class="library-summary" aria-label="Résumé de votre bibliothèque">
+            <span><i class="fas fa-book-open" aria-hidden="true"></i>{{ $readContents->total() }} contenu(s) terminé(s)</span>
+            <span><i class="fas fa-calendar-check" aria-hidden="true"></i>{{ $goals['current_month'] }} lecture(s) ce mois</span>
+        </div>
+    </header>
+
+    <section class="library-section" aria-labelledby="completed-readings-title">
+        <div class="library-section-heading">
             <div>
-                <h1 class="text-3xl font-display font-bold text-gray-900 mb-2">
-                    Bonjour, {{ auth()->user()->prenom }} 👋
-                </h1>
-                <p class="text-gray-600">Voici votre tableau de bord personnel</p>
+                <div class="library-eyebrow">Votre parcours</div>
+                <h2 id="completed-readings-title">Contenus déjà lus</h2>
+                <p>Les récits que vous avez terminés sont conservés ici.</p>
             </div>
-            <div class="text-sm text-gray-500">
-                {{ now()->format('l d F Y') }}
-            </div>
-        </div>
-    </div>
-
-    <!-- Stats Overview -->
-    <div class="stats-grid mb-8">
-        <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl p-6 text-white">
-            <div class="flex items-center justify-between">
-                <div>
-                    <div class="text-3xl font-bold mb-2">{{ $stats['total_views'] ?? 0 }}</div>
-                    <div class="text-blue-100">Contenus lus</div>
-                </div>
-                <svg class="w-12 h-12 text-blue-200 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                </svg>
-            </div>
+            <span class="library-count">{{ $readContents->total() }} résultat(s)</span>
         </div>
 
-        <div class="bg-gradient-to-r from-cultural-500 to-cultural-600 rounded-xl p-6 text-white">
-            <div class="flex items-center justify-between">
-                <div>
-                    <div class="text-3xl font-bold mb-2">{{ $stats['total_likes'] ?? 0 }}</div>
-                    <div class="text-cultural-100">Likes donnés</div>
-                </div>
-                <svg class="w-12 h-12 text-cultural-200 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905a3.61 3.61 0 01-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
-                </svg>
-            </div>
-        </div>
-
-        <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-xl p-6 text-white">
-            <div class="flex items-center justify-between">
-                <div>
-                    <div class="text-3xl font-bold mb-2">{{ $stats['total_comments'] ?? 0 }}</div>
-                    <div class="text-green-100">Commentaires</div>
-                </div>
-                <svg class="w-12 h-12 text-green-200 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
-                </svg>
-            </div>
-        </div>
-
-        <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl p-6 text-white">
-            <div class="flex items-center justify-between">
-                <div>
-                    <div class="text-3xl font-bold mb-2">{{ $stats['total_favorites'] ?? 0 }}</div>
-                    <div class="text-purple-100">Favoris</div>
-                </div>
-                <svg class="w-12 h-12 text-purple-200 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 3.75A1.75 1.75 0 004.25 5.5v15l7.75-4.5 7.75 4.5v-15A1.75 1.75 0 0018 3.75H6z"/>
-                </svg>
-            </div>
-        </div>
-    </div>
-
-    <div class="lg:grid lg:grid-cols-3 lg:gap-8">
-        <!-- Left Column -->
-        <div class="lg:col-span-2">
-            <!-- Quick Actions -->
-            <div class="mb-8">
-                <h2 class="text-xl font-semibold text-gray-900 mb-6">Accès rapide</h2>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <a href="{{ route('contenus.index') }}" class="quick-action-card bg-white rounded-xl shadow-soft p-6 text-center">
-                        <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-blue-100 flex items-center justify-center">
-                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                            </svg>
+        <div class="library-grid">
+            @forelse($readContents as $reading)
+                @php($content = $reading->contenu)
+                @php($cover = $content->medias->firstWhere('category', 'image'))
+                <article class="library-card">
+                    <a href="{{ route('contenus.show', $content) }}" aria-label="Relire {{ $content->titre }}">
+                        <div class="library-card__image">
+                            @if($cover)
+                                <img src="{{ $cover->url }}" alt="Illustration de {{ $content->titre }}" loading="lazy">
+                            @else
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 4.75A2.75 2.75 0 017.75 2H20v17H7.75A2.75 2.75 0 005 21.75v-17zM5 18.5A2.5 2.5 0 017.5 16H20M9 6h7M9 9h7"/></svg>
+                            @endif
                         </div>
-                        <div class="font-medium text-gray-900">Explorer</div>
-                    </a>
-
-                    <a href="{{ route('bibliotheque.index') }}" class="quick-action-card bg-white rounded-xl shadow-soft p-6 text-center">
-                        <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-cultural-100 flex items-center justify-center">
-                            <svg class="w-6 h-6 text-cultural-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
-                            </svg>
-                        </div>
-                        <div class="font-medium text-gray-900">Bibliothèque</div>
-                    </a>
-
-                    <a href="{{ route('historique.index') }}" class="quick-action-card bg-white rounded-xl shadow-soft p-6 text-center">
-                        <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-green-100 flex items-center justify-center">
-                            <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                            </svg>
-                        </div>
-                        <div class="font-medium text-gray-900">Historique</div>
-                    </a>
-
-                    <a href="{{ route('profil.show') }}" class="quick-action-card bg-white rounded-xl shadow-soft p-6 text-center">
-                        <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-purple-100 flex items-center justify-center">
-                            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                            </svg>
-                        </div>
-                        <div class="font-medium text-gray-900">Profil</div>
-                    </a>
-                </div>
-            </div>
-
-            <!-- Recent Activity -->
-            <div class="mb-8">
-                <div class="flex items-center justify-between mb-6">
-                    <h2 class="text-xl font-semibold text-gray-900">Activité récente</h2>
-                    <a href="{{ route('historique.index') }}" class="text-cultural-600 hover:text-cultural-700 text-sm font-medium">
-                        Voir tout
-                    </a>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-soft p-6">
-                    <div class="activity-timeline">
-                        @forelse($recentActivities as $activity)
-                        <div class="timeline-item">
-                            <div class="timeline-dot"></div>
-                            <div class="bg-gray-50 rounded-lg p-4">
-                                <div class="flex items-start justify-between">
-                                    <div class="flex items-center">
-                                        <div class="p-2 rounded-lg mr-3
-                                            {{ $activity->type == 'view' ? 'bg-blue-100' :
-                                               ($activity->type == 'like' ? 'bg-red-100' :
-                                               ($activity->type == 'comment' ? 'bg-green-100' : 'bg-purple-100')) }}">
-                                            @if($activity->type == 'view')
-                                            <svg class="w-5 h-5 {{ $activity->type == 'view' ? 'text-blue-600' :
-                                                ($activity->type == 'like' ? 'text-red-600' :
-                                                ($activity->type == 'comment' ? 'text-green-600' : 'text-purple-600')) }}"
-                                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                            </svg>
-                                            @elseif($activity->type == 'like')
-                                            <svg class="w-5 h-5 {{ $activity->type == 'view' ? 'text-blue-600' :
-                                                ($activity->type == 'like' ? 'text-red-600' :
-                                                ($activity->type == 'comment' ? 'text-green-600' : 'text-purple-600')) }}"
-                                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905a3.61 3.61 0 01-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/>
-                                            </svg>
-                                            @elseif($activity->type == 'comment')
-                                            <svg class="w-5 h-5 {{ $activity->type == 'view' ? 'text-blue-600' :
-                                                ($activity->type == 'like' ? 'text-red-600' :
-                                                ($activity->type == 'comment' ? 'text-green-600' : 'text-purple-600')) }}"
-                                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z"/>
-                                            </svg>
-                                            @endif
-                                        </div>
-                                        <div>
-                                            <div class="font-medium text-gray-900">
-                                                @if($activity->type == 'view')
-                                                Vous avez lu "{{ $activity->contenu->titre ?? 'un contenu' }}"
-                                                @elseif($activity->type == 'like')
-                                                Vous avez aimé "{{ $activity->contenu->titre ?? 'un contenu' }}"
-                                                @elseif($activity->type == 'comment')
-                                                Vous avez commenté "{{ $activity->contenu->titre ?? 'un contenu' }}"
-                                                @endif
-                                            </div>
-                                            <div class="text-sm text-gray-500">{{ $activity->date->diffForHumans() }}</div>
-                                        </div>
-                                    </div>
-                                    @if($activity->contenu)
-                                    <a href="{{ route('contenus.show', $activity->contenu) }}"
-                                       class="text-cultural-600 hover:text-cultural-700 text-sm font-medium">
-                                        Voir
-                                    </a>
-                                    @endif
-                                </div>
+                        <div class="library-card__body">
+                            <div class="library-card__meta">
+                                <span class="library-card__type">{{ $content->type->nom_contenu ?? 'Contenu' }}</span>
+                                <span>{{ optional($reading->derniere_lecture)->format('d/m/Y') }}</span>
                             </div>
+                            <h3>{{ $content->titre }}</h3>
+                            <div class="library-card__author">{{ $content->auteur?->prenom }} {{ $content->auteur?->nom }}</div>
+                            <span class="library-card__link">Relire <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                         </div>
-                        @empty
-                        <div class="text-center py-8">
-                            <p class="text-gray-500">Aucune activité récente</p>
-                        </div>
-                        @endforelse
-                    </div>
+                    </a>
+                </article>
+            @empty
+                <div class="library-empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 4.75A2.75 2.75 0 017.75 2H20v17H7.75A2.75 2.75 0 005 21.75v-17zM5 18.5A2.5 2.5 0 017.5 16H20M9 6h7M9 9h7"/></svg>
+                    <h3>Votre bibliothèque commence ici</h3>
+                    <p>Quand vous aurez terminé un récit, il apparaîtra dans cette liste pour que vous puissiez le retrouver facilement.</p>
+                    <a href="{{ route('contenus.index') }}">Explorer les récits <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
                 </div>
-            </div>
-
-            <!-- Continue Reading -->
-            @if($continueReading->count() > 0)
-            <div class="mb-8">
-                <h2 class="text-xl font-semibold text-gray-900 mb-6">Continuer votre lecture</h2>
-                <div class="bg-white rounded-xl shadow-soft overflow-hidden">
-                    <div class="divide-y divide-gray-200">
-                        @foreach($continueReading as $reading)
-                        <div class="p-6 hover:bg-gray-50 transition-colors">
-                            <div class="flex items-start">
-                                <div class="flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden mr-4">
-                                    @if($reading->contenu->medias->first())
-                                    <img src="{{ $reading->contenu->medias->first()->url }}"
-                                         alt="{{ $reading->contenu->titre }}"
-                                         class="w-full h-full object-cover">
-                                    @else
-                                    <div class="w-full h-full bg-gradient-to-r from-cultural-100 to-cultural-200 flex items-center justify-center">
-                                        <span class="text-cultural-800 font-display text-lg">{{ substr($reading->contenu->titre, 0, 1) }}</span>
-                                    </div>
-                                    @endif
-                                </div>
-                                <div class="flex-grow">
-                                    <div class="flex items-start justify-between">
-                                        <div>
-                                            <h3 class="font-semibold text-gray-900 mb-1">
-                                                <a href="{{ route('contenus.show', $reading->contenu) }}" class="hover:text-cultural-600">
-                                                    {{ $reading->contenu->titre }}
-                                                </a>
-                                            </h3>
-                                            <div class="text-sm text-gray-500">
-                                                {{ $reading->contenu->type->nom_contenu ?? 'Contenu' }}
-                                            </div>
-                                        </div>
-                                        <div class="text-right">
-                                            <div class="text-sm font-medium text-cultural-600 mb-1">{{ $reading->progression ?? 0 }}%</div>
-                                            <div class="text-xs text-gray-500">Progression</div>
-                                        </div>
-                                    </div>
-
-                                    <div class="mt-4">
-                                        <div class="w-full bg-gray-200 rounded-full h-2">
-                                            <div class="bg-cultural-500 h-2 rounded-full" style="width: {{ $reading->progression ?? 0 }}%"></div>
-                                        </div>
-                                    </div>
-
-                                    <div class="flex items-center justify-between mt-4">
-                                        <div class="text-sm text-gray-500">
-                                            Dernière lecture : {{ $reading->derniere_lecture->diffForHumans() }}
-                                        </div>
-                                        <a href="{{ route('lecture.read', $reading->contenu) }}"
-                                           class="px-4 py-2 bg-cultural-500 text-white rounded-lg hover:bg-cultural-600 transition-colors text-sm font-medium">
-                                            Continuer
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-            @endif
+            @endforelse
         </div>
+        @if($readContents->hasPages())
+            <div class="library-pagination">{{ $readContents->links() }}</div>
+        @endif
+    </section>
 
-        <!-- Right Column -->
-        <div class="lg:col-span-1">
-            <!-- Reading Goals -->
-            <div class="bg-white rounded-xl shadow-soft p-6 mb-8">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">Objectifs de lecture</h3>
-
-                <div class="space-y-6">
+    <section class="library-section" aria-labelledby="reading-review-title">
+        <div class="library-section-heading">
+            <div>
+                <div class="library-eyebrow">Votre régularité</div>
+                <h2 id="reading-review-title">Bilan de lecture</h2>
+                <p>Un repère simple pour installer vos habitudes, à votre rythme.</p>
+            </div>
+        </div>
+        <div class="library-goals">
+            <article class="library-goal-card">
+                <div class="library-goal-card__top">
                     <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="text-sm font-medium text-gray-700">Contenus ce mois</div>
-                            <div class="text-sm text-gray-500">{{ $goals['current_month'] }}/{{ $goals['monthly_goal'] }}</div>
-                        </div>
-                        <div class="w-full bg-gray-200 rounded-full h-2">
-                            <div class="bg-cultural-500 h-2 rounded-full"
-                                 style="width: {{ min(100, ($goals['current_month'] / $goals['monthly_goal']) * 100) }}%"></div>
-                        </div>
+                        <h3>Ce mois-ci</h3>
+                        <p>Votre objectif mensuel de lecture</p>
                     </div>
-
+                    <div class="library-goal-value">{{ $goals['current_month'] }} / {{ $goals['monthly_goal'] }}</div>
+                </div>
+                <div class="library-progress" role="progressbar" aria-label="Progression de l’objectif mensuel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $goals['monthly_progress'] }}"><span style="width: {{ $goals['monthly_progress'] }}%"></span></div>
+                <div class="library-goal-controls">
+                    <span class="library-habit">{{ $goals['monthly_progress'] }} % de l’objectif atteint</span>
+                    <button type="button" class="library-goal-button" data-open-reading-goals>Définir mon rythme</button>
+                </div>
+            </article>
+            <article class="library-goal-card">
+                <div class="library-goal-card__top">
                     <div>
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="text-sm font-medium text-gray-700">Lectures cette semaine</div>
-                            <div class="text-sm text-gray-500">{{ $goals['current_week'] }}/{{ $goals['weekly_goal'] }}</div>
-                        </div>
-                        <div class="w-full bg-gray-200 rounded-full h-2">
-                            <div class="bg-blue-500 h-2 rounded-full"
-                                 style="width: {{ min(100, ($goals['current_week'] / $goals['weekly_goal']) * 100) }}%"></div>
-                        </div>
+                        <h3>Cette semaine</h3>
+                        <p>Votre objectif hebdomadaire de lecture</p>
                     </div>
+                    <div class="library-goal-value">{{ $goals['current_week'] }} / {{ $goals['weekly_goal'] }}</div>
                 </div>
-
-                <button onclick="setReadingGoals()"
-                        class="w-full mt-6 px-4 py-2 border border-cultural-500 text-cultural-500 rounded-lg hover:bg-cultural-50 transition-colors text-sm font-medium">
-                    Définir des objectifs
-                </button>
-            </div>
-
-            <!-- Recommendations -->
-            <div class="bg-white rounded-xl shadow-soft p-6 mb-8">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">Recommandations</h3>
-
-                <div class="space-y-4">
-                    @foreach($recommendations as $content)
-                    <a href="{{ route('contenus.show', $content) }}" class="block group">
-                        <div class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors">
-                            <div class="flex-shrink-0 w-12 h-12 rounded-lg overflow-hidden">
-                                @if($content->medias->first())
-                                <img src="{{ $content->medias->first()->url }}"
-                                     alt="{{ $content->titre }}"
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform">
-                                @else
-                                <div class="w-full h-full bg-gradient-to-r from-cultural-100 to-cultural-200 flex items-center justify-center">
-                                    <span class="text-cultural-800 font-display text-lg">{{ substr($content->titre, 0, 1) }}</span>
-                                </div>
-                                @endif
-                            </div>
-                            <div class="flex-grow">
-                                <div class="font-medium text-gray-900 group-hover:text-cultural-600 line-clamp-2">{{ $content->titre }}</div>
-                                <div class="text-sm text-gray-500">{{ $content->type->nom_contenu ?? 'Contenu' }}</div>
-                            </div>
-                        </div>
-                    </a>
-                    @endforeach
+                <div class="library-progress" role="progressbar" aria-label="Progression de l’objectif hebdomadaire" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $goals['weekly_progress'] }}"><span style="width: {{ $goals['weekly_progress'] }}%"></span></div>
+                <div class="library-goal-controls">
+                    <span class="library-habit">{{ $goals['weekly_progress'] }} % de l’objectif atteint</span>
+                    <button type="button" class="library-goal-button" data-open-reading-goals>Modifier mes habitudes</button>
                 </div>
-
-                <a href="{{ route('contenus.index') }}"
-                   class="block w-full text-center mt-4 px-4 py-2 text-cultural-600 hover:text-cultural-700 text-sm font-medium">
-                    Voir plus de recommandations
-                </a>
-            </div>
-
-            <!-- Notifications -->
-            <div class="bg-white rounded-xl shadow-soft p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-semibold text-gray-900">Notifications</h3>
-                    <a href="{{ route('notifications.index') }}" class="text-cultural-600 hover:text-cultural-700 text-sm font-medium">
-                        Voir tout
-                    </a>
-                </div>
-
-                <div class="space-y-3">
-                    @foreach($notifications as $notification)
-                    <div class="p-3 rounded-lg {{ !$notification->est_lue ? 'bg-blue-50' : 'bg-gray-50' }}">
-                        <div class="flex items-start">
-                            <div class="flex-shrink-0 mr-3">
-                                <div class="w-8 h-8 rounded-full {{ $notification->type_notification == 'content' ? 'bg-blue-100' : 'bg-green-100' }} flex items-center justify-center">
-                                    @if($notification->type_notification == 'content')
-                                    <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                    </svg>
-                                    @else
-                                    <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                                    </svg>
-                                    @endif
-                                </div>
-                            </div>
-                            <div class="flex-grow">
-                                <div class="text-sm font-medium text-gray-900">{{ $notification->titre }}</div>
-                                <div class="text-xs text-gray-500 mt-1">{{ $notification->date_creation->diffForHumans() }}</div>
-                            </div>
-                        </div>
-                    </div>
-                    @endforeach
-
-                    @if($notifications->isEmpty())
-                    <div class="text-center py-4">
-                        <p class="text-gray-500 text-sm">Aucune notification</p>
-                    </div>
-                    @endif
-                </div>
-            </div>
+            </article>
         </div>
-    </div>
+    </section>
+
+    <section class="library-section" aria-labelledby="suggestions-title">
+        <div class="library-section-heading">
+            <div>
+                <div class="library-eyebrow">Pour la suite</div>
+                <h2 id="suggestions-title">À découvrir</h2>
+                <p>Des contenus publiés que vous n’avez pas encore lus.</p>
+            </div>
+            <a href="{{ route('contenus.index') }}" class="library-goal-button">Tout le journal <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="library-grid">
+            @forelse($suggestions as $content)
+                @php($cover = $content->medias->firstWhere('category', 'image'))
+                <article class="library-card">
+                    <a href="{{ route('contenus.show', $content) }}" aria-label="Découvrir {{ $content->titre }}">
+                        <div class="library-card__image">
+                            @if($cover)
+                                <img src="{{ $cover->url }}" alt="Illustration de {{ $content->titre }}" loading="lazy">
+                            @else
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 4.75A2.75 2.75 0 017.75 2H20v17H7.75A2.75 2.75 0 005 21.75v-17zM5 18.5A2.5 2.5 0 017.5 16H20M9 6h7M9 9h7"/></svg>
+                            @endif
+                        </div>
+                        <div class="library-card__body">
+                            <div class="library-card__meta"><span class="library-card__type">{{ $content->type->nom_contenu ?? 'Contenu' }}</span>@if($content->premium)<span>Premium</span>@endif</div>
+                            <h3>{{ $content->titre }}</h3>
+                            <div class="library-card__author">{{ $content->auteur?->prenom }} {{ $content->auteur?->nom }}</div>
+                            <span class="library-card__link">Découvrir <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </div>
+                    </a>
+                </article>
+            @empty
+                <div class="library-empty">
+                    <h3>Vous avez tout exploré pour le moment</h3>
+                    <p>De nouveaux récits viendront enrichir votre bibliothèque. Revenez bientôt ou parcourez les archives.</p>
+                    <a href="{{ route('contenus.index') }}">Parcourir le journal <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </div>
+            @endforelse
+        </div>
+    </section>
+</main>
+
+<div class="library-goal-backdrop" data-reading-goals-modal hidden>
+    <section class="library-goal-dialog" role="dialog" aria-modal="true" aria-labelledby="reading-goals-title" aria-describedby="reading-goals-description">
+        <div class="library-eyebrow">Votre rythme de lecture</div>
+        <h2 id="reading-goals-title">Définir vos habitudes</h2>
+        <p id="reading-goals-description">Choisissez un objectif réaliste pour le mois et la semaine.</p>
+        <form data-reading-goals-form>
+            <label for="monthly-reading-goal">Lectures par mois</label>
+            <input id="monthly-reading-goal" name="monthly_goal" type="number" min="1" max="200" required value="{{ $goals['monthly_goal'] }}">
+            <label for="weekly-reading-goal">Lectures par semaine</label>
+            <input id="weekly-reading-goal" name="weekly_goal" type="number" min="1" max="100" required value="{{ $goals['weekly_goal'] }}">
+            <p class="library-goal-error" data-goal-error role="alert" aria-live="polite"></p>
+            <div class="library-goal-actions">
+                <button class="library-goal-cancel" type="button" data-close-reading-goals>Annuler</button>
+                <button class="library-goal-save" type="submit" data-save-reading-goals>Enregistrer</button>
+            </div>
+        </form>
+    </section>
 </div>
 
 @push('scripts')
 <script>
-    // Set reading goals
-    function setReadingGoals() {
-        const monthlyGoal = prompt('Objectif mensuel (nombre de contenus) :', '{{ $goals["monthly_goal"] }}');
-        const weeklyGoal = prompt('Objectif hebdomadaire (nombre de lectures) :', '{{ $goals["weekly_goal"] }}');
+    (() => {
+        const modal = document.querySelector('[data-reading-goals-modal]');
+        const form = document.querySelector('[data-reading-goals-form]');
+        if (!modal || !form) return;
 
-        if (monthlyGoal && weeklyGoal) {
-            fetch('{{ route("bibliotheque.goals.update") }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({
-                    monthly_goal: parseInt(monthlyGoal),
-                    weekly_goal: parseInt(weeklyGoal)
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.message) {
-                    window.location.reload();
-                }
-            });
-        }
-    }
-
-    // Mark notification as read
-    function markNotificationAsRead(notificationId) {
-        fetch(`/api/notifications/${notificationId}/read`, {
-            method: 'PUT',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+        const error = modal.querySelector('[data-goal-error]');
+        const saveButton = modal.querySelector('[data-save-reading-goals]');
+        let lastFocused = null;
+        const closeModal = () => {
+            modal.hidden = true;
+            document.body.classList.remove('overflow-hidden');
+            lastFocused?.focus();
+        };
+        document.querySelectorAll('[data-open-reading-goals]').forEach(button => button.addEventListener('click', () => {
+            lastFocused = button;
+            error.textContent = '';
+            modal.hidden = false;
+            document.body.classList.add('overflow-hidden');
+            form.elements.monthly_goal.focus();
+        }));
+        modal.querySelector('[data-close-reading-goals]').addEventListener('click', closeModal);
+        modal.addEventListener('click', event => { if (event.target === modal) closeModal(); });
+        document.addEventListener('keydown', event => { if (event.key === 'Escape' && !modal.hidden) closeModal(); });
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            error.textContent = '';
+            saveButton.disabled = true;
+            saveButton.textContent = 'Enregistrement…';
+            try {
+                const response = await fetch('{{ route("bibliotheque.goals.update") }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        monthly_goal: Number(form.elements.monthly_goal.value),
+                        weekly_goal: Number(form.elements.weekly_goal.value)
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(Object.values(data.errors || {}).flat()[0] || data.message || 'Impossible d’enregistrer ces objectifs.');
+                window.location.reload();
+            } catch (exception) {
+                error.textContent = exception.message || 'Une erreur est survenue. Réessayez.';
+            } finally {
+                saveButton.disabled = false;
+                saveButton.textContent = 'Enregistrer';
             }
         });
-    }
-
-    // Initialize charts
-    document.addEventListener('DOMContentLoaded', function() {
-        // You can add Chart.js here for visualizations
-        console.log('Dashboard loaded');
-
-        // Mark notifications as read when viewed
-        document.querySelectorAll('.bg-blue-50').forEach(notification => {
-            // This would require notification IDs in the HTML
-        });
-    });
+    })();
 </script>
 @endpush
 @endsection

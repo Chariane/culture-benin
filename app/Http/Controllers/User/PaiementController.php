@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use FedaPay\Webhook;
 
 class PaiementController extends Controller
 {
@@ -103,7 +105,7 @@ class PaiementController extends Controller
             // Données pour la transaction
             $transactionData = [
                 'description' => 'Achat contenu: ' . $contenu->titre,
-                'amount' => intval($contenu->prix), // En centimes
+                'amount' => (int) round((float) $contenu->prix), // Montant entier en XOF.
                 'currency' => ['iso' => 'XOF'],
                 'callback_url' => $callbackUrl,
                 'customer' => [
@@ -136,8 +138,6 @@ class PaiementController extends Controller
               ->post($apiUrl . '/transactions', $transactionData);
             
             $status = $response->status();
-            $body = $response->body();
-            
             Log::info('Réponse FedaPay reçue', ['status' => $status]);
             
             if (!$response->successful()) {
@@ -174,50 +174,8 @@ class PaiementController extends Controller
             
             $token = $tokenJson['token'];
             
-            // 3. TESTER DIFFÉRENTES URLS (SOLUTION 4)
-            // Basé sur les tests cURL, sandbox-process.fedapay.com fonctionne (200 OK)
-            $urlsToTry = [
-                'sandbox-process' => 'https://sandbox-process.fedapay.com/' . $token,
-                'sandbox-checkout' => 'https://sandbox-checkout.fedapay.com/' . $token,
-                // 'sandbox-pay' => 'https://sandbox-pay.fedapay.com/' . $token, // N'existe pas
-            ];
-            
-            $checkoutUrl = null;
-            $workingUrlType = null;
-            
-            // Tester chaque URL
-            foreach ($urlsToTry as $type => $url) {
-                try {
-                    Log::info("Test de l'URL: {$type} - {$url}");
-                    
-                    // Test HEAD request rapide
-                    $testResponse = Http::timeout(5)->head($url);
-                    
-                    $statusCode = $testResponse->status();
-                    Log::info("Statut HTTP pour {$type}: {$statusCode}");
-                    
-                    if ($statusCode === 200) {
-                        $checkoutUrl = $url;
-                        $workingUrlType = $type;
-                        Log::info("URL {$type} fonctionne: {$url}");
-                        break;
-                    }
-                } catch (\Exception $e) {
-                    Log::warning("URL {$type} échoue: " . $e->getMessage());
-                }
-            }
-            
-            // Si aucune URL ne fonctionne, utiliser sandbox-process.fedapay.com (qui marche selon les tests)
-            if (!$checkoutUrl) {
-                $checkoutUrl = 'https://sandbox-process.fedapay.com/' . $token;
-                $workingUrlType = 'sandbox-process-fallback';
-                Log::warning("Aucune URL valide trouvée, utilisation de sandbox-process.fedapay.com");
-            }
-            
-            Log::info('URL de checkout sélectionnée', [
-                'type' => $workingUrlType,
-                'transaction_id' => $transactionId,
-            ]);
+            // Utiliser le domaine propre à l'environnement configuré (sandbox/live).
+            $checkoutUrl = $tokenJson['url'] ?? (rtrim($config['checkout_url'], '/') . '/' . $token);
             
             // 4. Créer l'enregistrement du paiement
             // 4. Créer ou mettre à jour l'enregistrement du paiement
@@ -235,18 +193,14 @@ class PaiementController extends Controller
                     'metadata' => json_encode([
                         'contenu_titre' => $contenu->titre,
                         'transaction_id' => $transactionId,
-                        'checkout_url' => $checkoutUrl,
-                        'token' => $token,
-                        'working_url_type' => $workingUrlType,
+                        'fedapay_currency_id' => $transaction['currency_id'] ?? data_get($transaction, 'currency.id'),
                         'created_at' => now()->toDateTimeString(),
-                        'feda_transaction' => $transaction,
                     ])
                 ]
             );
             
             Log::info('Transaction créée avec succès', [
                 'transaction_id' => $transactionId,
-                'url_type' => $workingUrlType,
             ]);
             
             // 5. Retourner la réponse
@@ -259,7 +213,6 @@ class PaiementController extends Controller
                     'checkout_url' => $checkoutUrl,
                     'transaction_id' => $transactionId,
                     'message' => 'Transaction créée avec succès',
-                    'url_type' => $workingUrlType
                 ]);
             }
             
@@ -328,7 +281,7 @@ class PaiementController extends Controller
             // Données transaction simplifiées
             $transactionData = [
                 'description' => 'Achat: ' . $contenu->titre,
-                'amount' => intval($contenu->prix * 100), // En centimes
+                'amount' => (int) round((float) $contenu->prix), // XOF n'utilise pas de sous-unité dans l'API FedaPay.
                 'currency' => ['iso' => 'XOF'],
                 'callback_url' => $callbackUrl,
                 'customer' => [
@@ -364,8 +317,7 @@ class PaiementController extends Controller
             
             $token = $tokenResponse->json()['token'];
             
-            // UTILISER sandbox-process.fedapay.com qui fonctionne (200 OK)
-            $checkoutUrl = 'https://sandbox-process.fedapay.com/' . $token;
+            $checkoutUrl = $tokenResponse->json('url') ?? (rtrim($config['checkout_url'], '/') . '/' . $token);
             
             Log::info('Paiement direct - URL utilisée', [
                 'transaction_id' => $transactionId
@@ -385,9 +337,8 @@ class PaiementController extends Controller
                     'methode_paiement' => 'fedapay',
                     'statut' => 'pending',
                     'metadata' => json_encode([
-                        'checkout_url' => $checkoutUrl,
-                        'token' => $token,
-                        'url_type' => 'sandbox-process-direct'
+                        'fedapay_currency_id' => $transaction['currency_id'] ?? data_get($transaction, 'currency.id'),
+                        'created_at' => now()->toDateTimeString(),
                     ])
                 ]
             );
@@ -407,33 +358,18 @@ class PaiementController extends Controller
     // Callback après paiement - VERSION SIMPLIFIÉE ET FONCTIONNELLE
 public function callback(Request $request)
 {
-    Log::info('Callback FedaPay reçu', [
-        'method' => $request->method(),
-        'all_params' => $request->all(),
-        'query_params' => $request->query(),
-        'url' => $request->fullUrl(),
-    ]);
-
     try {
-        // Récupérer l'ID de transaction selon la méthode
-        if ($request->method() === 'GET') {
-            // Pour les redirections GET (après paiement)
-            $transactionId = $request->query('id') ?? $request->query('transaction_id');
-        } else {
-            // Pour les requêtes POST (webhook)
-            $transactionId = $request->input('id') ?? 
-                            $request->input('transaction_id') ?? 
-                            $request->input('data.id');
-        }
+        $transactionId = $request->query('id') ?? $request->query('transaction_id');
 
-        Log::info('Transaction ID extrait', [
-            'method' => $request->method(),
-            'transaction_id' => $transactionId,
-        ]);
-
-        if (!$transactionId) {
-            Log::error('Transaction ID manquant', $request->all());
+        if (! is_scalar($transactionId) || ! preg_match('/^[A-Za-z0-9_-]{1,80}$/D', (string) $transactionId)) {
             return redirect()->route('home')->with('error', 'Transaction ID manquant');
+        }
+        $transactionId = (string) $transactionId;
+
+        // Ne jamais utiliser ce callback comme proxy d'interrogation de l'API fournisseur.
+        $paiement = Paiement::where('id_transaction', $transactionId)->first();
+        if (! $paiement) {
+            return redirect()->route('home')->with('error', 'Paiement introuvable.');
         }
 
         // Configuration FedaPay
@@ -453,13 +389,10 @@ public function callback(Request $request)
         $response = Http::withHeaders([
             'Authorization' => 'Bearer ' . $secretKey,
             'Accept' => 'application/json',
-        ])->get($apiUrl . '/transactions/' . $transactionId);
+        ])->get($apiUrl . '/transactions/' . rawurlencode($transactionId));
 
         if (!$response->successful()) {
-            Log::error('Erreur vérification FedaPay', [
-                'status' => $response->status(),
-                'body' => $response->body(),
-            ]);
+            Log::error('Échec de vérification FedaPay', ['status' => $response->status()]);
             throw new \Exception('Impossible de vérifier le statut du paiement');
         }
 
@@ -478,27 +411,9 @@ public function callback(Request $request)
             throw new \Exception('Statut de transaction non trouvé');
         }
 
-        // Trouver le paiement correspondant
-        $paiement = Paiement::where('id_transaction', $transactionId)->first();
-
-        if (!$paiement) {
-            // Chercher aussi par metadata
-            $paiements = Paiement::whereIn('statut', ['pending', 'success', 'failed'])->get();
-            foreach ($paiements as $pendingPayment) {
-                $metadata = json_decode($pendingPayment->metadata, true) ?? [];
-                if (isset($metadata['transaction_id']) && $metadata['transaction_id'] == $transactionId) {
-                    $paiement = $pendingPayment;
-                    break;
-                }
-                if (isset($metadata['feda_transaction']['id']) && $metadata['feda_transaction']['id'] == $transactionId) {
-                    $paiement = $pendingPayment;
-                    break;
-                }
-            }
-
-            if (!$paiement) {
-                throw new \Exception('Paiement non trouvé pour transaction: ' . $transactionId);
-            }
+        if (! $this->transactionMatchesPayment($transaction, $paiement)) {
+            Log::warning('Données de transaction FedaPay incohérentes', ['payment_id' => $paiement->id_paiement]);
+            abort(400, 'Les informations du paiement ne correspondent pas à la commande.');
         }
 
         Log::info('Paiement trouvé', [
@@ -530,7 +445,6 @@ public function callback(Request $request)
                     [
                         'callback_received_at' => now()->toDateTimeString(),
                         'transaction_status' => $status,
-                        'full_transaction_data' => $transaction,
                         'duplicate_payment' => true,
                     ]
                 )),
@@ -571,9 +485,7 @@ public function callback(Request $request)
                 [
                     'callback_received_at' => now()->toDateTimeString(),
                     'transaction_status' => $status,
-                    'full_transaction_data' => $transaction,
                     'callback_method' => $request->method(),
-                    'callback_data' => $request->all(),
                 ]
             )),
         ]);
@@ -597,13 +509,10 @@ public function callback(Request $request)
         }
 
     } catch (\Exception $e) {
-        Log::error('Erreur callback FedaPay: ' . $e->getMessage(), [
-            'trace' => $e->getTraceAsString(),
-            'request' => $request->all(),
-        ]);
+        Log::error('Erreur callback FedaPay: ' . $e->getMessage());
 
         return redirect()->route('contenus.index')
-            ->with('error', 'Erreur lors du traitement du paiement: ' . $e->getMessage());
+            ->with('error', 'Le paiement n’a pas pu être confirmé. Consultez votre historique dans quelques instants.');
     }
 }
         
@@ -620,6 +529,10 @@ public function callback(Request $request)
             $paiement = Paiement::where('id_transaction', $transactionId)
                 ->where('id_lecteur', $user->id_utilisateur)
                 ->firstOrFail();
+
+            if (! preg_match('/^[A-Za-z0-9_-]{1,80}$/D', (string) $transactionId)) {
+                abort(404);
+            }
             
             // Vérifier si le paiement est déjà success
             if ($paiement->statut === 'success') {
@@ -638,14 +551,15 @@ public function callback(Request $request)
                 $response = Http::withHeaders([
                     'Authorization' => 'Bearer ' . $secretKey,
                     'Accept' => 'application/json',
-                ])->get($apiUrl . '/transactions/' . $transactionId);
+                ])->get($apiUrl . '/transactions/' . rawurlencode((string) $transactionId));
                 
                 if ($response->successful()) {
-                    $transaction = $response->json();
+                    $responseData = $response->json();
+                    $transaction = $responseData['v1/transaction'] ?? $responseData;
                     $status = $transaction['status'] ?? null;
                     
                     // Mettre à jour le statut
-                    if ($status === 'approved') {
+                    if ($status === 'approved' && $this->transactionMatchesPayment($transaction, $paiement)) {
                         // Vérifier s'il existe déjà un paiement success
                         $existingSuccess = Paiement::where('id_contenu', $paiement->id_contenu)
                             ->where('id_lecteur', $user->id_utilisateur)
@@ -675,63 +589,123 @@ public function callback(Request $request)
             }
         }
     
-    // Webhook pour les notifications FedaPay (optionnel)
+    // Webhook signé, puis transaction revalidée par l'API FedaPay.
     public function webhook(Request $request)
     {
-        Log::info('Webhook FedaPay reçu (mode développement)', $request->all());
-        
-        // En développement, on accepte tout sans vérification
-        if (app()->environment('local', 'development')) {
-            $payload = $request->all();
-            
-            if (isset($payload['data']['id'])) {
-                $transactionId = $payload['data']['id'];
-                $eventType = $payload['type'] ?? 'unknown';
-                
-                Log::info('Événement webhook FedaPay', [
-                    'transaction_id' => $transactionId,
-                    'event_type' => $eventType,
-                ]);
-                
-                // Traiter l'événement selon le type
-                if ($eventType === 'transaction.approved') {
-                    $paiement = Paiement::where('id_transaction', $transactionId)->first();
-                    if ($paiement && $paiement->statut !== 'success') {
-                        // Vérifier s'il existe déjà un paiement success
-                        $existingSuccess = Paiement::where('id_contenu', $paiement->id_contenu)
-                            ->where('id_lecteur', $paiement->id_lecteur)
-                            ->where('statut', 'success')
-                            ->where('id_paiement', '!=', $paiement->id_paiement)
-                            ->exists();
-                        
-                        if ($existingSuccess) {
-                            $paiement->update(['statut' => 'failed']);
-                            Log::info('Paiement en doublon rejeté via webhook', [
-                                'paiement_id' => $paiement->id_paiement,
-                            ]);
-                        } else {
-                            $paiement->update([
-                                'statut' => 'success',
-                                'date_paiement' => now(),
-                                'metadata' => json_encode(array_merge(
-                                    json_decode($paiement->metadata, true),
-                                    [
-                                        'webhook_received_at' => now()->toDateTimeString(),
-                                        'webhook_event' => $payload,
-                                    ]
-                                )),
-                            ]);
-                            Log::info('Paiement mis à jour via webhook', [
-                                'paiement_id' => $paiement->id_paiement,
-                                'transaction_id' => $transactionId,
-                            ]);
-                        }
-                    }
-                }
-            }
+        $environment = config('fedapay.environment', 'sandbox');
+        $endpointSecret = config("fedapay.{$environment}.webhook_secret");
+        $signature = $request->header('X-FEDAPAY-SIGNATURE');
+        if (! $endpointSecret || ! $signature) {
+            return response()->json(['message' => 'Webhook non configuré ou signature absente.'], 401);
         }
-        
-        return response()->json(['status' => 'received']);
+
+        try {
+            Webhook::constructEvent($request->getContent(), $signature, $endpointSecret);
+        } catch (\Throwable $exception) {
+            Log::warning('Signature ou contenu du webhook FedaPay invalide.');
+            return response()->json(['message' => 'Signature invalide.'], 400);
+        }
+
+        $payload = json_decode($request->getContent(), true) ?? [];
+        $eventName = $payload['name'] ?? $payload['type'] ?? '';
+        $data = $payload['data'] ?? [];
+        $object = $data['object'] ?? $data;
+        $transactionId = $object['id'] ?? $data['id'] ?? $payload['object_id'] ?? null;
+
+        if (! is_scalar($transactionId) || ! in_array($eventName, ['transaction.approved', 'transaction.declined', 'transaction.canceled'], true)) {
+            return response()->json(['received' => true]);
+        }
+
+        $paiement = Paiement::where('id_transaction', (string) $transactionId)->first();
+        if (! $paiement) {
+            return response()->json(['message' => 'Paiement inconnu.'], 404);
+        }
+
+        try {
+            $transaction = $this->fetchFedaPayTransaction((string) $transactionId);
+        } catch (\Throwable $exception) {
+            Log::warning('Impossible de confirmer le webhook auprès de FedaPay.', ['payment_id' => $paiement->id_paiement]);
+            return response()->json(['message' => 'Vérification fournisseur temporairement indisponible.'], 503);
+        }
+
+        if (! $this->transactionMatchesPayment($transaction, $paiement)) {
+            Log::warning('Montant ou devise du webhook incohérent.', ['payment_id' => $paiement->id_paiement]);
+            return response()->json(['message' => 'Transaction incohérente.'], 400);
+        }
+
+        if ($eventName === 'transaction.approved' && ($transaction['status'] ?? null) === 'approved') {
+            DB::transaction(function () use ($paiement) {
+                $lockedPayment = Paiement::whereKey($paiement->id_paiement)->lockForUpdate()->first();
+                if (! $lockedPayment || $lockedPayment->statut === 'success') {
+                    return;
+                }
+
+                $alreadyPurchased = Paiement::where('id_contenu', $lockedPayment->id_contenu)
+                    ->where('id_lecteur', $lockedPayment->id_lecteur)
+                    ->where('statut', 'success')
+                    ->where('id_paiement', '!=', $lockedPayment->id_paiement)
+                    ->exists();
+
+                if (! $alreadyPurchased) {
+                    $lockedPayment->update([
+                        'statut' => 'success',
+                        'date_paiement' => now(),
+                    ]);
+                }
+            });
+        } elseif (in_array($eventName, ['transaction.declined', 'transaction.canceled'], true)
+            && in_array($transaction['status'] ?? null, ['declined', 'canceled', 'failed'], true)) {
+            Paiement::whereKey($paiement->id_paiement)->where('statut', 'pending')->update(['statut' => 'failed']);
+        }
+
+        return response()->json(['received' => true]);
+    }
+
+    private function fetchFedaPayTransaction(string $transactionId): array
+    {
+        $environment = config('fedapay.environment', 'sandbox');
+        $provider = config("fedapay.{$environment}");
+        $secretKey = $provider['secret_key'] ?? null;
+        if (! $secretKey) {
+            throw new \RuntimeException('Clé API FedaPay absente.');
+        }
+
+        $apiUrl = $provider['api_url'] ?? ($environment === 'live'
+            ? 'https://api.fedapay.com/v1'
+            : 'https://sandbox-api.fedapay.com/v1');
+        $response = Http::withToken($secretKey)->acceptJson()->timeout(15)
+            ->get(rtrim($apiUrl, '/') . '/transactions/' . rawurlencode($transactionId));
+
+        if (! $response->successful()) {
+            throw new \RuntimeException('FedaPay n’a pas confirmé la transaction.');
+        }
+
+        $data = $response->json();
+        return $data['v1/transaction'] ?? $data;
+    }
+
+    private function transactionMatchesPayment(array $transaction, Paiement $paiement): bool
+    {
+        if ((int) ($transaction['amount'] ?? -1) !== (int) round((float) $paiement->montant)) {
+            return false;
+        }
+
+        $currency = data_get($transaction, 'currency.iso', $transaction['currency'] ?? null);
+        if (is_string($currency) && $currency !== '') {
+            return strtoupper($currency) === 'XOF';
+        }
+
+        // FedaPay's transaction API may return currency_id without expanding
+        // the currency object. The transaction was created by this app with
+        // XOF; compare the opaque ID when we recorded it at creation time.
+        $currencyId = $transaction['currency_id'] ?? data_get($transaction, 'currency.id');
+        if ($currencyId === null) {
+            return false;
+        }
+
+        $expectedCurrencyId = data_get($paiement->metadata, 'fedapay_currency_id');
+        return $expectedCurrencyId === null
+            || hash_equals((string) $expectedCurrencyId, (string) $currencyId);
     }
     
     private function fedapayFailureMessage(HttpResponse $response, string $action): string

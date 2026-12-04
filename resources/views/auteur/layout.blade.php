@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
     <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261120">
     <link rel="stylesheet" href="{{ asset('css/author-interface.css') }}?v=20261203-finances">
+    <link rel="stylesheet" href="{{ asset('css/itinerary-management.css') }}?v=20261204-author">
     <link rel="stylesheet" href="{{ asset('css/role-theme-overrides.css') }}?v=20261203a">
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -37,6 +38,7 @@
             request()->routeIs('auteur.revenus') => 'Ventes et revenus',
             request()->routeIs('auteur.profil.*') => 'Mon profil auteur',
             request()->routeIs('auteur.contenus.*') => 'Mes récits',
+            request()->routeIs('auteur.parcours.*') => 'Mes parcours',
             request()->routeIs('auteur.medias.*') => 'Médiathèque',
             default => 'Espace auteur',
         };
@@ -59,6 +61,7 @@
             <a href="{{ route('auteur.dashboard') }}" class="{{ request()->routeIs('auteur.dashboard') ? 'active' : '' }}"><i class="bi bi-grid-1x2"></i><span>Vue d’ensemble</span></a>
             <a href="{{ route('auteur.profil.edit') }}" class="{{ request()->routeIs('auteur.profil.*') ? 'active' : '' }}"><i class="bi bi-person-badge"></i><span>Mon profil auteur</span></a>
             <a href="{{ route('auteur.contenus.index') }}" class="{{ request()->routeIs('auteur.contenus.*') ? 'active' : '' }}"><i class="bi bi-journal-richtext"></i><span>Mes récits</span></a>
+            <a href="{{ route('auteur.parcours.index') }}" class="{{ request()->routeIs('auteur.parcours.*') ? 'active' : '' }}"><i class="bi bi-signpost-split"></i><span>Mes parcours</span></a>
             <a href="{{ route('auteur.revenus') }}" class="{{ request()->routeIs('auteur.revenus') ? 'active' : '' }}"><i class="bi bi-cash-stack"></i><span>Ventes et revenus</span></a>
             <a href="{{ route('auteur.medias.index') }}" class="{{ request()->routeIs('auteur.medias.*') ? 'active' : '' }}"><i class="bi bi-images"></i><span>Médiathèque</span></a>
         </nav>

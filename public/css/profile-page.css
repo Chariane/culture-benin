@@ -45,7 +45,6 @@
 .profile-photo-form { display: flex; flex-direction: column; align-items: center; margin-top: 9px; }
 .profile-photo-form input { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 .profile-photo-form span { color: #aebfae; font-size: .55rem; }
-.profile-identity__ornament { position: absolute; top: 18px; right: 26px; color: rgba(249,235,198,.14); font: 130px/1 var(--cb-font-serif); pointer-events: none; }
 
 .profile-stat-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 13px; margin: 16px 0 27px; }
 .profile-stat-card { position: relative; display: grid; grid-template-columns: 42px minmax(0,1fr); align-items: center; column-gap: 12px; min-height: 92px; padding: 15px; border: 1px solid var(--profile-line); border-radius: 15px; background: var(--profile-surface); box-shadow: var(--cb-shadow-sm); }

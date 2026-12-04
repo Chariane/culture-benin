@@ -60,11 +60,17 @@ class HomeController extends Controller
             ->limit(3)
             ->get();
 
-        $heroVideo = Media::videos()
+        $heroVideos = Media::videos()
             ->whereHas('contenu', fn ($query) => $query->where('statut', 'Bon'))
             ->with(['contenu.medias'])
             ->orderByDesc('id_media')
-            ->first();
+            ->limit(24)
+            ->get();
+
+        // Prefer a native video file: it fills the hero cleanly without YouTube
+        // player chrome or embedded side bars. Keep YouTube as a fallback.
+        $heroVideo = $heroVideos->first(fn ($media) => !$media->youtube_embed_url)
+            ?? $heroVideos->first();
 
         // Statistiques
         $stats = [

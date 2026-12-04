@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Contenu;
 use App\Models\DecisionModeration;
+use App\Services\EditorialReviewMessenger;
 use Illuminate\Support\Facades\Schema;
 use Yajra\DataTables\Facades\DataTables;
 use Carbon\Carbon;
@@ -92,7 +93,7 @@ class ContenuController extends Controller
     /**
      * Change statut (Bon / Médiocre) — action AJAX
      */
-    public function changeStatut(Request $request, Contenu $contenu)
+    public function changeStatut(Request $request, Contenu $contenu, EditorialReviewMessenger $messenger)
     {
         $request->validate([
             'statut' => 'required|in:Bon,Médiocre',
@@ -105,6 +106,11 @@ class ContenuController extends Controller
         $contenu->id_moderateur = Auth::id();
         $contenu->date_validation = now();
         $contenu->save();
+
+        $authorEmailSent = true;
+        if ($ancienStatut === 'En attente' && in_array($statut, ['Bon', 'Médiocre'], true) && $contenu->id_auteur) {
+            $authorEmailSent = $messenger->notifyContentDecision($contenu->fresh());
+        }
 
         if (Schema::hasTable('decisions_moderation')) {
             DecisionModeration::create([
@@ -127,7 +133,7 @@ class ContenuController extends Controller
 
         $response = [
             'success' => true,
-            'message' => "Contenu mis à jour en '{$statut}'.",
+            'message' => "Contenu mis à jour en '{$statut}'." . (! $authorEmailSent ? ' Notification créée, mais le courriel de l’auteur n’a pas pu être remis.' : ''),
             'stats' => [
                 'en_attente' => $en_attente,
                 'valides' => $valides,

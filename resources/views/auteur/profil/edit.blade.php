@@ -32,6 +32,26 @@
             <div class="author-bio-form__meta"><small id="telephone-contact-help"><i class="bi bi-eye me-1"></i>Ce numéro sera affiché sur votre profil public seulement si vous le renseignez.</small></div>
             @error('telephone_contact')<div class="author-bio-form__error">{{ $message }}</div>@enderror
 
+            <fieldset class="mt-4">
+                <legend class="form-label">Langues de contribution</legend>
+                <p class="small text-muted">Indiquez les langues dans lesquelles vous pouvez transmettre vos récits. Elles seront visibles sur votre profil public.</p>
+                @unless($languageTableReady)
+                    <div class="alert alert-warning">Cette option sera activée après l’application de la migration des langues de contribution.</div>
+                @endunless
+                <div class="row g-2">
+                    @foreach($languesDisponibles as $langue)
+                        <div class="col-6 col-md-4">
+                            <label class="d-flex align-items-center gap-2 border rounded-3 p-2 h-100">
+                                <input type="checkbox" name="langues[]" value="{{ $langue->id_langue }}" @checked(in_array((int) $langue->id_langue, old('langues', $languesSelectionnees)))>
+                                <span>{{ $langue->nom_langue }}</span>
+                            </label>
+                        </div>
+                    @endforeach
+                </div>
+                @error('langues')<div class="author-bio-form__error">{{ $message }}</div>@enderror
+                @error('langues.*')<div class="author-bio-form__error">{{ $message }}</div>@enderror
+            </fieldset>
+
             <div class="author-bio-form__footer">
                 <p><i class="bi bi-info-circle"></i> Vous pouvez modifier ces informations à tout moment.</p>
                 <button type="submit" class="btn role-button role-button--author"><i class="bi bi-check2"></i> Enregistrer mon profil</button>

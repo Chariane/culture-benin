@@ -11,5 +11,11 @@ class Langue extends Model
     protected $keyType = 'int';
 
     protected $fillable = ['nom_langue', 'code_langue', 'description'];
+
+    public function auteursContributeurs()
+    {
+        return $this->belongsToMany(Utilisateur::class, 'auteur_langues', 'id_langue', 'id_utilisateur')
+            ->withTimestamps();
+    }
 }
 

@@ -1,4 +1,5 @@
-.env
+.env*
+!.env.example
 .git
 vendor
 node_modules
@@ -8,3 +9,5 @@ storage/framework/views/*
 public/build
 public/hot
 tests
+storage/logs/*
+storage/framework/testing/*

@@ -169,7 +169,7 @@ use Carbon\Carbon;
 
             {{-- Derniers contenus --}}
             <div class="card shadow-sm mb-3 p-3">
-                <h5 class="fw-bold">📌 Derniers contenus</h5>
+                <h5 class="fw-bold"><i class="bi bi-journal-text me-2" aria-hidden="true"></i>Derniers contenus</h5>
                 <div class="table-responsive">
                     <table class="table table-striped mb-0">
                         <thead class="table-dark">
@@ -198,7 +198,7 @@ use Carbon\Carbon;
 
             {{-- Derniers commentaires --}}
             <div class="card shadow-sm mb-3 p-3">
-                <h5 class="fw-bold">💬 Derniers commentaires</h5>
+                <h5 class="fw-bold"><i class="bi bi-chat-left-text me-2" aria-hidden="true"></i>Derniers commentaires</h5>
                 <div class="table-responsive">
                     <table class="table table-hover mb-0">
                         <thead class="table-dark">
@@ -231,7 +231,7 @@ use Carbon\Carbon;
 
             {{-- Derniers médias --}}
             <div class="card shadow-sm mb-3 p-3">
-                <h5 class="fw-bold">🖼️ Derniers médias</h5>
+                <h5 class="fw-bold"><i class="bi bi-images me-2" aria-hidden="true"></i>Derniers médias</h5>
                 <div class="table-responsive">
                     <table class="table table-striped mb-0">
                         <thead class="table-dark">
@@ -264,7 +264,7 @@ use Carbon\Carbon;
 
             {{-- Derniers utilisateurs --}}
             <div class="card shadow-sm mb-3 p-3">
-                <h5 class="fw-bold">👥 Derniers utilisateurs</h5>
+                <h5 class="fw-bold"><i class="bi bi-people me-2" aria-hidden="true"></i>Derniers utilisateurs</h5>
                 <ul class="list-group list-group-flush">
                     @forelse($lastUtilisateurs as $u)
                         <li class="list-group-item d-flex justify-content-between align-items-center">

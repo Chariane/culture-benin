@@ -14,10 +14,12 @@ use App\Http\Controllers\User\RechercheController;
 use App\Http\Controllers\User\HistoriqueController;
 use App\Http\Controllers\User\BibliothequeController;
 use App\Http\Controllers\User\RegionController;
+use App\Http\Controllers\User\ParcoursCulturelController;
 use App\Http\Controllers\User\AuteurController;
 use App\Http\Controllers\User\AvisController;
 use App\Http\Controllers\User\ShowcaseController;
 use App\Http\Controllers\User\AuthorApplicationController as UserAuthorApplicationController;
+use App\Http\Controllers\Admin\VersementController;
 
 
 // Routes publiques
@@ -28,6 +30,8 @@ Route::get('/edition/auteur/{slug}', [ShowcaseController::class, 'auteur'])->nam
 Route::get('/regions', [RegionController::class, 'index'])->name('regions.index');
 Route::get('/regions/{region}', [RegionController::class, 'show'])->name('regions.show');
 Route::get('/regions/{region}/contents', [RegionController::class, 'contents'])->name('regions.contents');
+Route::get('/parcours', [ParcoursCulturelController::class, 'index'])->name('parcours.index');
+Route::get('/parcours/{parcour}', [ParcoursCulturelController::class, 'show'])->name('parcours.show');
 Route::get('/auteurs', [AuteurController::class, 'index'])->name('auteurs.index');
 Route::get('/auteurs/{auteur}', [AuteurController::class, 'show'])->name('auteurs.show');
 Route::get('/contenus', [ContenuController::class, 'index'])->name('contenus.index');
@@ -36,11 +40,12 @@ Route::post('/contenus/{contenu}/partage', [ContenuController::class, 'share'])-
 Route::get('/contenus/{contenu}', [ContenuController::class, 'show'])->name('contenus.show');
 
 // Callback FedaPay (accessible sans auth - FedaPay appelle cette URL)
-Route::match(['get', 'post'], '/paiement/callback', [PaiementController::class, 'callback'])->name('paiement.callback');
+Route::get('/paiement/callback', [PaiementController::class, 'callback'])->name('paiement.callback');
+Route::get('/fedapay/sandbox/versement/callback', [VersementController::class, 'sandboxCallback'])->middleware('throttle:30,1')->name('admin.versements.sandbox-callback');
 Route::post('/paiement/webhook', [PaiementController::class, 'webhook'])->name('paiement.webhook');
 
 // Routes protégées
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified', 'account.active'])->group(function () {
     // Dashboard
     Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard');
 
@@ -62,10 +67,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profil', [ProfilController::class, 'show'])->name('profil.show');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
     Route::get('/profil/security', [ProfilController::class, 'security'])->name('profil.security');
-    Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
-    Route::post('/profil/security/2fa', [ProfilController::class, 'beginTwoFactorSetup'])->name('profil.2fa.enable');
-    Route::post('/profil/security/2fa/confirm', [ProfilController::class, 'confirmTwoFactorSetup'])->name('profil.2fa.confirm');
-    Route::post('/profil/security/2fa/disable', [ProfilController::class, 'disableTwoFactor'])->name('profil.2fa.disable');
+    Route::put('/profil/password', [ProfilController::class, 'updatePassword'])->middleware('throttle:5,1')->name('profil.password');
+    Route::post('/profil/security/2fa', [ProfilController::class, 'beginTwoFactorSetup'])->middleware('throttle:5,1')->name('profil.2fa.enable');
+    Route::post('/profil/security/2fa/confirm', [ProfilController::class, 'confirmTwoFactorSetup'])->middleware('throttle:5,1')->name('profil.2fa.confirm');
+    Route::post('/profil/security/2fa/disable', [ProfilController::class, 'disableTwoFactor'])->middleware('throttle:5,1')->name('profil.2fa.disable');
     Route::get('/profil/activity', [ProfilController::class, 'activity'])->name('profil.activity');
     Route::get('/profil/notifications', [ProfilController::class, 'notifications'])->name('profil.notifications');
     Route::post('/profil/photo', [ProfilController::class, 'uploadPhoto'])->name('profil.photo');
@@ -93,6 +98,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/paiement/contenu/{id}', [PaiementController::class, 'showPaymentPage'])->name('paiement.page');
     Route::get('/paiement/direct/{id}', [PaiementController::class, 'directPayment'])->name('paiement.direct');
     Route::post('/paiement/process', [PaiementController::class, 'purchase'])->name('paiement.purchase');
+    Route::get('/paiement/verifier/{transactionId}', [PaiementController::class, 'verifyPayment'])
+        ->where('transactionId', '[A-Za-z0-9_-]+')->middleware('throttle:30,1')->name('paiement.verify');
     Route::get('/paiement/historique', [PaiementController::class, 'purchaseHistory'])->name('paiement.history');
     Route::get('/paiement/recu/{paiement}', [PaiementController::class, 'receipt'])->name('paiement.receipt');
 
@@ -105,7 +112,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Routes API pour les fonctionnalités AJAX
-Route::middleware('auth')->prefix('api')->group(function () {
+Route::middleware(['auth', 'verified', 'account.active'])->prefix('api')->group(function () {
     Route::post('/historique/clear', [HistoriqueController::class, 'clearHistory']);
     Route::get('/notifications/unread', [NotificationController::class, 'unread']);
     Route::get('/notifications/unread-count', [NotificationController::class, 'unreadCount']);

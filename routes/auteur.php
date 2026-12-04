@@ -5,11 +5,14 @@ use App\Http\Controllers\Auteur\DashboardController;
 use App\Http\Controllers\Auteur\ContenuController;
 use App\Http\Controllers\Auteur\MediaController;
 use App\Http\Controllers\Auteur\ProfilController;
+use App\Http\Controllers\Auteur\ParcoursController;
 use App\Http\Controllers\User\VersementController as UserVersementController;
 
 Route::prefix('auteur')->name('auteur.')
 ->middleware([
     \Illuminate\Auth\Middleware\Authenticate::class,
+    'verified',
+    'account.active',
     \App\Http\Middleware\IsAuteur::class
 ])->group(function ()  {
 
@@ -21,8 +24,10 @@ Route::prefix('auteur')->name('auteur.')
 
         // AJAX DataTable
         Route::get('/contenus/datatable', [ContenuController::class, 'datatable'])->name('contenus.datatable');
-
         // CRUD
         Route::resource('contenus', ContenuController::class);
         Route::resource('medias', MediaController::class);
+
+        // Parcours culturels proposés par l’auteur (soumis à validation éditoriale).
+        Route::resource('parcours', ParcoursController::class)->except('show');
     });

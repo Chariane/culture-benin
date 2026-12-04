@@ -8,6 +8,7 @@ use App\Models\Region;
 use App\Models\Langue;
 use App\Models\Utilisateur;
 use App\Models\TypeContenu;
+use App\Services\EditorialReviewMessenger;
 use Illuminate\Http\Request;
 use Yajra\DataTables\Facades\DataTables;
 
@@ -97,8 +98,9 @@ class ContenuController extends Controller
         ]);
     }
 
-    public function update(Request $request, Contenu $contenu)
+public function update(Request $request, Contenu $contenu, EditorialReviewMessenger $messenger)
 {
+    $ancienStatut = $contenu->statut;
     $rules = [
         'titre'            => 'required|string|max:255',
         'texte'            => 'required|string',
@@ -144,8 +146,15 @@ class ContenuController extends Controller
 
     $contenu->update($validated);
 
+    $authorEmailSent = true;
+    if ($ancienStatut === 'En attente' && in_array($contenu->statut, ['Bon', 'Médiocre'], true) && $contenu->id_auteur) {
+        $authorEmailSent = $messenger->notifyContentDecision($contenu->fresh());
+    }
+
     return redirect()->route('admin.contenus.index')
-        ->with('success', 'Contenu mis à jour avec succès.');
+        ->with($authorEmailSent ? 'success' : 'warning', $authorEmailSent
+            ? 'Contenu mis à jour avec succès.'
+            : 'Contenu mis à jour et notification créée, mais le courriel de l’auteur n’a pas pu être remis.');
 }
 
     public function destroy(Contenu $contenu)

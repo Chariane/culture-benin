@@ -77,7 +77,7 @@ class DashboardController extends Controller
             $ventesPremium->each(fn ($sale) => $sale->part_auteur = round((float) $sale->montant * $percentage / 100, 2));
         }
         $totalVerse = $hasPayoutTable
-            ? (float) Versement::where('id_destinataire', $user->id_utilisateur)->where('role_destinataire', 'Auteur')->sum('montant')
+            ? (float) Versement::where('id_destinataire', $user->id_utilisateur)->where('role_destinataire', 'Auteur')->where('statut', 'sent')->sum('montant')
             : 0;
         $finance = [
             'ventes' => (clone $salesQuery)->count(),

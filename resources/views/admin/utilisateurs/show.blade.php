@@ -13,7 +13,7 @@
 
         <div class="card-body">
 
-            <!-- 🟦 Photo de profil -->
+            <!-- Photo de profil -->
             <div class="text-center mb-4">
 
                 @php

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="{{ asset('css/culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/admin-culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/author-applications.css') }}?v=20261203a">
+    <link rel="stylesheet" href="{{ asset('css/itinerary-management.css') }}?v=20261203a">
     <link rel="stylesheet" href="{{ asset('css/form-design-culture.css') }}">
     <link rel="stylesheet" href="{{ asset('css/visual-system.css') }}?v=20261120">
     <link rel="stylesheet" href="{{ asset('css/platform-mobile.css') }}?v=20261120">
@@ -43,6 +44,7 @@
             ['label' => 'Ventes et versements', 'route' => 'admin.versements.index', 'active' => 'admin.versements.*', 'icon' => 'bi-cash-coin'],
             ['group' => 'Patrimoine'],
             ['label' => 'Régions', 'route' => 'admin.regions.index', 'active' => 'admin.regions.*', 'icon' => 'bi-geo-alt'],
+            ['label' => 'Parcours culturels', 'route' => 'admin.parcours.index', 'active' => 'admin.parcours.*', 'icon' => 'bi-signpost-split'],
             ['label' => 'Langues', 'route' => 'admin.langues.index', 'active' => 'admin.langues.*', 'icon' => 'bi-translate'],
             ['label' => 'Parlers', 'route' => 'admin.parlers.index', 'active' => 'admin.parlers.*', 'icon' => 'bi-chat-dots'],
             ['label' => 'Proverbes', 'route' => 'admin.proverbes.index', 'active' => 'admin.proverbes.*', 'icon' => 'bi-chat-quote'],

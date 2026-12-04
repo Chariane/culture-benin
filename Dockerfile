@@ -37,13 +37,13 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
 # Installer les dépendances JS et compiler avec Vite
-RUN npm install && npm run build
+RUN npm ci && npm run build
 
 # Ajuster les permissions
 RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache
 RUN chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
-# Exposer le port 80 (standard Railway pour Apache)
+# Render injects PORT at runtime; the entrypoint configures Apache to use it.
 EXPOSE 80
 
 # Configurer le script de démarrage

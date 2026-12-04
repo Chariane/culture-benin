@@ -152,6 +152,95 @@ body.auth-page :focus-visible {
     outline-offset: 3px;
 }
 
+/* E-mail verification actions: a clear primary action and a quiet secondary one. */
+body.auth-page .auth-main form .auth-verification-primary {
+    display: flex;
+    min-height: 54px;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 10px 18px 10px 24px;
+    border: 1px solid #0d2e22 !important;
+    border-radius: 14px !important;
+    background: linear-gradient(115deg, #0d2e22, #174c36) !important;
+    color: #fff !important;
+    font-size: .95rem;
+    font-weight: 700;
+    letter-spacing: .005em;
+    box-shadow: 0 9px 20px rgba(13, 46, 34, .16);
+}
+body.auth-page .auth-main form .auth-verification-primary i {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(232, 190, 76, .18);
+    color: #f0c75b;
+    font-size: .78rem;
+    transition: transform .18s ease;
+}
+body.auth-page .auth-main form .auth-verification-primary:hover {
+    border-color: #236b48 !important;
+    background: linear-gradient(115deg, #174c36, #236b48) !important;
+    box-shadow: 0 13px 26px rgba(13, 46, 34, .22);
+    transform: translateY(-2px);
+}
+body.auth-page .auth-main form .auth-verification-primary:hover i { transform: translateX(3px); }
+
+body.auth-page .auth-main form.auth-verification-resend-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 14px;
+}
+body.auth-page .auth-main form .auth-verification-resend {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 8px 16px;
+    border: 1px solid var(--auth-line) !important;
+    border-radius: 999px !important;
+    background: var(--auth-panel) !important;
+    color: var(--auth-action) !important;
+    font-size: .85rem;
+    font-weight: 700;
+    box-shadow: 0 3px 9px rgba(20, 35, 26, .04) !important;
+}
+body.auth-page .auth-main form .auth-verification-resend i { color: #b58a27; font-size: .82rem; }
+body.auth-page .auth-main form .auth-verification-resend:hover {
+    border-color: #b58a27 !important;
+    background: var(--auth-panel-alt) !important;
+    color: var(--auth-action-hover) !important;
+    box-shadow: 0 6px 15px rgba(20, 35, 26, .08) !important;
+    transform: translateY(-1px);
+}
+html.dark body.auth-page .auth-main form .auth-verification-primary {
+    border-color: #285c41 !important;
+    background: linear-gradient(115deg, #174c36, #236b48) !important;
+}
+html.dark body.auth-page .auth-main form .auth-verification-primary:hover {
+    border-color: #397e55 !important;
+    background: linear-gradient(115deg, #236b48, #2b8056) !important;
+}
+html.dark body.auth-page .auth-main form .auth-verification-resend {
+    border-color: var(--auth-line) !important;
+    background: var(--auth-panel-alt) !important;
+    color: var(--auth-ink) !important;
+    box-shadow: none !important;
+}
+html.dark body.auth-page .auth-main form .auth-verification-resend:hover {
+    border-color: #c59b3e !important;
+    background: #26372c !important;
+    color: #f0cf72 !important;
+}
+
+@media (max-width: 480px) {
+    body.auth-page .auth-main form .auth-verification-primary { min-height: 52px; gap: 10px; padding-inline: 14px; font-size: .88rem; }
+    body.auth-page .auth-main form .auth-verification-resend { min-height: 44px; width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     body.auth-page *, body.auth-page *::before, body.auth-page *::after { transition-duration: .01ms !important; }
 }

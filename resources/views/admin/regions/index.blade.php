@@ -15,7 +15,9 @@
                         <thead>
                             <tr>
                                 <th>ID</th>
+                                <th>Couverture</th>
                                 <th>Nom</th>
+                                <th>Chef-lieu</th>
                                 <th>Description</th>
                                 <th>Population</th>
                                 <th>Superficie</th>
@@ -42,7 +44,9 @@ $(function () {
         ajax: '{{ route("admin.regions.data") }}',
         columns: [
             { data: 'id_region' },
+            { data: 'couverture', orderable: false, searchable: false },
             { data: 'nom_region' },
+            { data: 'chef_lieu', defaultContent: '—', orderable: false, searchable: false },
             { data: 'description' },
             { data: 'population' },
             { data: 'superficie' },
