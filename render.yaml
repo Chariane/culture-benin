@@ -2,17 +2,12 @@ services:
   - type: web
     name: culture-benin
     runtime: docker
-    plan: starter
+    plan: free
     region: frankfurt
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /up
-    preDeployCommand: DB_URL="$DB_MIGRATION_URL" php artisan migrate --force
     autoDeployTrigger: commit
-    disk:
-      name: culture-benin-uploads
-      mountPath: /var/www/html/storage/app/public
-      sizeGB: 1
     envVars:
       - key: APP_NAME
         value: Danxomè

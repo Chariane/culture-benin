@@ -44,6 +44,17 @@ chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 echo "Linking storage..."
 php artisan storage:link --force
 
+# Free Render web services do not support pre-deploy commands. Run idempotent
+# Laravel migrations at startup, using Neon’s direct URL when configured so
+# schema changes do not go through the pooled connection.
+if [ -n "$DB_MIGRATION_URL" ]; then
+    echo "Applying database migrations through Neon direct connection..."
+    DB_URL="$DB_MIGRATION_URL" php artisan migrate --force
+else
+    echo "Applying database migrations through the configured database URL..."
+    php artisan migrate --force
+fi
+
 echo "Caching configuration..."
 php artisan config:cache
 php artisan route:cache
