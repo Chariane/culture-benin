@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Schema; // Ajoutez cette ligne
 use App\Models\TypeContenu;
 use App\Models\Contenu;
+use App\Mail\Transport\AppsScriptTransport;
+use Illuminate\Support\Facades\Mail;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +25,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Mail::extend('apps_script', function (array $config) {
+            return new AppsScriptTransport(
+                url: (string) ($config['url'] ?? ''),
+                secret: (string) ($config['secret'] ?? ''),
+                fromName: (string) ($config['from_name'] ?? 'Danxomè'),
+            );
+        });
+
         if (!$this->app->runningInConsole()) {
             // Partager les types de contenus avec toutes les vues
             try {

@@ -49,6 +49,13 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        'apps_script' => [
+            'transport' => 'apps_script',
+            'url' => env('EMAIL_APPS_SCRIPT_URL'),
+            'secret' => env('EMAIL_API_SECRET'),
+            'from_name' => env('MAIL_FROM_NAME', 'Danxomè'),
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

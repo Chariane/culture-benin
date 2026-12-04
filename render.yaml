@@ -46,16 +46,10 @@ services:
       - key: LOG_LEVEL
         value: warning
       - key: MAIL_MAILER
-        value: smtp
-      - key: MAIL_HOST
-        value: smtp.gmail.com
-      - key: MAIL_PORT
-        value: "465"
-      - key: MAIL_SCHEME
-        value: smtps
-      - key: MAIL_USERNAME
+        value: apps_script
+      - key: EMAIL_APPS_SCRIPT_URL
         sync: false
-      - key: MAIL_PASSWORD
+      - key: EMAIL_API_SECRET
         sync: false
       - key: MAIL_FROM_ADDRESS
         sync: false

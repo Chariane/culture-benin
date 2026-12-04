@@ -19,7 +19,7 @@ La seconde migration chiffre les secrets 2FA déjà enregistrés. Garder la mêm
 
 ## E-mail
 
-L’application utilise les variables `MAIL_MAILER`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` et `MAIL_FROM_ADDRESS` de `.env`. Configurer un transport SMTP réel en production. Ne jamais commiter `.env` ni partager le mot de passe SMTP.
+En production, l’application peut utiliser le relais HTTPS Google Apps Script : voir `docs/google-apps-script-email-relay.md`. Le secret `EMAIL_API_SECRET` doit exister uniquement dans les propriétés privées du script et dans les variables secrètes Render. L’URL du relais doit être HTTPS. Apps Script envoie depuis le compte Google autorisé et reste soumis à ses quotas. Ne jamais commiter `.env`, le secret du relais ou un mot de passe Google.
 
 ## Webhook FedaPay
 

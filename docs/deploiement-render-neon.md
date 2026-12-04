@@ -20,10 +20,10 @@ Avant le premier lancement, ouvrir les paramètres du service Render et renseign
 
 - `APP_KEY` et `APP_URL` (l’URL HTTPS Render, ou le domaine personnalisé).
 - `DATABASE_URL` (poolée) et `DB_MIGRATION_URL` (directe) depuis Neon.
-- `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` pour l’envoi des codes et notifications.
+- `EMAIL_APPS_SCRIPT_URL` et `EMAIL_API_SECRET` pour le relais d’e-mails Google Apps Script, ainsi que `MAIL_FROM_ADDRESS` (adresse du compte Google qui exécute le script).
 - Les clés **Sandbox** FedaPay. Le Blueprint garde `FEDAPAY_ENVIRONMENT=sandbox`.
 
-Ne réutilise pas un secret SMTP qui a été partagé dans une conversation : révoque-le et crée un nouveau mot de passe d’application avant de le saisir dans Render.
+Configure d’abord le relais Apps Script en suivant [`google-apps-script-email-relay.md`](google-apps-script-email-relay.md). Ne réutilise pas de mot de passe Google ou de secret partagé dans une conversation.
 
 ## 3. Créer le service Render
 
@@ -31,9 +31,9 @@ Ne réutilise pas un secret SMTP qui a été partagé dans une conversation : r�
 2. Choisir **New > Blueprint**, sélectionner le dépôt puis appliquer `render.yaml`.
 3. Compléter les variables secrètes, puis lancer le premier déploiement.
 4. Vérifier dans les logs que `php artisan migrate --force` termine au démarrage, puis que le contrôle `/up` répond.
-5. Les courriels ne seront pas remis tant que le SMTP Gmail n’a pas été remplacé par un fournisseur accessible en HTTPS ; tester cette fonction après cette configuration.
+5. Le Blueprint choisit `MAIL_MAILER=apps_script`. Après avoir renseigné l’URL `/exec` et le même secret dans Render et les propriétés privées Apps Script, teste la vérification d’e-mail et les notifications.
 
-Le plan gratuit met le service en veille après une période d’inactivité, perd les fichiers téléversés lors des redémarrages/redéploiements, ne fournit pas de shell et ne permet pas les commandes de pré-déploiement. Il bloque aussi le SMTP sortant sur les ports 25, 465 et 587. Les courriels de vérification doivent donc passer par une API HTTP ou un fournisseur compatible avec le réseau Render ; les fichiers utilisateurs doivent être transférés vers un stockage externe avant d’ouvrir les téléversements en production.
+Le plan gratuit met le service en veille après une période d’inactivité, perd les fichiers téléversés lors des redémarrages/redéploiements, ne fournit pas de shell et ne permet pas les commandes de pré-déploiement. Le relais Apps Script passe par HTTPS; ses envois restent soumis aux quotas Google. Les fichiers utilisateurs doivent être transférés vers un stockage externe avant d’ouvrir les téléversements en production.
 
 ## 4. Transférer les données locales
 
