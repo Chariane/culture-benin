@@ -37,9 +37,34 @@ Le disque persistant impose une seule instance web et quelques secondes d’indi
 
 ## 4. Transférer les données locales
 
-Le déploiement ne copie pas automatiquement la base PostgreSQL locale vers Neon. Avant d’importer les données, faire une sauvegarde `pg_dump`, confirmer que l’historique `migrations` correspond réellement au schéma local, puis préparer une restauration cohérente. Les migrations de ce dépôt ont déjà rencontré un décalage entre tables existantes et historique local ; ne pas importer un dump aveuglément et ne pas utiliser `migrate:fresh` sur une base contenant des données.
+Les données métier locales ont été importées dans Neon par `scripts/import-local-data-to-neon.php`. Le script conserve l’historique des migrations Neon, rapproche les langues de référence et adapte leurs identifiants, convertit les anciennes catégories de médias en formats et transfère les enregistrements dans une transaction.
 
-L’environnement PostgreSQL local n’était pas joignable pendant la préparation ; l’état de son historique de migrations reste donc à vérifier avant la reprise des données.
+Les fichiers sont séparés de la base PostgreSQL :
+
+- Les images éditoriales et territoriales sous `public/images` sont suivies par Git et intégrées à l’image Docker au déploiement.
+- Les fichiers téléversés dans `storage/app/public` doivent être copiés sur le disque persistant Render, monté dans `/var/www/html/storage/app/public`.
+- Les vidéos présentes comme URL YouTube dans `medias.chemin` restent des vidéos hébergées par YouTube ; aucun fichier vidéo local n’est à transférer.
+
+Pour archiver les téléversements locaux sans ajouter de fichier personnel au dépôt Git :
+
+```bash
+tar -czf /tmp/danxome-render-uploads.tar.gz --exclude=.gitignore -C storage/app/public .
+```
+
+Après le premier déploiement réussi, activer SSH pour le service Render et suivre son nom d’hôte/identifiant affiché dans **Settings > SSH**. Copier l’archive vers le disque persistant (la région Frankfurt utilise l’hôte `ssh.frankfurt.render.com`) :
+
+```bash
+scp -s /tmp/danxome-render-uploads.tar.gz SERVICE@ssh.frankfurt.render.com:/var/www/html/storage/app/public/danxome-render-uploads.tar.gz
+```
+
+Puis ouvrir le Shell du service Render et extraire l’archive sur le disque :
+
+```bash
+tar -xzf /var/www/html/storage/app/public/danxome-render-uploads.tar.gz -C /var/www/html/storage/app/public
+rm /var/www/html/storage/app/public/danxome-render-uploads.tar.gz
+```
+
+Le disque Render ne peut pas être monté pendant le build ni pendant les commandes de pré-déploiement ; effectuer le transfert après que le service soit en ligne. La documentation Render décrit aussi le transfert avec SCP/SFTP et les limites du disque [persistent](https://render.com/docs/disks).
 
 ## Sources officielles
 
