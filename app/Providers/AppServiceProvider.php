@@ -27,7 +27,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Mail::extend('apps_script', function (array $config) {
             return new AppsScriptTransport(
-                url: (string) ($config['url'] ?? ''),
+                url: (string) ($config['endpoint'] ?? ''),
                 secret: (string) ($config['secret'] ?? ''),
                 fromName: (string) ($config['from_name'] ?? 'Danxomè'),
             );

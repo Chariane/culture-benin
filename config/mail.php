@@ -51,7 +51,9 @@ return [
 
         'apps_script' => [
             'transport' => 'apps_script',
-            'url' => env('EMAIL_APPS_SCRIPT_URL'),
+            // Do not call this key "url": Laravel parses mailer URLs and
+            // would treat the Apps Script endpoint's https scheme as a mail transport.
+            'endpoint' => env('EMAIL_APPS_SCRIPT_URL'),
             'secret' => env('EMAIL_API_SECRET'),
             'from_name' => env('MAIL_FROM_NAME', 'Danxomè'),
         ],
