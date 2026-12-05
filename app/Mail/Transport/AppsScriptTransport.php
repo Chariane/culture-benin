@@ -72,8 +72,17 @@ final class AppsScriptTransport extends AbstractTransport
 
         $result = $response->json();
         if (! $response->successful() || ! is_array($result) || ($result['ok'] ?? false) !== true) {
-            // Never include the response body: the relay must not leak configuration or message data.
-            throw new \RuntimeException('Le relais e-mail Google a refusé le message. Vérifiez sa configuration et ses quotas.');
+            // Translate only allow-listed codes; never expose a raw response or message data.
+            $reason = match ($result['error'] ?? null) {
+                'unauthorized' => 'Le secret configuré dans Render ne correspond pas à celui du relais Google.',
+                'daily_quota_exceeded', 'mail_quota' => 'Le quota quotidien d’envoi du compte Google est atteint.',
+                'mail_authorization' => 'Apps Script n’est pas autorisé à envoyer des e-mails. Exécutez authorizeMailApp puis autorisez MailApp.',
+                'invalid_request', 'invalid_message', 'invalid_recipient', 'too_many_attachments' => 'Le relais Google a rejeté le format du message.',
+                'delivery_failed' => 'Google n’a pas pu envoyer le courriel. Consultez la catégorie d’erreur dans les exécutions Apps Script.',
+                default => 'Le relais e-mail Google a refusé le message. Vérifiez son déploiement et sa configuration.',
+            };
+
+            throw new \RuntimeException($reason);
         }
     }
 

@@ -142,7 +142,7 @@ class EmailVerificationCodeController extends Controller
         } catch (\Throwable $exception) {
             report($exception);
 
-            return back()->withErrors(['code' => 'Le courriel n’a pas pu être envoyé. Vérifiez la configuration SMTP puis réessayez.']);
+            return back()->withErrors(['code' => 'Le courriel n’a pas pu être envoyé. Vérifiez la configuration du relais e-mail Google puis réessayez.']);
         }
 
         return back()->with('status', 'Un nouveau code vient d’être envoyé.');
