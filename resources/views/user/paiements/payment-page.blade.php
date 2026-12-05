@@ -251,9 +251,9 @@
                                     Paiement sécurisé par
                                 </p>
                                 <div class="checkout-provider flex items-center justify-center gap-3">
-                                    <img src="https://fedapay.com/images/logo.png"
+                                    <img src="{{ asset('images/fedapay-logo.svg') }}"
                                          alt="FedaPay"
-                                         class="h-8 opacity-80 hover:opacity-100 transition-opacity">
+                                         class="h-8 opacity-90 hover:opacity-100 transition-opacity">
                                     <span class="checkout-provider__methods"><i class="fas fa-mobile-alt" aria-hidden="true"></i> Mobile Money <span aria-hidden="true">·</span> <i class="far fa-credit-card" aria-hidden="true"></i> Carte</span>
                                 </div>
                             </div>

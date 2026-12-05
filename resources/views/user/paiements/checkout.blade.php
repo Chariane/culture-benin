@@ -71,7 +71,7 @@
                 <div class="flex items-center justify-center space-x-3">
                     <i class="fas fa-shield-alt text-green-500"></i>
                     <span class="text-sm text-gray-600">Paiement 100% sécurisé par</span>
-                    <img src="https://fedapay.com/images/logo.png" alt="FedaPay" class="h-5">
+                    <img src="{{ asset('images/fedapay-logo.svg') }}" alt="FedaPay" class="h-6">
                 </div>
             </div>
         </div>
