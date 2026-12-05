@@ -57,10 +57,19 @@ function doPost(e) {
     MailApp.sendEmail(options);
     return json_({ ok: true });
   } catch (error) {
-    // Keep recipient, content and secret out of Apps Script execution logs/responses.
-    console.error('Danxomè relay failed. Check the execution details without logging request data.');
-    return json_({ ok: false, error: 'delivery_failed' });
+    // Expose only a safe category. Never log recipients, content, secrets or raw Google errors.
+    const code = classifyMailError_(error);
+    console.error('Danxomè mail relay failure category: ' + code);
+    return json_({ ok: false, error: code });
   }
+}
+
+function classifyMailError_(error) {
+  const message = String(error && error.message ? error.message : '').toLowerCase();
+  if (/quota|too many times|daily limit/.test(message)) return 'mail_quota';
+  if (/authoriz|permission|not allowed|access denied|scope/.test(message)) return 'mail_authorization';
+  if (/invalid.*(email|recipient)|recipient.*invalid/.test(message)) return 'invalid_recipient';
+  return 'delivery_failed';
 }
 
 function cleanRecipients_(value) {

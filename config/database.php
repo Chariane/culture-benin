@@ -98,6 +98,17 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'require'),
+            'options' => extension_loaded('pdo_pgsql') ? [
+                // Neon's pooled endpoint uses PgBouncer in transaction mode;
+                // PQexecParams avoids server-side PREPARE/DEALLOCATE statements
+                // whose cleanup DEALLOCATE aborts active PostgreSQL transactions.
+                (defined('Pdo\\Pgsql::ATTR_DISABLE_PREPARES')
+                    ? \Pdo\Pgsql::ATTR_DISABLE_PREPARES
+                    : PDO::PGSQL_ATTR_DISABLE_PREPARES) => filter_var(
+                        env('DB_PGSQL_DISABLE_PREPARES', true),
+                        FILTER_VALIDATE_BOOL
+                    ),
+            ] : [],
         ],
 
         'sqlsrv' => [
